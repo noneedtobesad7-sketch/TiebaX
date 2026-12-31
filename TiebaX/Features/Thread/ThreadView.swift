@@ -4,33 +4,39 @@ struct ThreadView: View {
     let threadID: String
     var preview: ThreadSummary?
     var archived: ArchivedThread?
+    @EnvironmentObject private var sessions: ThreadSessionStore
+
+    var body: some View {
+        ThreadScreen(threadID: threadID, preview: preview, archived: archived, session: sessions.session(for: threadID))
+    }
+}
+
+private struct ThreadScreen: View {
+    let threadID: String
+    var preview: ThreadSummary?
+    var archived: ArchivedThread?
+    @ObservedObject var session: ThreadSession
 
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var blocks: BlocklistStore
     @EnvironmentObject private var archives: ArchiveStore
     @EnvironmentObject private var history: ReadingHistoryStore
 
-    @State private var detail: ThreadDetail?
-    @State private var floors: [FloorPost] = []
-    @State private var page = 1
-    @State private var hasMore = false
-    @State private var errorMessage: String?
-    @State private var isLoading = false
     @State private var mediaSession: MediaSession?
-    @State private var sort: ThreadFloorSort = .floor
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 opPost
+                    .id("threadTop")
                 HStack {
                     Text("回复")
                         .font(.system(size: 15, weight: .bold))
                     Spacer()
-                    Menu(sort.rawValue) {
+                    Menu(session.sort.rawValue) {
                         ForEach(ThreadFloorSort.allCases) { item in
                             Button(item.rawValue) {
-                                sort = item
+                                session.sort = item
                                 Task { await load(reset: true) }
                             }
                         }
@@ -41,7 +47,7 @@ struct ThreadView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 Divider()
-                if let errorMessage, floors.isEmpty {
+                if let errorMessage = session.errorMessage, session.floors.isEmpty {
                     InlineErrorView(message: errorMessage) { Task { await load(reset: true) } }
                 }
                 ForEach(visibleReplies) { floor in
@@ -53,16 +59,19 @@ struct ThreadView: View {
                             mediaSession = MediaSession(items: items, index: index, archiveID: archived == nil ? nil : threadID)
                         }
                     )
+                    .id(floor.id)
                     Divider()
                 }
-                if hasMore && sort != .onlyOP {
-                    LoadMoreFooter(isLoading: isLoading) {
+                if session.hasMore && session.sort != .onlyOP {
+                    LoadMoreFooter(isLoading: session.isLoading) {
                         Task { await load(reset: false) }
                     }
                 }
             }
             .padding(.bottom, 72)
         }
+        .scrollPosition(id: $session.scrollID, anchor: .top)
+        .tracksTabBarScroll()
         .accessibilityIdentifier("threadScreen")
         .navigationTitle("帖子")
         .navigationBarTitleDisplayMode(.inline)
@@ -75,26 +84,29 @@ struct ThreadView: View {
                     .background(.ultraThinMaterial)
             }
         }
-        .task { await load(reset: true) }
+        .task {
+            guard !session.didLoad else { return }
+            await load(reset: true)
+        }
         .fullScreenCover(item: $mediaSession) { MediaViewer(session: $0) }
     }
 
-    private var thread: ThreadSummary? { detail?.thread ?? preview }
+    private var thread: ThreadSummary? { session.detail?.thread ?? preview }
 
     private var opID: String { thread?.author.id ?? "" }
 
     private var opFloor: FloorPost? {
-        floors.first(where: { $0.floor <= 1 }) ?? floors.first
+        session.floors.first(where: { $0.floor <= 1 }) ?? session.floors.first
     }
 
     private var visibleReplies: [FloorPost] {
-        let filtered = floors.filter { floor in
+        let filtered = session.floors.filter { floor in
             if floor.id == opFloor?.id { return false }
             if blocks.blocks(floor: floor) { return false }
-            if sort == .onlyOP { return floor.author.id == opID && !opID.isEmpty }
+            if session.sort == .onlyOP { return floor.author.id == opID && !opID.isEmpty }
             return true
         }
-        switch sort {
+        switch session.sort {
         case .likes:
             return filtered.sorted { ($0.likeCount ?? 0) > ($1.likeCount ?? 0) }
         case .reverse:
@@ -121,7 +133,7 @@ struct ThreadView: View {
                                 .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
                             OPBadge()
                         }
-                        ForumNameLink(name: thread?.forumName ?? "", font: .system(size: 14))
+                        ForumNameLink(name: thread?.forumName ?? "", font: .system(size: 13, weight: .semibold), pill: true)
                     }
                 }
                 Spacer()
@@ -146,16 +158,17 @@ struct ThreadView: View {
 
     private func load(reset: Bool) async {
         if let archived {
-            detail = ThreadDetail(thread: archived.thread, floors: archived.floors, page: 1, hasMore: false)
-            floors = archived.floors
+            session.detail = ThreadDetail(thread: archived.thread, floors: archived.floors, page: 1, hasMore: false)
+            session.floors = archived.floors
+            session.didLoad = true
             history.record(archived.thread)
             return
         }
-        if reset { page = 1 } else { page += 1 }
-        isLoading = true
-        errorMessage = nil
+        if reset { session.page = 1 } else { session.page += 1 }
+        session.isLoading = true
+        session.errorMessage = nil
         do {
-            var result = try await model.api.thread(id: threadID, page: page, sort: sort)
+            var result = try await model.api.thread(id: threadID, page: session.page, sort: session.sort)
             if result.thread.forumName.isEmpty, let preview, !preview.forumName.isEmpty {
                 result.thread.forumName = preview.forumName
             }
@@ -168,19 +181,20 @@ struct ThreadView: View {
             if result.thread.postID.isEmpty, let first = result.floors.first {
                 result.thread.postID = first.id
             }
-            detail = result
+            session.detail = result
             if reset {
-                floors = result.floors
+                session.floors = result.floors
                 history.record(result.thread)
             } else {
-                let seen = Set(floors.map(\.id))
-                floors.append(contentsOf: result.floors.filter { !seen.contains($0.id) })
+                let seen = Set(session.floors.map(\.id))
+                session.floors.append(contentsOf: result.floors.filter { !seen.contains($0.id) })
             }
-            hasMore = result.hasMore
+            session.hasMore = result.hasMore
+            session.didLoad = true
         } catch {
-            errorMessage = error.localizedDescription
+            session.errorMessage = error.localizedDescription
         }
-        isLoading = false
+        session.isLoading = false
     }
 
     private var metaLine: some View {

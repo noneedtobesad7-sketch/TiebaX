@@ -57,13 +57,14 @@ struct AccountHomeView: View {
             }
 
             Section("关于") {
-                Text("版本 0.4.1")
+                Text("版本 0.4.2")
                 Text("TiebaX 是第三方贴吧客户端，与百度无关。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
         }
         .navigationTitle("我的")
+        .tracksTabBarScroll()
         .sheet(isPresented: $showLogin) { LoginView() }
         .accessibilityIdentifier("accountScreen")
     }

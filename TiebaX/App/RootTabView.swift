@@ -2,10 +2,34 @@ import SwiftUI
 
 enum AppTab: Hashable {
     case home, hot, search, favorites, me
+
+    var title: String {
+        switch self {
+        case .home: return "首页"
+        case .hot: return "热榜"
+        case .search: return "搜索"
+        case .favorites: return "收藏"
+        case .me: return "我的"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .home: return "house.fill"
+        case .hot: return "flame.fill"
+        case .search: return "magnifyingglass"
+        case .favorites: return "heart.fill"
+        case .me: return "person.fill"
+        }
+    }
 }
 
 struct RootTabView: View {
     @EnvironmentObject private var account: AccountStore
+    @StateObject private var tabBar = TabBarChrome()
+    @StateObject private var homeFeed = HomeFeedModel()
+    @StateObject private var forumSessions = ForumSessionStore()
+    @StateObject private var threadSessions = ThreadSessionStore()
     @State private var tab: AppTab = {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-snapshotSearch") { return .search }
@@ -18,51 +42,140 @@ struct RootTabView: View {
     @State private var drawerForum: String?
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            Group {
-                switch tab {
-                case .home:
-                    NavigationStack { HomeView(drawerOpen: $drawerOpen, forumToOpen: $drawerForum) }
-                case .hot:
-                    NavigationStack { HotListView() }
-                case .search:
-                    NavigationStack { SearchView() }
-                case .favorites:
-                    NavigationStack { FavoritesView() }
-                case .me:
-                    NavigationStack { AccountHomeView() }
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            tabBar
-            SideDrawer(isOpen: $drawerOpen) { name in
-                tab = .home
-                drawerForum = name
+        Group {
+            if #available(iOS 26.0, *) {
+                liquidTabs
+            } else {
+                legacyTabs
             }
         }
+        .environment(\.tabBarChrome, tabBar)
+        .environmentObject(homeFeed)
+        .environmentObject(forumSessions)
+        .environmentObject(threadSessions)
         .transaction { transaction in
             if ProcessInfo.processInfo.arguments.contains("-disableAnimations") {
                 transaction.disablesAnimations = true
             }
         }
         .accessibilityIdentifier(ProcessInfo.processInfo.arguments.contains("-fixtureMode") ? "fixtureMode" : "liveMode")
+        .onChange(of: tab) { _, _ in
+            tabBar.reset()
+        }
     }
 
-    private var tabBar: some View {
-        HStack {
-            tabButton(.home, icon: tab == .home ? "house.fill" : "house", label: "首页")
-            tabButton(.hot, icon: tab == .hot ? "flame.fill" : "flame", label: "热榜")
-            tabButton(.search, icon: "magnifyingglass", label: "搜索")
-            tabButton(.favorites, icon: tab == .favorites ? "heart.fill" : "heart", label: "收藏")
-            accountTabButton
+    @available(iOS 26.0, *)
+    private var liquidTabs: some View {
+        ZStack {
+            TabView(selection: $tab) {
+                Tab(AppTab.home.title, systemImage: AppTab.home.icon, value: AppTab.home) {
+                    NavigationStack { HomeView(drawerOpen: $drawerOpen, forumToOpen: $drawerForum) }
+                }
+                Tab(AppTab.hot.title, systemImage: AppTab.hot.icon, value: AppTab.hot) {
+                    NavigationStack { HotListView() }
+                }
+                Tab(AppTab.search.title, systemImage: AppTab.search.icon, value: AppTab.search) {
+                    NavigationStack { SearchView() }
+                }
+                Tab(AppTab.favorites.title, systemImage: AppTab.favorites.icon, value: AppTab.favorites) {
+                    NavigationStack { FavoritesView() }
+                }
+                Tab(value: AppTab.me) {
+                    NavigationStack { AccountHomeView() }
+                } label: {
+                    Label {
+                        Text(AppTab.me.title)
+                    } icon: {
+                        AccountAvatar(size: 22)
+                    }
+                }
+            }
+            .tabBarMinimizeBehavior(.onScrollDown)
+
+            SideDrawer(isOpen: $drawerOpen) { name in
+                tab = .home
+                drawerForum = name
+            }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay(Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 0.5))
+    }
+
+    private var legacyTabs: some View {
+        ZStack(alignment: .bottom) {
+            ZStack {
+                NavigationStack { HomeView(drawerOpen: $drawerOpen, forumToOpen: $drawerForum) }
+                    .opacity(tab == .home ? 1 : 0)
+                    .allowsHitTesting(tab == .home)
+                    .accessibilityHidden(tab != .home)
+                if tab != .home {
+                    switch tab {
+                    case .home:
+                        EmptyView()
+                    case .hot:
+                        NavigationStack { HotListView() }
+                    case .search:
+                        NavigationStack { SearchView() }
+                    case .favorites:
+                        NavigationStack { FavoritesView() }
+                    case .me:
+                        NavigationStack { AccountHomeView() }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .safeAreaPadding(.bottom, tabBar.collapsed ? 64 : 72)
+
+            tabBarView
+            SideDrawer(isOpen: $drawerOpen) { name in
+                tab = .home
+                drawerForum = name
+            }
+        }
+    }
+
+    private var tabBarView: some View {
+        HStack {
+            if tabBar.collapsed {
+                Button {
+                    tabBar.expand()
+                } label: {
+                    collapsedIcon
+                        .frame(width: 52, height: 52)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .overlay(Circle().stroke(Color.primary.opacity(0.08), lineWidth: 0.5))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("展开标签栏")
+                .accessibilityIdentifier("tabBarCollapsed")
+                Spacer(minLength: 0)
+            } else {
+                HStack {
+                    tabButton(.home, icon: tab == .home ? "house.fill" : "house", label: "首页")
+                    tabButton(.hot, icon: tab == .hot ? "flame.fill" : "flame", label: "热榜")
+                    tabButton(.search, icon: "magnifyingglass", label: "搜索")
+                    tabButton(.favorites, icon: tab == .favorites ? "heart.fill" : "heart", label: "收藏")
+                    accountTabButton
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 0.5))
+            }
+        }
         .padding(.horizontal, 18)
         .padding(.bottom, 8)
+        .animation(.spring(response: 0.38, dampingFraction: 0.82), value: tabBar.collapsed)
+        .accessibilityIdentifier("tabBar")
+    }
+
+    @ViewBuilder
+    private var collapsedIcon: some View {
+        if tab == .me {
+            AccountAvatar(size: 26)
+        } else {
+            Image(systemName: tab.icon)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(Color.primary)
+        }
     }
 
     private func tabButton(_ value: AppTab, icon: String, label: String) -> some View {

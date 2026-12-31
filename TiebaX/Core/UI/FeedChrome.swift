@@ -20,34 +20,41 @@ struct LoadMoreFooter: View {
 }
 
 struct RefreshingTitle: View {
-    var refreshing: Bool
-    @State private var pulse = false
+    var progress: CGFloat
+    var loading: Bool
+    @State private var pop = false
 
     var body: some View {
-        Text("TiebaX")
-            .font(.system(size: 22, weight: .bold))
-            .scaleEffect(refreshing && pulse ? 1.06 : 1)
-            .opacity(refreshing && pulse ? 0.55 : 1)
-            .overlay {
-                if refreshing {
-                    Text("TiebaX")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [.primary.opacity(0.15), .primary, .primary.opacity(0.15)],
-                                startPoint: pulse ? .leading : .trailing,
-                                endPoint: pulse ? .trailing : .leading
-                            )
-                        )
-                        .mask(Text("TiebaX").font(.system(size: 22, weight: .bold)))
+        TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: !loading)) { context in
+            let spin = loading ? context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 0.8) / 0.8 * 360 : 0
+            ZStack {
+                if progress > 0.02 || loading {
+                    Circle()
+                        .trim(from: 0, to: loading ? 0.78 : progress)
+                        .stroke(Color.primary.opacity(0.85), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+                        .frame(width: 62, height: 62)
+                        .rotationEffect(.degrees(loading ? spin : -90))
                 }
+                Text("TiebaX")
+                    .font(.system(size: 22, weight: .bold))
+                    .scaleEffect(titleScale)
             }
-            .animation(refreshing ? .easeInOut(duration: 0.7).repeatForever(autoreverses: true) : .easeOut(duration: 0.25), value: pulse)
-            .onChange(of: refreshing) { _, active in
-                pulse = active
+            .frame(height: 44)
+        }
+        .animation(.spring(response: 0.38, dampingFraction: 0.62), value: loading)
+        .onChange(of: loading) { wasLoading, isLoading in
+            if wasLoading, !isLoading {
+                pop = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) { pop = false }
             }
-            .onAppear { pulse = refreshing }
-            .accessibilityLabel("TiebaX")
+        }
+        .accessibilityLabel("TiebaX")
+    }
+
+    private var titleScale: CGFloat {
+        if loading { return 0.58 }
+        if pop { return 1.08 }
+        return 1 - 0.42 * min(max(progress, 0), 1)
     }
 }
 

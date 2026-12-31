@@ -22,6 +22,7 @@ struct HotListView: View {
             }
         }
         .listStyle(.plain)
+        .tracksTabBarScroll()
         .navigationTitle("热榜")
         .refreshable { await load() }
         .task { if topics.isEmpty { await load() } }
@@ -147,6 +148,7 @@ struct TopicView: View {
         }
         .navigationTitle(topic.title)
         .navigationBarTitleDisplayMode(.inline)
+        .tracksTabBarScroll()
         .task { await load(reset: true) }
     }
 

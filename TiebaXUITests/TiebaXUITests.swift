@@ -88,6 +88,11 @@ final class TiebaXUITests: XCTestCase {
         require(app.switches["不看视频帖"], "我的页没有不看视频帖开关")
         attach(app, name: "account-settings")
         require(app.staticTexts["屏蔽管理"], "我的页没有屏蔽管理")
+        app.staticTexts["屏蔽管理"].tap()
+        require(app.navigationBars["屏蔽"], "屏蔽页标题不是屏蔽")
+        require(app.staticTexts["示例吧"], "屏蔽页没有已保存的贴吧规则")
+        require(app.staticTexts["广告"], "屏蔽页没有已保存的关键词规则")
+        attach(app, name: "blocking-settings")
     }
 
     private func tapLabeled(_ app: XCUIApplication, _ name: String) {
