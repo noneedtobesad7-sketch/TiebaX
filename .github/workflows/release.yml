@@ -48,6 +48,7 @@ jobs:
       - name: Unit tests including live search
         run: |
           set -euo pipefail
+          bash scripts/ci-simulator.sh boot
           xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
             -configuration Debug \
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
