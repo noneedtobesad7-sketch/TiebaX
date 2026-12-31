@@ -1,0 +1,745 @@
+{
+  "no": 0,
+  "error": "success",
+  "data": {
+    "pn": 1,
+    "has_more": 0,
+    "is_login": 0,
+    "tbs": "bf0c2ec1e904b16f1798694278",
+    "exactMatch": {
+      "forum_id": 155829,
+      "forum_name": "python",
+      "forum_name_show": "python",
+      "avatar": "https://imgsa.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg",
+      "post_num_ori": 1994056,
+      "concern_num_ori": 487947,
+      "post_num": "199W",
+      "concern_num": "48.8W",
+      "slogan": "python学习交流基地。",
+      "intro": "欢迎讨论python相关技术，广告必封！",
+      "theme_color": {
+        "dark": {
+          "common_color": "272D3A",
+          "dark_color": "262B38",
+          "font_color": "EAEAEA",
+          "light_color": "2D3342"
+        },
+        "day": {
+          "common_color": "272D3A",
+          "dark_color": "262B38",
+          "font_color": "272D3A",
+          "light_color": "2D3342"
+        },
+        "night": {
+          "common_color": "272D3A",
+          "dark_color": "262B38",
+          "font_color": "D3D3D3",
+          "light_color": "2D3342"
+        },
+        "original_color": {
+          "hex": "1F9FB4",
+          "hsb": {
+            "h": 188,
+            "s": 82,
+            "b": 70
+          }
+        }
+      },
+      "has_concerned": 0,
+      "thread_list": null,
+      "is_official_forum": 0
+    },
+    "fuzzyMatch": [
+      {
+        "forum_id": 4152157,
+        "forum_name": "python3",
+        "forum_name_show": "python3",
+        "avatar": "https://imgsa.baidu.com/forum/pic/item/9e3df8dcd100baa17ba975f24010b912c9fc2ef5.jpg",
+        "post_num_ori": 201615,
+        "concern_num_ori": 28771,
+        "post_num": "20.2W",
+        "concern_num": "2.9W",
+        "theme_color": {
+          "dark": {
+            "common_color": "BA9E39",
+            "dark_color": "BA9E39",
+            "font_color": "FED756",
+            "light_color": "CCBD3F"
+          },
+          "day": {
+            "common_color": "CEAF40",
+            "dark_color": "CEAF40",
+            "font_color": "BF9A20",
+            "light_color": "E0D147"
+          },
+          "night": {
+            "common_color": "A88F34",
+            "dark_color": "A88F34",
+            "font_color": "FEDA56",
+            "light_color": "BAAF39"
+          },
+          "original_color": {
+            "hex": "3A76A7",
+            "hsb": {
+              "h": 206,
+              "s": 65,
+              "b": 65
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      },
+      {
+        "forum_id": 24104889,
+        "forum_name": "python入门",
+        "forum_name_show": "python入门",
+        "avatar": "https://imgsa.baidu.com/forum/pic/item/bba1cd11728b47105f491adacccec3fdfc032346.jpg",
+        "post_num_ori": 17705,
+        "concern_num_ori": 3185,
+        "post_num": "1.8W",
+        "concern_num": 3185,
+        "theme_color": {
+          "day": {
+            "common_color": "D3B641",
+            "dark_color": "D1B440",
+            "font_color": "D3B641",
+            "light_color": "DBD143"
+          },
+          "night": {
+            "common_color": "AA9334",
+            "dark_color": "A89134",
+            "font_color": "A89446",
+            "light_color": "B2AA37"
+          },
+          "original_color": {
+            "hex": "3373A3",
+            "hsb": {
+              "h": 205,
+              "s": 68,
+              "b": 63
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      },
+      {
+        "forum_id": 19912802,
+        "forum_name": "python学习",
+        "forum_name_show": "python学习",
+        "avatar": "https://imgsa.baidu.com/forum/pic/item/a8014c086e061d957042954974f40ad162d9cabf.jpg",
+        "post_num_ori": 76499,
+        "concern_num_ori": 16054,
+        "post_num": "7.6W",
+        "concern_num": "1.6W",
+        "theme_color": {
+          "dark": {
+            "common_color": "4287BF",
+            "dark_color": "4287BF",
+            "font_color": "56B6FE",
+            "light_color": "49A8D1"
+          },
+          "day": {
+            "common_color": "4A95D3",
+            "dark_color": "4A95D3",
+            "font_color": "2384D3",
+            "light_color": "52B6E5"
+          },
+          "night": {
+            "common_color": "3C7AAD",
+            "dark_color": "3C7AAD",
+            "font_color": "56B3FE",
+            "light_color": "4297BF"
+          },
+          "original_color": {
+            "hex": "3770A0",
+            "hsb": {
+              "h": 207,
+              "s": 65,
+              "b": 62
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      },
+      {
+        "forum_id": 693735,
+        "forum_name": "java",
+        "forum_name_show": "java",
+        "avatar": "https://imgsa.baidu.com/forum/pic/item/a9d3fd1f4134970a9b762c7c94cad1c8a7865d5f.jpg",
+        "post_num_ori": 12904668,
+        "concern_num_ori": 1314893,
+        "post_num": "1290W",
+        "concern_num": "131W",
+        "theme_color": {
+          "dark": {
+            "common_color": "D66B70",
+            "dark_color": "D66B70",
+            "font_color": "FE565F",
+            "light_color": "E87489"
+          },
+          "day": {
+            "common_color": "EA757B",
+            "dark_color": "EA757B",
+            "font_color": "D3232F",
+            "light_color": "FC7E97"
+          },
+          "night": {
+            "common_color": "C46267",
+            "dark_color": "C46267",
+            "font_color": "FE5661",
+            "light_color": "D66B80"
+          },
+          "original_color": {
+            "hex": "EE9598",
+            "hsb": {
+              "h": 357,
+              "s": 37,
+              "b": 93
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      },
+      {
+        "forum_id": 22545,
+        "forum_name": "c语言",
+        "forum_name_show": "c语言",
+        "avatar": "https://tiebapic.baidu.com/forum/w%3D120%3Bh%3D120/sign=73a7a80fd3cad1c8d0bbf8254f050f34/8601a18b87d6277fddc68a186e381f30e924fc3e.jpg?tbpicau=2027-01-11-05_b0a805492f5f9086529736afaf0ed2c2",
+        "post_num_ori": 4381139,
+        "concern_num_ori": 805434,
+        "post_num": "438W",
+        "concern_num": "80.5W",
+        "theme_color": {
+          "day": {
+            "light_color": "52A59A",
+            "dark_color": "499293",
+            "common_color": "499293",
+            "font_color": "23D3D3"
+          },
+          "night": {
+            "light_color": "3F7F78",
+            "dark_color": "366C6D",
+            "common_color": "366C6D",
+            "font_color": "56FCFE"
+          },
+          "dark": {
+            "light_color": "489187",
+            "dark_color": "3F7E7F",
+            "common_color": "3F7E7F",
+            "font_color": "56FEFE"
+          },
+          "original_color": {
+            "hex": "538F91",
+            "hsb": {
+              "h": 181,
+              "s": 42,
+              "b": 56
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      },
+      {
+        "forum_id": 3525722,
+        "forum_name": "蓝桥杯",
+        "forum_name_show": "蓝桥杯",
+        "avatar": "https://imgsa.baidu.com/forum/pic/item/18d8bc3eb13533fa66326cc9a9d3fd1f40345b55.jpg",
+        "post_num_ori": 101758,
+        "concern_num_ori": 20809,
+        "post_num": "10.2W",
+        "concern_num": "2.1W",
+        "theme_color": {
+          "dark": {
+            "common_color": "2F75BF",
+            "dark_color": "2F75BF",
+            "font_color": "56AAFE",
+            "light_color": "3497D1"
+          },
+          "day": {
+            "common_color": "3481D3",
+            "dark_color": "3481D3",
+            "font_color": "237BD3",
+            "light_color": "39A6E5"
+          },
+          "night": {
+            "common_color": "2B6AAD",
+            "dark_color": "2B6AAD",
+            "font_color": "56AAFE",
+            "light_color": "2F8ABF"
+          },
+          "original_color": {
+            "hex": "2880E4",
+            "hsb": {
+              "h": 211,
+              "s": 82,
+              "b": 89
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      },
+      {
+        "forum_id": 20975,
+        "forum_name": "c++",
+        "forum_name_show": "c++",
+        "avatar": "https://imgsa.baidu.com/forum/pic/item/37d3d539b6003af33d44a6be332ac65c1138b675.jpg",
+        "post_num_ori": 2120039,
+        "concern_num_ori": 667619,
+        "post_num": "212W",
+        "concern_num": "66.8W",
+        "theme_color": {
+          "day": {
+            "light_color": "72B9E5",
+            "dark_color": "699BD3",
+            "common_color": "699BD3",
+            "font_color": "2378D3"
+          },
+          "night": {
+            "light_color": "5F9ABF",
+            "dark_color": "567FAD",
+            "common_color": "567FAD",
+            "font_color": "56A8FE"
+          },
+          "dark": {
+            "light_color": "68A9D1",
+            "dark_color": "5F8CBF",
+            "common_color": "5F8CBF",
+            "font_color": "56A8FE"
+          },
+          "original_color": {
+            "hex": "6895C9",
+            "hsb": {
+              "h": 212,
+              "s": 48,
+              "b": 78
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      },
+      {
+        "forum_id": 254,
+        "forum_name": "编程",
+        "forum_name_show": "编程",
+        "avatar": "https://imgsa.baidu.com/forum/abpic/item/90bc87cb39dbb6fd97199f7e0824ab18962b378a.jpg",
+        "post_num_ori": 1643372,
+        "concern_num_ori": 379481,
+        "post_num": "164W",
+        "concern_num": "37.9W",
+        "theme_color": {
+          "dark": {
+            "common_color": "234356",
+            "dark_color": "234356",
+            "font_color": "56C1FE",
+            "light_color": "2A5A68"
+          },
+          "day": {
+            "common_color": "2B536B",
+            "dark_color": "2B536B",
+            "font_color": "2393D3",
+            "light_color": "336B7C"
+          },
+          "night": {
+            "common_color": "1C3544",
+            "dark_color": "1C3544",
+            "font_color": "56C1FE",
+            "light_color": "244A56"
+          },
+          "original_color": {
+            "hex": "2B526A",
+            "hsb": {
+              "h": 202,
+              "s": 59,
+              "b": 41
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      },
+      {
+        "forum_id": 18710361,
+        "forum_name": "vscode",
+        "forum_name_show": "vscode",
+        "avatar": "https://imgsa.baidu.com/forum/pic/item/e54e416134a85edf16c2b54046540923dc547583.jpg",
+        "post_num_ori": 18229,
+        "concern_num_ori": 6147,
+        "post_num": "1.8W",
+        "concern_num": 6147,
+        "theme_color": {
+          "dark": {
+            "common_color": "2F8FBF",
+            "dark_color": "2F8FBF",
+            "font_color": "56C6FE",
+            "light_color": "34B1D1"
+          },
+          "day": {
+            "common_color": "349ED3",
+            "dark_color": "349ED3",
+            "font_color": "2399D3",
+            "light_color": "39C3E5"
+          },
+          "night": {
+            "common_color": "2B82AD",
+            "dark_color": "2B82AD",
+            "font_color": "56C9FE",
+            "light_color": "2FA4BF"
+          },
+          "original_color": {
+            "hex": "23A9F1",
+            "hsb": {
+              "h": 200,
+              "s": 85,
+              "b": 94
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      },
+      {
+        "forum_id": 5956145,
+        "forum_name": "pycharm",
+        "forum_name_show": "pycharm",
+        "avatar": "https://imgsa.baidu.com/forum/pic/item/a044ad345982b2b77526c50130adcbef77099bbe.jpg",
+        "post_num_ori": 15500,
+        "concern_num_ori": 6917,
+        "post_num": "1.6W",
+        "concern_num": 6917,
+        "theme_color": {
+          "dark": {
+            "common_color": "235621",
+            "dark_color": "235621",
+            "font_color": "5FFE56",
+            "light_color": "346828"
+          },
+          "day": {
+            "common_color": "2B6B29",
+            "dark_color": "2B6B29",
+            "font_color": "25BF20",
+            "light_color": "3D7C30"
+          },
+          "night": {
+            "common_color": "1C441A",
+            "dark_color": "1C441A",
+            "font_color": "5FFE56",
+            "light_color": "2B5621"
+          },
+          "original_color": {
+            "hex": "245C23",
+            "hsb": {
+              "h": 118,
+              "s": 61,
+              "b": 36
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      },
+      {
+        "forum_id": 7264042,
+        "forum_name": "python培训",
+        "forum_name_show": "python培训",
+        "avatar": "https://tiebapic.baidu.com/forum/w%3D120%3Bh%3D120/sign=4473d63047e939015602893c4bd73cda/ac6eddc451da81cb0171eddd1466d0160924310e.jpg?tbpicau=2027-01-11-05_5be6327338535cf39fd241c0305ba67f",
+        "post_num_ori": 8662,
+        "concern_num_ori": 1586,
+        "post_num": 8662,
+        "concern_num": 1586,
+        "theme_color": {
+          "day": {
+            "common_color": "2B80FF",
+            "dark_color": "2B80FF",
+            "font_color": "2B80FF",
+            "light_color": "2BB8FF"
+          },
+          "night": {
+            "common_color": "246CD6",
+            "dark_color": "246CD6",
+            "font_color": "588CD3",
+            "light_color": "249BD6"
+          },
+          "original_color": {
+            "hex": "C4C8CD",
+            "hsb": {
+              "h": 213,
+              "s": 4,
+              "b": 80
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      },
+      {
+        "forum_id": 21424451,
+        "forum_name": "python自学",
+        "forum_name_show": "python自学",
+        "avatar": "https://tiebapic.baidu.com/forum/w%3D120%3Bh%3D120/sign=4473d63047e939015602893c4bd73cda/ac6eddc451da81cb0171eddd1466d0160924310e.jpg?tbpicau=2027-01-11-05_5be6327338535cf39fd241c0305ba67f",
+        "post_num_ori": 3138,
+        "concern_num_ori": 419,
+        "post_num": 3138,
+        "concern_num": 419,
+        "theme_color": {
+          "dark": {
+            "common_color": "0094EB",
+            "dark_color": "0094EB",
+            "font_color": "56C1FE",
+            "light_color": "00D0EB"
+          },
+          "day": {
+            "common_color": "00A2FF",
+            "dark_color": "00A2FF",
+            "font_color": "2396D3",
+            "light_color": "00E1FF"
+          },
+          "night": {
+            "common_color": "0086D4",
+            "dark_color": "0086D4",
+            "font_color": "56C1FE",
+            "light_color": "00BBD4"
+          },
+          "original_color": {
+            "hex": "C4C8CD",
+            "hsb": {
+              "h": 213,
+              "s": 4,
+              "b": 80
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      },
+      {
+        "forum_id": 27393818,
+        "forum_name": "开课吧python",
+        "forum_name_show": "开课吧python",
+        "avatar": "https://tiebapic.baidu.com/forum/w%3D120%3Bh%3D120/sign=20d2d3674443fbf2c52ca2218045a2bd/6609c93d70cf3bc779b33b83c600baa1cd112a2a.jpg?tbpicau=2027-01-11-05_3f846d5e01b76e3e46834d663a8737e4",
+        "post_num_ori": 4127,
+        "concern_num_ori": 372,
+        "post_num": 4127,
+        "concern_num": 372,
+        "theme_color": {
+          "dark": {
+            "common_color": "0A2B1A",
+            "dark_color": "0A2B1A",
+            "font_color": "56FEA8",
+            "light_color": "0E3D2B"
+          },
+          "day": {
+            "common_color": "0F3F26",
+            "dark_color": "0F3F26",
+            "font_color": "20BF6A",
+            "light_color": "135138"
+          },
+          "night": {
+            "common_color": "06190F",
+            "dark_color": "06190F",
+            "font_color": "56FEA5",
+            "light_color": "0A2B1E"
+          },
+          "original_color": {
+            "hex": "01D637",
+            "hsb": {
+              "h": 135,
+              "s": 99,
+              "b": 83
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      },
+      {
+        "forum_id": 8128455,
+        "forum_name": "pythonista",
+        "forum_name_show": "pythonista",
+        "avatar": "https://imgsa.baidu.com/forum/pic/item/b999a9014c086e06fb433c5101087bf40bd1cbc5.jpg",
+        "post_num_ori": 3284,
+        "concern_num_ori": 965,
+        "post_num": 3284,
+        "concern_num": 965,
+        "theme_color": {
+          "day": {
+            "common_color": "1E8AB2",
+            "dark_color": "1D89AF",
+            "font_color": "1E8AB2",
+            "light_color": "1F7CBA"
+          },
+          "night": {
+            "common_color": "176B89",
+            "dark_color": "166B87",
+            "font_color": "3E7E93",
+            "light_color": "186391"
+          },
+          "original_color": {
+            "hex": "006A93",
+            "hsb": {
+              "h": 196,
+              "s": 100,
+              "b": 57
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      },
+      {
+        "forum_id": 27479881,
+        "forum_name": "python课程",
+        "forum_name_show": "python课程",
+        "avatar": "https://tiebapic.baidu.com/forum/w%3D120%3Bh%3D120/sign=4473d63047e939015602893c4bd73cda/ac6eddc451da81cb0171eddd1466d0160924310e.jpg?tbpicau=2027-01-11-05_5be6327338535cf39fd241c0305ba67f",
+        "post_num_ori": 3969,
+        "concern_num_ori": 442,
+        "post_num": 3969,
+        "concern_num": 442,
+        "theme_color": {
+          "original_color": {
+            "hex": "C4C8CD",
+            "hsb": {
+              "h": 213,
+              "s": 4,
+              "b": 80
+            }
+          }
+        },
+        "has_concerned": 0,
+        "thread_list": null,
+        "is_official_forum": 0
+      }
+    ],
+    "ubs_sample_ids": "",
+    "ubs_abtest_config": [
+      {
+        "sid": "hotrecommendstrategy"
+      },
+      {
+        "sid": "topicstyle_c"
+      },
+      {
+        "sid": "siterecommend_a"
+      },
+      {
+        "sid": "site_appsearch_a"
+      },
+      {
+        "sid": "picbottom_b"
+      },
+      {
+        "sid": "midpagenew_1"
+      },
+      {
+        "sid": "wisebar_4"
+      },
+      {
+        "sid": "safaridqyhfzh_2"
+      },
+      {
+        "sid": "quark0428_2"
+      },
+      {
+        "sid": "wiseappcall_2"
+      },
+      {
+        "sid": "commenthide_wise_2"
+      },
+      {
+        "sid": "downloadrate0516_2"
+      },
+      {
+        "sid": "wisenetdiskcard_2"
+      },
+      {
+        "sid": "netdiskdownload_2"
+      },
+      {
+        "sid": "topic_unite_wise_2"
+      },
+      {
+        "sid": "pb_good_post"
+      },
+      {
+        "sid": "seo_pbSiteRecommendGuide"
+      },
+      {
+        "sid": "uad"
+      },
+      {
+        "sid": "pb_comment_no_btn"
+      },
+      {
+        "sid": "pic_cut"
+      },
+      {
+        "sid": "wise_frs_normal"
+      },
+      {
+        "sid": "ov_normal_download"
+      },
+      {
+        "sid": "hot_topic_list"
+      },
+      {
+        "sid": "hot_recommend_bottom"
+      },
+      {
+        "sid": "download_center_page_normal"
+      },
+      {
+        "sid": "theme_is_black_switch_off"
+      },
+      {
+        "sid": "wise_tieba_ad_medical_a"
+      },
+      {
+        "sid": "porn_topic_page"
+      },
+      {
+        "sid": "porn_topic_new"
+      },
+      {
+        "sid": "recom_theme_is_black_switch_off"
+      },
+      {
+        "sid": "porn_download_a"
+      },
+      {
+        "sid": "wise_slient_new_shiyan"
+      },
+      {
+        "sid": "movie_filter_real_post_0"
+      },
+      {
+        "sid": "wise_pb_bottom_4"
+      },
+      {
+        "sid": "site_search_width"
+      },
+      {
+        "sid": "frs_page_new_exg"
+      }
+    ]
+  }
+}

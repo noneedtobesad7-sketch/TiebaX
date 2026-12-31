@@ -1,0 +1,171 @@
+name: Build and Release TiebaX
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# 同一 PR 只保留最新一次。xcode-27 机器少，不要并行占两台。
+# 2026-12-31: 重新触发，上次 Unsigned IPA 未能分配到 hosted runner。
+concurrency:
+  group: tiebax-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    name: Unsigned IPA
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen --version
+
+      - name: Generate Xcode project
+        run: |
+          set -euo pipefail
+          xcodegen generate
+          grep -q "Fixtures" TiebaX.xcodeproj/project.pbxproj
+          grep -q "Assets.xcassets" TiebaX.xcodeproj/project.pbxproj
+          grep "MARKETING_VERSION" TiebaX.xcodeproj/project.pbxproj || true
+          if ! grep -q "MARKETING_VERSION = 0.1.0" TiebaX.xcodeproj/project.pbxproj; then
+            echo "::warning::MARKETING_VERSION is not 0.1.0; continuing the IPA build"
+          fi
+          SOURCE_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' TiebaX/Resources/Info.plist || true)
+          echo "source Info.plist version=$SOURCE_VERSION"
+          if [ "$SOURCE_VERSION" != "0.1.0" ]; then
+            echo "::warning::source Info.plist version is ${SOURCE_VERSION:-missing}, expected 0.1.0"
+          fi
+
+      - name: Build unsigned IPA
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION=0.1.0 CURRENT_PROJECT_VERSION=1
+          APP="build/DerivedData/Build/Products/Release-iphoneos/TiebaX.app"
+          test -d "$APP"
+          SDK=$(/usr/libexec/PlistBuddy -c 'Print :DTSDKName' "$APP/Info.plist")
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist" || true)
+          BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist" || true)
+          MINOS=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")
+          BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          echo "sdk=$SDK version=$VERSION build=$BUILD min=$MINOS bundle=$BUNDLE"
+          if [ "$VERSION" != "0.1.0" ]; then
+            echo "::warning::built CFBundleShortVersionString is ${VERSION:-missing}, expected 0.1.0"
+          fi
+          if [ "$BUILD" != "1" ]; then
+            echo "::warning::built CFBundleVersion is ${BUILD:-missing}, expected 1"
+          fi
+          echo "$SDK" | grep -q '^iphoneos27'
+          test "$MINOS" = "18.0"
+          test "$BUNDLE" = "com.noneedtobesad7.tiebax"
+          test -f "$APP/Assets.car"
+          find "$APP" -name 'hot_topics.json' | grep -q .
+          find "$APP" -name 'thread_sample.json' | grep -q .
+          rm -rf build/Payload
+          mkdir -p build/Payload
+          cp -R "$APP" build/Payload/
+          (cd build && zip -qry TiebaX-v0.1.0.ipa Payload)
+          test -s build/TiebaX-v0.1.0.ipa
+          unzip -t build/TiebaX-v0.1.0.ipa >/dev/null
+          shasum -a 256 build/TiebaX-v0.1.0.ipa | tee build/SHA256SUMS
+          ls -l build/TiebaX-v0.1.0.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-ipa
+          path: |
+            build/TiebaX-v0.1.0.ipa
+            build/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+  tests:
+    name: Unit tests and snapshots
+    needs: ipa
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Boot simulator
+        timeout-minutes: 8
+        run: bash scripts/ci-simulator.sh boot
+
+      - name: Build for testing
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -parallel-testing-enabled NO \
+            build-for-testing
+
+      - name: Unit tests including live search
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -parallel-testing-enabled NO \
+            test-without-building -only-testing:TiebaXTests
+
+      - name: UI snapshots of fixture screens
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/snapshots
+          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 180 \
+            -maximum-test-execution-time-allowance 180 \
+            -resultBundlePath artifacts/snapshots/ui.xcresult \
+            test-without-building -only-testing:TiebaXUITests
+          xcrun xcresulttool export attachments --path artifacts/snapshots/ui.xcresult --output-path artifacts/snapshots
+          python3 - <<'PY'
+          from pathlib import Path
+          shots = list(Path("artifacts/snapshots").rglob("*.png"))
+          print("snapshots", len(shots))
+          if len(shots) < 6:
+              raise SystemExit("截图数量不足，主界面可能没有渲染")
+          small = [p for p in shots if p.stat().st_size < 8000]
+          if small:
+              raise SystemExit("存在空白截图: " + ", ".join(p.name for p in small))
+          PY
+
+      - name: Upload snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshots
+          path: artifacts/snapshots
+          if-no-files-found: ignore
