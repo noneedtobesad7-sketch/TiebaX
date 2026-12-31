@@ -122,10 +122,15 @@ struct NestedReply: Hashable, Identifiable, Codable {
     var createdAt: TimeInterval
 }
 
-struct StoredBlock: Hashable, Codable {
+struct StoredBlock: Hashable, Identifiable, Codable {
     var kind: String
     var text: String
     var media: MediaItem?
+
+    var id: String {
+        if let media { return "\(kind):\(media.id)" }
+        return "\(kind):\(text)"
+    }
 }
 
 struct ThreadDetail: Hashable {

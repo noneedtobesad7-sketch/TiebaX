@@ -139,7 +139,7 @@ struct FloorRow: View {
                     Spacer()
                     Text(RelativeTime.string(floor.createdAt)).font(.caption).foregroundStyle(.secondary)
                 }
-                ForEach(floor.blocks) { block in
+                ForEach(Array(floor.blocks.enumerated()), id: \.offset) { _, block in
                     blockView(block)
                 }
                 if floor.nestedCount > 0 || !floor.nested.isEmpty {
