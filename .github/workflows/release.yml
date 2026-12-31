@@ -34,7 +34,11 @@ jobs:
           xcodegen --version
 
       - name: Generate Xcode project
-        run: xcodegen generate
+        run: |
+          set -euo pipefail
+          xcodegen generate
+          grep -q "Fixtures" TiebaX.xcodeproj/project.pbxproj
+          grep -q "Assets.xcassets" TiebaX.xcodeproj/project.pbxproj
 
       - name: Boot simulator
         run: |

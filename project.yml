@@ -20,12 +20,15 @@ targets:
       - path: TiebaX
         excludes:
           - Resources/**
-    resources:
-      - TiebaX/Resources/Assets.xcassets
+      - path: TiebaX/Resources/Assets.xcassets
+        buildPhase: resources
       - path: TiebaX/Resources/Fixtures
         type: folder
-      - TiebaX/Resources/PrivacyInfo.xcprivacy
-      - LICENSE
+        buildPhase: resources
+      - path: TiebaX/Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: LICENSE
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.noneedtobesad7.tiebax
