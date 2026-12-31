@@ -3,6 +3,25 @@ import XCTest
 
 @MainActor
 final class TiebaXTests: XCTestCase {
+    func testSearchThreadMediaIsMapped() throws {
+        let root = try loadFixture("search_threads")
+        let data = JSONValue.object(root["data"])
+        let items = JSONValue.dictionaries(data["post_list"]).compactMap { TiebaMapper.thread(from: $0) }
+        XCTAssertTrue(items.contains { !$0.media.isEmpty }, "搜索夹具里应有带图帖子")
+    }
+
+    func testLocalFollowSurvivesReload() {
+        let defaults = UserDefaults(suiteName: "tiebax.tests.follow")!
+        defaults.removePersistentDomain(forName: "tiebax.tests.follow")
+        let store = FollowStore(defaults: defaults)
+        store.followLocal(name: "python吧", id: "1", avatar: "")
+        XCTAssertTrue(store.isFollowing("python"))
+        let reloaded = FollowStore(defaults: defaults)
+        XCTAssertTrue(reloaded.isFollowing("python吧"))
+        reloaded.unfollowLocal("python")
+        XCTAssertFalse(reloaded.isFollowing("python"))
+    }
+
     func testSearchHistoryDedupesAndOrdersMostRecentFirst() {
         let defaults = UserDefaults(suiteName: "tiebax.tests.history")!
         defaults.removePersistentDomain(forName: "tiebax.tests.history")

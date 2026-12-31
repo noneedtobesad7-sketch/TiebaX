@@ -1,36 +1,37 @@
 import SwiftUI
 
 enum AppTab: Hashable {
-    case home, hot, search, favorites, settings
+    case home, search, notifications, favorites
 }
 
 struct RootTabView: View {
+    @EnvironmentObject private var account: AccountStore
     @State private var tab: AppTab = {
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("-snapshotHot") { return .hot }
         if args.contains("-snapshotSearch") { return .search }
         if args.contains("-snapshotFavorites") { return .favorites }
-        if args.contains("-snapshotSettings") { return .settings }
         return .home
     }()
+    @State private var drawerOpen = false
 
     var body: some View {
-        TabView(selection: $tab) {
-            NavigationStack { HomeView() }
-                .tabItem { Label("首页", systemImage: "house") }
-                .tag(AppTab.home)
-            NavigationStack { HotListView() }
-                .tabItem { Label("热榜", systemImage: "flame") }
-                .tag(AppTab.hot)
-            NavigationStack { SearchView() }
-                .tabItem { Label("搜索", systemImage: "magnifyingglass") }
-                .tag(AppTab.search)
-            NavigationStack { FavoritesView() }
-                .tabItem { Label("收藏", systemImage: "bookmark") }
-                .tag(AppTab.favorites)
-            NavigationStack { SettingsView() }
-                .tabItem { Label("设置", systemImage: "gearshape") }
-                .tag(AppTab.settings)
+        ZStack(alignment: .bottom) {
+            Group {
+                switch tab {
+                case .home:
+                    NavigationStack { HomeView(drawerOpen: $drawerOpen) }
+                case .search:
+                    NavigationStack { SearchView() }
+                case .notifications:
+                    NavigationStack { NotificationsView() }
+                case .favorites:
+                    NavigationStack { FavoritesView() }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            tabBar
+            SideDrawer(isOpen: $drawerOpen)
         }
         .transaction { transaction in
             if ProcessInfo.processInfo.arguments.contains("-disableAnimations") {
@@ -38,5 +39,36 @@ struct RootTabView: View {
             }
         }
         .accessibilityIdentifier(ProcessInfo.processInfo.arguments.contains("-fixtureMode") ? "fixtureMode" : "liveMode")
+    }
+
+    private var tabBar: some View {
+        HStack {
+            tabButton(.home, icon: tab == .home ? "house.fill" : "house", label: "首页")
+            tabButton(.search, icon: "magnifyingglass", label: "搜索")
+            if account.isLoggedIn {
+                tabButton(.notifications, icon: tab == .notifications ? "bell.fill" : "bell", label: "消息")
+            }
+            tabButton(.favorites, icon: tab == .favorites ? "bookmark.fill" : "bookmark", label: "收藏")
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 10)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 0.5))
+        .padding(.horizontal, 28)
+        .padding(.bottom, 8)
+    }
+
+    private func tabButton(_ value: AppTab, icon: String, label: String) -> some View {
+        Button {
+            tab = value
+        } label: {
+            Image(systemName: icon)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(tab == value ? Color.primary : Color.secondary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 36)
+        }
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(tab == value ? .isSelected : [])
     }
 }

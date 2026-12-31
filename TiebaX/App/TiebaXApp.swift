@@ -19,7 +19,10 @@ struct TiebaXApp: App {
                 .environmentObject(BlocklistStore.shared)
                 .environmentObject(ArchiveStore.shared)
                 .environmentObject(ReadingHistoryStore.shared)
+                .environmentObject(AccountStore.shared)
+                .environmentObject(FollowStore.shared)
                 .tint(Color(red: 0.11, green: 0.61, blue: 0.94))
+                .preferredColorScheme(nil)
         }
     }
 }

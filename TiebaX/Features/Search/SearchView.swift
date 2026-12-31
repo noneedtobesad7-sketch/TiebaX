@@ -13,6 +13,7 @@ struct SearchView: View {
     @State private var hasMore = false
     @State private var isLoading = false
     @State private var errorMessage: String?
+    @State private var mediaSession: MediaSession?
     @FocusState private var focused: Bool
 
     enum SearchScope: String, CaseIterable {
@@ -24,12 +25,13 @@ struct SearchView: View {
         VStack(spacing: 0) {
             searchField
             if submitted.isEmpty || focused && query != submitted {
-                historyPanel
+                discoverPanel
             } else {
                 results
             }
         }
         .navigationTitle("搜索")
+        .fullScreenCover(item: $mediaSession) { MediaViewer(session: $0) }
         .onAppear {
             if ProcessInfo.processInfo.arguments.contains("-snapshotSearch") {
                 focused = true
@@ -65,8 +67,11 @@ struct SearchView: View {
         .padding(.vertical, 8)
     }
 
-    private var historyPanel: some View {
+    private var discoverPanel: some View {
         List {
+            Section("热议") {
+                NavigationLink("查看热榜") { HotListView() }
+            }
             if history.items.isEmpty {
                 EmptyStateView(title: "没有搜索历史", subtitle: "搜过的贴吧和帖子会保存在本机")
                     .listRowSeparator(.hidden)
@@ -140,18 +145,11 @@ struct SearchView: View {
                     }
                 } else {
                     ForEach(threads.filter { !blocks.blocks(thread: $0) }) { thread in
-                        NavigationLink {
-                            ThreadView(threadID: thread.id, preview: thread)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(thread.title).font(.body.weight(.semibold)).lineLimit(2)
-                                Text(thread.previewText).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                                Text("\(thread.forumName)吧 · \(thread.author.shownName)")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .padding(.vertical, 4)
+                        TimelineRow(thread: thread) { items, index in
+                            mediaSession = MediaSession(items: items, index: index)
                         }
+                        .listRowInsets(EdgeInsets())
+                        .accessibilityIdentifier("searchThread-\(thread.id)")
                     }
                     if hasMore {
                         Button("加载更多") { Task { await runSearch(reset: false) } }

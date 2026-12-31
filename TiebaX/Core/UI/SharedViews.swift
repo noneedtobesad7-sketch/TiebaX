@@ -75,40 +75,70 @@ struct MediaGrid: View {
 
     var body: some View {
         let shown = Array(items.prefix(4))
-        let columns = shown.count == 1 ? 1 : 2
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: columns), spacing: 4) {
-            ForEach(Array(shown.enumerated()), id: \.offset) { index, item in
-                Button {
-                    onOpen(index)
-                } label: {
-                    ZStack {
-                        RemoteImage(url: TiebaURL.make(item.thumbnailURL.isEmpty ? item.originalURL : item.thumbnailURL))
-                            .frame(maxWidth: .infinity)
-                            .frame(height: shown.count == 1 ? 210 : 110)
-                            .clipped()
-                        if item.kind == .video {
-                            Image(systemName: "play.circle.fill")
-                                .font(.largeTitle)
-                                .foregroundStyle(.white)
-                                .shadow(radius: 4)
-                        } else if item.kind == .gif {
-                            Text("GIF")
-                                .font(.caption2.bold())
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(.black.opacity(0.65))
-                                .foregroundStyle(.white)
-                                .clipShape(Capsule())
-                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                                .padding(6)
+        Group {
+            if shown.count == 1, let item = shown.first {
+                mediaCell(item, index: 0, height: item.isLongImage ? 280 : 200)
+            } else if shown.count == 3 {
+                HStack(spacing: 2) {
+                    mediaCell(shown[0], index: 0, height: 196)
+                    VStack(spacing: 2) {
+                        mediaCell(shown[1], index: 1, height: 97)
+                        mediaCell(shown[2], index: 2, height: 97)
+                    }
+                }
+            } else {
+                let rows = stride(from: 0, to: shown.count, by: 2).map { start in
+                    Array(shown[start..<min(start + 2, shown.count)])
+                }
+                VStack(spacing: 2) {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, row in
+                        HStack(spacing: 2) {
+                            ForEach(Array(row.enumerated()), id: \.offset) { column, item in
+                                mediaCell(item, index: rowIndex * 2 + column, height: 132)
+                            }
                         }
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("mediaThumb")
             }
         }
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(Color.primary.opacity(0.12), lineWidth: 0.5)
+        )
+    }
+
+    private func mediaCell(_ item: MediaItem, index: Int, height: CGFloat) -> some View {
+        Button {
+            onOpen(index)
+        } label: {
+            ZStack(alignment: .bottomLeading) {
+                RemoteImage(url: TiebaURL.make(item.thumbnailURL.isEmpty ? item.originalURL : item.thumbnailURL))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: height)
+                    .clipped()
+                if item.kind == .video {
+                    Image(systemName: "play.fill")
+                        .font(.caption.bold())
+                        .foregroundStyle(.white)
+                        .padding(6)
+                        .background(.black.opacity(0.55))
+                        .clipShape(Circle())
+                        .padding(8)
+                } else if item.kind == .gif {
+                    Text("GIF")
+                        .font(.caption2.bold())
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(.black.opacity(0.7))
+                        .foregroundStyle(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                        .padding(8)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("mediaThumb")
     }
 }
 
@@ -188,9 +218,9 @@ enum RelativeTime {
         let date = Date(timeIntervalSince1970: timestamp > 10_000_000_000 ? timestamp / 1000 : timestamp)
         let seconds = Date().timeIntervalSince(date)
         if seconds < 60 { return "刚刚" }
-        if seconds < 3600 { return "\(Int(seconds / 60))分钟前" }
-        if seconds < 86400 { return "\(Int(seconds / 3600))小时前" }
-        if seconds < 86400 * 7 { return "\(Int(seconds / 86400))天前" }
+        if seconds < 3600 { return "\(Int(seconds / 60))分钟" }
+        if seconds < 86400 { return "\(Int(seconds / 3600))小时" }
+        if seconds < 86400 * 7 { return "\(Int(seconds / 86400))天" }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "zh_CN")
         formatter.dateFormat = "M月d日"
