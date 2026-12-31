@@ -39,9 +39,10 @@ jobs:
           grep -q "Assets.xcassets" TiebaX.xcodeproj/project.pbxproj
 
       - name: Build unsigned IPA
+        timeout-minutes: 30
         run: |
           set -euo pipefail
-          timeout 30m xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -102,7 +103,7 @@ jobs:
         timeout-minutes: 12
         run: |
           set -euo pipefail
-          timeout 12m xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
             -configuration Debug \
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -parallel-testing-enabled NO \
@@ -112,7 +113,7 @@ jobs:
         timeout-minutes: 8
         run: |
           set -euo pipefail
-          timeout 8m xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
             -configuration Debug \
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -parallel-testing-enabled NO \
@@ -123,7 +124,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts/snapshots
-          timeout 8m xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
             -configuration Debug \
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -parallel-testing-enabled NO \
