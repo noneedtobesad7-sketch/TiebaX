@@ -13,6 +13,8 @@ struct HomeView: View {
     @State private var refreshLoading = false
     @State private var mediaSession: MediaSession?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.selectedTab) private var selectedTab
+    @EnvironmentObject private var chrome: AppChrome
 
     private let refreshThreshold: CGFloat = 78
 
@@ -57,7 +59,9 @@ struct HomeView: View {
                 geometry.contentOffset.y + geometry.contentInsets.top
             } action: { _, offset in
                 home.atTop = offset <= 8
-                if home.atTop { home.clearPending() }
+                if home.atTop, !ProcessInfo.processInfo.arguments.contains("-seedNewPosts") {
+                    home.clearPending()
+                }
                 guard !refreshLoading else { return }
                 pullDistance = max(0, -offset)
                 peakPull = max(peakPull, pullDistance)
@@ -89,7 +93,11 @@ struct HomeView: View {
         }
         .task {
             await home.loadIfNeeded(api: model.api, follows: follows)
-            await home.checkForNewer(api: model.api, follows: follows)
+            if ProcessInfo.processInfo.arguments.contains("-seedNewPosts") {
+                home.seedPendingForScreenshot()
+            } else {
+                await home.checkForNewer(api: model.api, follows: follows)
+            }
         }
         .onChange(of: home.feed) { _, _ in
             Task { await home.loadIfNeeded(api: model.api, follows: follows) }
@@ -102,6 +110,7 @@ struct HomeView: View {
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 60_000_000_000)
+                guard selectedTab == .home, chrome.forumName == nil, chrome.threadDepth == 0 else { continue }
                 await home.checkForNewer(api: model.api, follows: follows)
             }
         }

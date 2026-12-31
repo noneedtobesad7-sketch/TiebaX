@@ -62,7 +62,7 @@ struct RootTabView: View {
             floatingButtons
         }
         .sheet(isPresented: $showCompose) {
-            ComposeView(presetForum: chrome.forumName)
+            ComposeView(presetForum: nil)
         }
         .sheet(isPresented: $showLogin) { LoginView() }
         .transaction { transaction in
@@ -151,9 +151,9 @@ struct RootTabView: View {
                     chrome.refreshForum?()
                 } label: {
                     Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 18, weight: .bold))
+                        .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(.white)
-                        .frame(width: 48, height: 48)
+                        .frame(width: 56, height: 56)
                         .background(Color(red: 0.11, green: 0.61, blue: 0.94), in: Circle())
                         .rotationEffect(.degrees(chrome.forumSpin ? 360 : 0))
                         .animation(chrome.forumSpin ? .linear(duration: 0.8).repeatForever(autoreverses: false) : nil, value: chrome.forumSpin)
@@ -161,8 +161,7 @@ struct RootTabView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("刷新吧页")
                 .accessibilityIdentifier("forumRefresh")
-            }
-            if chrome.showsFAB {
+            } else if chrome.showsCompose(on: tab) {
                 Button {
                     if account.isLoggedIn {
                         showCompose = true

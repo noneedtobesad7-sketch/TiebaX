@@ -19,6 +19,8 @@ final class TiebaXUITests: XCTestCase {
         app.launch()
 
         require(app.buttons["推荐"], "首页推荐没有出现")
+        require(app.buttons["composeFAB"], "首页没有发帖按钮")
+        XCTAssertFalse(app.buttons["forumRefresh"].exists, "首页不应显示吧页刷新按钮")
         let homeThread = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'homeThread-'")).firstMatch
         require(homeThread, "首页没有帖子")
         attach(app, name: "home-timeline")
@@ -30,6 +32,8 @@ final class TiebaXUITests: XCTestCase {
             homeThread.tap()
         }
         require(app.descendants(matching: .any)["threadScreen"], "帖子页没有出现")
+        XCTAssertFalse(app.buttons["composeFAB"].exists, "帖子页不应显示发帖按钮")
+        XCTAssertFalse(app.buttons["forumRefresh"].exists, "帖子页不应显示刷新按钮")
         require(app.staticTexts["楼主"], "帖子页没有楼主标记")
         require(app.descendants(matching: .any)["quoteCard"], "帖子页没有引用卡片")
         attach(app, name: "thread-op")
@@ -55,7 +59,7 @@ final class TiebaXUITests: XCTestCase {
             forumLink.tap()
             require(app.buttons["followForum"], "吧页没有关注按钮")
             require(app.buttons["forumRefresh"], "吧页没有刷新按钮")
-            require(app.buttons["composeFAB"], "吧页没有发帖按钮")
+            XCTAssertFalse(app.buttons["composeFAB"].exists, "吧页不应显示发帖按钮")
             attach(app, name: "forum-profile")
             tapLabeled(app, "我的")
             XCTAssertFalse(app.buttons["forumRefresh"].exists, "我的页不应显示吧页刷新按钮")
@@ -69,10 +73,14 @@ final class TiebaXUITests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         tapLabeled(app, "热榜")
         require(app.navigationBars["热榜"], "热榜页没有出现")
+        XCTAssertFalse(app.buttons["composeFAB"].exists, "热榜不应显示发帖按钮")
+        XCTAssertFalse(app.buttons["forumRefresh"].exists, "热榜不应显示刷新按钮")
         attach(app, name: "hot-list")
 
         tapLabeled(app, "搜索")
         require(app.textFields["searchField"], "搜索框没有出现")
+        XCTAssertFalse(app.buttons["composeFAB"].exists, "搜索页不应显示发帖按钮")
+        XCTAssertFalse(app.buttons["forumRefresh"].exists, "搜索页不应显示刷新按钮")
         app.textFields["searchField"].tap()
         XCTAssertTrue(
             app.staticTexts["最近搜索"].waitForExistence(timeout: screenTimeout)
@@ -94,6 +102,8 @@ final class TiebaXUITests: XCTestCase {
 
         tapLabeled(app, "我的")
         require(app.descendants(matching: .any)["accountScreen"], "我的页没有出现")
+        XCTAssertFalse(app.buttons["composeFAB"].exists, "我的页不应显示发帖按钮")
+        XCTAssertFalse(app.buttons["forumRefresh"].exists, "我的页不应显示刷新按钮")
         require(app.staticTexts["跟随系统"], "我的页没有外观设置")
         require(app.switches["不看视频帖"], "我的页没有不看视频帖开关")
         attach(app, name: "account-settings")
@@ -103,6 +113,15 @@ final class TiebaXUITests: XCTestCase {
         require(app.staticTexts["示例吧"], "屏蔽页没有已保存的贴吧规则")
         require(app.staticTexts["广告"], "屏蔽页没有已保存的关键词规则")
         attach(app, name: "blocking-settings")
+    }
+
+    func testHomeNewPostsPill() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixtureMode", "-disableAnimations", "-seedNewPosts"]
+        app.launch()
+        require(app.buttons["composeFAB"], "首页没有发帖按钮")
+        require(app.buttons["newPostsPill"], "首页没有新帖胶囊")
+        attach(app, name: "home-new-posts")
     }
 
     func testDarkThreadAndForumChrome() {

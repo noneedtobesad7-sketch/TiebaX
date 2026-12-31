@@ -80,6 +80,18 @@ final class HomeFeedModel: ObservableObject {
         atTop = true
     }
 
+    func seedPendingForScreenshot() {
+        guard pending.isEmpty else { return }
+        let sample = Array(current.threads.prefix(3))
+        guard !sample.isEmpty else { return }
+        if feed == .following {
+            pendingFollowing = sample
+        } else {
+            pendingRecommend = sample
+        }
+        atTop = false
+    }
+
     func clearPending() {
         if feed == .following {
             pendingFollowing = []
@@ -171,10 +183,12 @@ final class AppChrome: ObservableObject {
     @Published var forumSpin = false
     var refreshForum: (() -> Void)?
 
-    var showsFAB: Bool { threadDepth == 0 && !mediaOpen }
+    func showsCompose(on tab: AppTab) -> Bool {
+        tab == .home && forumName == nil && threadDepth == 0 && !mediaOpen
+    }
 
     func showsForumRefresh(on tab: AppTab) -> Bool {
-        forumName != nil && forumHost == tab && showsFAB
+        forumName != nil && forumHost == tab && threadDepth == 0 && !mediaOpen
     }
 
     func enterThread() { threadDepth += 1 }
