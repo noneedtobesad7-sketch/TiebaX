@@ -40,6 +40,9 @@ jobs:
           grep -q "Assets.xcassets" TiebaX.xcodeproj/project.pbxproj
           grep "MARKETING_VERSION" TiebaX.xcodeproj/project.pbxproj
           grep -q "MARKETING_VERSION = 0.1.0" TiebaX.xcodeproj/project.pbxproj
+          SOURCE_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' TiebaX/Resources/Info.plist)
+          echo "source Info.plist version=$SOURCE_VERSION"
+          test "$SOURCE_VERSION" = "0.1.0"
 
       - name: Build unsigned IPA
         timeout-minutes: 30
@@ -60,6 +63,11 @@ jobs:
           MINOS=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")
           BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
           echo "sdk=$SDK version=$VERSION build=$BUILD min=$MINOS bundle=$BUNDLE"
+          if [ "$VERSION" != "0.1.0" ]; then
+            echo "built Info.plist version mismatch; source plist follows"
+            cat TiebaX/Resources/Info.plist
+            plutil -p "$APP/Info.plist" || true
+          fi
           echo "$SDK" | grep -q '^iphoneos27'
           test "$VERSION" = "0.1.0"
           test "$BUILD" = "1"
