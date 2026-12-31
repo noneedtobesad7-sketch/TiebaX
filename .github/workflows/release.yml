@@ -8,6 +8,7 @@ permissions:
   contents: write
 
 # 同一 PR 只保留最新一次。xcode-27 机器少，不要并行占两台。
+# 2026-12-31: 重新触发，上次 Unsigned IPA 未能分配到 hosted runner。
 concurrency:
   group: tiebax-${{ github.ref }}
   cancel-in-progress: true
