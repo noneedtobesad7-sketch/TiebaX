@@ -57,5 +57,11 @@ final class AppModel: ObservableObject {
             BlocklistStore.shared.addForum("示例吧")
             BlocklistStore.shared.addKeyword("广告")
         }
+        if args.contains("-snapshotDark") {
+            AppSettings.shared.appearance = .dark
+        }
+        if args.contains("-snapshotLight") {
+            AppSettings.shared.appearance = .light
+        }
     }
 }

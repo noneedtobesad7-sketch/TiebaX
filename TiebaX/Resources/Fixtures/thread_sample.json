@@ -1767,7 +1767,7 @@
     "is_bub": 0,
     "post_id": 154314590206,
     "share_num": 0,
-    "is_share_thread": 0,
+    "is_share_thread": 1,
     "agree": {
       "agree_num": 44,
       "has_agree": 0,
@@ -1780,7 +1780,7 @@
       "fid": 26066124,
       "is_new_style": 1,
       "is_frs_mask": 0,
-      "title": "理性讨论，乙骨是不是论战区中被细分时期细分能力最多之人",
+      "title": "原帖标题：引用卡片核对",
       "content": [
         {
           "graffiti_info": {
@@ -2018,18 +2018,10 @@
         }
       ],
       "author": {
-        "id": 0,
-        "name": "",
-        "name_show": "",
-        "portrait": "",
-        "type": 0
+        "name": "原帖作者",
+        "name_show": "原帖作者"
       },
-      "abstract": [
-        {
-          "type": 0,
-          "text": "经典打不过新宿打仙台，打不过仙台打涉谷 经典ban反转ban里香ban链接ban领域ban脑子 且，只要能赢其中一个就自动变成能赢全部 "
-        }
-      ],
+      "abstract": "这是原帖摘要，点卡片应打开原帖。",
       "ala_info": {
         "hls_url": "",
         "user_info": {

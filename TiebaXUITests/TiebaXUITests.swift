@@ -31,7 +31,11 @@ final class TiebaXUITests: XCTestCase {
         }
         require(app.descendants(matching: .any)["threadScreen"], "帖子页没有出现")
         require(app.staticTexts["楼主"], "帖子页没有楼主标记")
+        require(app.descendants(matching: .any)["quoteCard"], "帖子页没有引用卡片")
         attach(app, name: "thread-op")
+        app.swipeUp()
+        require(app.descendants(matching: .any)["floorLike"], "楼层没有点赞数")
+        attach(app, name: "thread-floors")
 
         let media = app.buttons["floorMedia"].firstMatch
         let thumb = app.buttons["mediaThumb"].firstMatch
@@ -50,7 +54,13 @@ final class TiebaXUITests: XCTestCase {
         if forumLink.waitForExistence(timeout: 4) {
             forumLink.tap()
             require(app.buttons["followForum"], "吧页没有关注按钮")
+            require(app.buttons["forumRefresh"], "吧页没有刷新按钮")
+            require(app.buttons["composeFAB"], "吧页没有发帖按钮")
             attach(app, name: "forum-profile")
+            tapLabeled(app, "我的")
+            XCTAssertFalse(app.buttons["forumRefresh"].exists, "我的页不应显示吧页刷新按钮")
+            attach(app, name: "forum-refresh-hidden")
+            tapLabeled(app, "首页")
             app.navigationBars.buttons.element(boundBy: 0).tap()
         } else {
             XCTFail("帖子页没有进入吧页的入口")
@@ -93,6 +103,21 @@ final class TiebaXUITests: XCTestCase {
         require(app.staticTexts["示例吧"], "屏蔽页没有已保存的贴吧规则")
         require(app.staticTexts["广告"], "屏蔽页没有已保存的关键词规则")
         attach(app, name: "blocking-settings")
+    }
+
+    func testDarkThreadAndForumChrome() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixtureMode", "-disableAnimations", "-snapshotDark"]
+        app.launch()
+        require(app.buttons["推荐"], "深色首页没有出现")
+        let titleLink = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'threadLink-'")).firstMatch
+        require(titleLink, "深色首页没有帖子")
+        titleLink.tap()
+        require(app.descendants(matching: .any)["threadScreen"], "深色帖子页没有出现")
+        attach(app, name: "thread-dark")
+        app.swipeUp()
+        require(app.descendants(matching: .any)["floorLike"], "深色楼层没有点赞数")
+        attach(app, name: "thread-floors-dark")
     }
 
     private func tapLabeled(_ app: XCUIApplication, _ name: String) {

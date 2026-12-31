@@ -94,13 +94,35 @@ enum TiebaMapper {
             viewCount: JSONValue.int(raw["view_num"] ?? raw["freq_num"]),
             postID: JSONValue.firstString(raw, ["first_post_id", "post_id", "pid"]),
             hasAgreed: JSONValue.bool(JSONValue.object(raw["agree"])["has_agree"]),
-            isTop: JSONValue.bool(raw["is_top"]) || JSONValue.int(raw["is_top"]) == 1
+            isTop: JSONValue.bool(raw["is_top"]) || JSONValue.int(raw["is_top"]) == 1,
+            quote: quote(from: raw)
+        )
+    }
+
+    static func quote(from raw: [String: Any]) -> QuoteOrigin? {
+        let shared = JSONValue.bool(raw["is_share_thread"]) || JSONValue.int(raw["is_share_thread"]) == 1 || JSONValue.bool(raw["is_share"])
+        let origin = JSONValue.object(raw["origin_thread_info"] ?? raw["share_origin"])
+        let tid = JSONValue.firstString(origin, ["tid", "id", "thread_id"])
+        guard shared, !tid.isEmpty, tid != "0" else { return nil }
+        let title = HTMLText.plain(JSONValue.firstString(origin, ["title"]))
+        let excerpt = abstractText(origin["abstract"] ?? origin["content"])
+        let media = mediaItems(from: origin["media"])
+        let image = media.first?.thumbnailURL ?? media.first?.originalURL ?? ""
+        let author = user(from: origin["author"] ?? origin["user"])
+        let authorName = author.shownName == "吧友" ? JSONValue.firstString(origin, ["author_name", "user_name"]) : author.shownName
+        return QuoteOrigin(
+            tid: tid,
+            title: title.isEmpty ? (excerpt.isEmpty ? "原帖" : excerpt) : title,
+            forumName: JSONValue.firstString(origin, ["fname", "forum_name"]),
+            authorName: authorName == "吧友" ? "" : authorName,
+            excerpt: excerpt,
+            imageURL: image
         )
     }
 
     static func likeCount(from raw: [String: Any]) -> Int {
         let nested = JSONValue.object(raw["agree"])
-        let candidates = [raw["agree_num"], nested["agree_num"], nested["diff_agree_num"], raw["like_num"]]
+        let candidates = [raw["agree_num"], nested["agree_num"], nested["diff_agree_num"], raw["like_num"], raw["zan_num"], nested["zan_num"]]
         for value in candidates {
             let count = JSONValue.int(value)
             if count != 0 || value != nil { return count }

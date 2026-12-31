@@ -313,6 +313,24 @@ struct TiebaAPI {
         }
     }
 
+    func addThread(forumName: String, forumID: String, title: String, content: String, tbs: String) async throws -> String {
+        if fixtures != nil { return "fixture-new-thread" }
+        let url = URL(string: "https://c.tieba.baidu.com/c/c/thread/add")!
+        let root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: [
+            "kw": forumName,
+            "fid": forumID,
+            "title": title,
+            "content": content,
+            "tbs": tbs,
+            "anonymous": "0",
+            "is_feedback": "0",
+            "takephoto_num": "0",
+            "entrance_type": "1"
+        ]))
+        let tid = JSONValue.firstString(root, ["tid", "thread_id"])
+        return tid
+    }
+
     func agreeThread(threadID: String, postID: String, agree: Bool, tbs: String) async throws {
         if fixtures != nil { return }
         let url = URL(string: "https://c.tieba.baidu.com/c/c/agree/opAgree")!
@@ -404,7 +422,7 @@ struct TiebaAPI {
             blocks: parsed.blocks,
             nestedCount: JSONValue.int(item["sub_post_number"]),
             nested: TiebaMapper.nestedReplies(from: item["sub_post_list"], users: users),
-            likeCount: JSONValue.int(JSONValue.object(item["agree"])["agree_num"] ?? item["agree_num"])
+            likeCount: TiebaMapper.likeCount(from: item)
         )
     }
 

@@ -20,6 +20,13 @@ final class HomeFeedModel: ObservableObject {
     @Published var feed: Feed = .recommend
     @Published var recommend = PageState()
     @Published var following = PageState()
+    @Published var pendingRecommend: [ThreadSummary] = []
+    @Published var pendingFollowing: [ThreadSummary] = []
+    @Published var atTop = true
+
+    var pending: [ThreadSummary] {
+        feed == .following ? pendingFollowing : pendingRecommend
+    }
 
     var current: PageState {
         feed == .following ? following : recommend
@@ -35,7 +42,50 @@ final class HomeFeedModel: ObservableObject {
             state.page = 1
             state.hasMore = true
         }
+        clearPending()
         await load(reset: true, api: api, follows: follows)
+    }
+
+    func checkForNewer(api: TiebaAPI, follows: FollowStore) async {
+        guard current.didLoad, !current.isLoading else { return }
+        let target = feed
+        do {
+            let latest: [ThreadSummary]
+            if target == .following {
+                latest = try await loadFollowed(page: 1, api: api, follows: follows)
+            } else {
+                latest = try await api.personalized(page: 1)
+            }
+            let known = Set(state(for: target).threads.map(\.id))
+            let fresh = latest.filter { !known.contains($0.id) }
+            if target == .following {
+                pendingFollowing = fresh
+            } else {
+                pendingRecommend = fresh
+            }
+        } catch {
+            return
+        }
+    }
+
+    func insertPending() {
+        let fresh = pending
+        guard !fresh.isEmpty else { return }
+        updateCurrent { state in
+            let seen = Set(fresh.map(\.id))
+            state.threads = fresh + state.threads.filter { !seen.contains($0.id) }
+            state.scrollID = fresh.first?.id
+        }
+        clearPending()
+        atTop = true
+    }
+
+    func clearPending() {
+        if feed == .following {
+            pendingFollowing = []
+        } else {
+            pendingRecommend = []
+        }
     }
 
     func loadMore(api: TiebaAPI, follows: FollowStore) async {
@@ -110,6 +160,25 @@ final class HomeFeedModel: ObservableObject {
             body(&recommend)
         }
     }
+}
+
+@MainActor
+final class AppChrome: ObservableObject {
+    @Published var threadDepth = 0
+    @Published var mediaOpen = false
+    @Published var forumName: String?
+    @Published var forumHost: AppTab?
+    @Published var forumSpin = false
+    var refreshForum: (() -> Void)?
+
+    var showsFAB: Bool { threadDepth == 0 && !mediaOpen }
+
+    func showsForumRefresh(on tab: AppTab) -> Bool {
+        forumName != nil && forumHost == tab && showsFAB
+    }
+
+    func enterThread() { threadDepth += 1 }
+    func leaveThread() { threadDepth = max(0, threadDepth - 1) }
 }
 
 @MainActor

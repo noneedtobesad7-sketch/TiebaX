@@ -34,6 +34,8 @@ private struct ForumScreen: View {
     @EnvironmentObject private var account: AccountStore
     @EnvironmentObject private var history: SearchHistoryStore
     @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var chrome: AppChrome
+    @Environment(\.selectedTab) private var selectedTab
     @State private var mediaSession: MediaSession?
 
     var body: some View {
@@ -115,15 +117,25 @@ private struct ForumScreen: View {
             }
             .scrollPosition(id: $session.scrollID, anchor: .top)
             .tracksTabBarScroll()
-            .overlay(alignment: .bottomTrailing) {
-                refreshButton {
+            .onAppear {
+                chrome.forumName = session.name
+                chrome.forumHost = selectedTab
+                chrome.refreshForum = {
                     Task {
+                        chrome.forumSpin = true
                         await load(reset: true)
-                        withAnimation(.spring(response: 0.36, dampingFraction: 0.86)) {
-                            proxy.scrollTo("forumTop", anchor: .top)
-                        }
+                        proxy.scrollTo("forumTop", anchor: .top)
                         session.scrollID = "forumTop"
+                        chrome.forumSpin = false
                     }
+                }
+            }
+            .onDisappear {
+                if chrome.forumName == session.name {
+                    chrome.forumName = nil
+                    chrome.forumHost = nil
+                    chrome.refreshForum = nil
+                    chrome.forumSpin = false
                 }
             }
         }
@@ -155,26 +167,6 @@ private struct ForumScreen: View {
                 Text(session.signMessage).font(.caption).padding(8).background(.ultraThinMaterial, in: Capsule()).padding(.bottom, 80)
             }
         }
-    }
-
-    private func refreshButton(action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !session.isLoading)) { context in
-                let turn = session.isLoading ? context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 0.8) / 0.8 * 360 : 0
-                Image(systemName: "arrow.clockwise")
-                    .font(.system(size: 16, weight: .semibold))
-                    .rotationEffect(.degrees(turn))
-                    .frame(width: 46, height: 46)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .overlay(Circle().stroke(Color.primary.opacity(0.08), lineWidth: 0.5))
-            }
-        }
-        .buttonStyle(.plain)
-        .disabled(session.isLoading)
-        .padding(.trailing, 18)
-        .padding(.bottom, 88)
-        .accessibilityLabel("刷新吧页")
-        .accessibilityIdentifier("forumRefresh")
     }
 
     private var header: some View {

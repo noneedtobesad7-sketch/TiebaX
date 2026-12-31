@@ -14,6 +14,7 @@ struct MediaSession: Identifiable {
 struct MediaViewer: View {
     let session: MediaSession
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var chrome: AppChrome
     @State private var index: Int
     @State private var dragOffset: CGFloat = 0
     @State private var saveMessage: String?
@@ -26,6 +27,9 @@ struct MediaViewer: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
+            Color.clear
+                .onAppear { chrome.mediaOpen = true }
+                .onDisappear { chrome.mediaOpen = false }
             if session.items.isEmpty {
                 Text("没有可查看的媒体").foregroundStyle(.white)
             } else {

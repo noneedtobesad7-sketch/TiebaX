@@ -5,9 +5,12 @@ struct ThreadView: View {
     var preview: ThreadSummary?
     var archived: ArchivedThread?
     @EnvironmentObject private var sessions: ThreadSessionStore
+    @EnvironmentObject private var chrome: AppChrome
 
     var body: some View {
         ThreadScreen(threadID: threadID, preview: preview, archived: archived, session: sessions.session(for: threadID))
+            .onAppear { chrome.enterThread() }
+            .onDisappear { chrome.leaveThread() }
     }
 }
 
@@ -147,6 +150,9 @@ private struct ThreadScreen: View {
             } else if let preview, !preview.previewText.isEmpty {
                 EmoticonText(text: preview.previewText, font: .system(size: 17), pointSize: 17)
             }
+            if let quote = thread?.quote ?? preview?.quote {
+                QuoteCard(quote: quote)
+            }
             metaLine
             if let thread {
                 ThreadActionRow(thread: thread)
@@ -259,7 +265,10 @@ struct ReplyRow: View {
                 FloorContentView(blocks: floor.blocks, threadID: threadID, fontSize: 16) { media in
                     onOpenMedia([media], 0)
                 }
-                if floor.nestedCount > 0 || !floor.nested.isEmpty {
+                .contentShape(Rectangle())
+                .onTapGesture { toggleNested() }
+                floorActions
+                if expanded, floor.nestedCount > 0 || !floor.nested.isEmpty {
                     nestedBox
                 }
             }
@@ -273,36 +282,70 @@ struct ReplyRow: View {
         }
     }
 
+    private var floorActions: some View {
+        HStack(spacing: 0) {
+            Button {
+                toggleNested()
+            } label: {
+                floorAction(systemImage: "bubble.left", text: CountFormat.short(max(floor.nestedCount, floor.nested.count)))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("楼中楼 \(max(floor.nestedCount, floor.nested.count))")
+            .accessibilityIdentifier("floorReplyCount")
+            Spacer(minLength: 0)
+            floorAction(systemImage: "heart", text: CountFormat.short(floor.likeCount ?? 0))
+                .accessibilityLabel("点赞 \(floor.likeCount ?? 0)")
+                .accessibilityIdentifier("floorLike")
+            Spacer(minLength: 0)
+            ShareLink(item: URL(string: "https://tieba.baidu.com/p/\(threadID)")!) {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: 14))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 28, height: 28)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("分享")
+        }
+        .padding(.top, 2)
+    }
+
+    private func floorAction(systemImage: String, text: String) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: systemImage)
+            Text(text)
+        }
+        .font(.system(size: 13))
+        .foregroundStyle(.secondary)
+    }
+
+    private func toggleNested() {
+        guard floor.nestedCount > 0 || !floor.nested.isEmpty else { return }
+        expanded.toggle()
+        if expanded { Task { await loadNested() } }
+    }
+
     private var nestedBox: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button(expanded ? "收起楼中楼" : "展开楼中楼") {
-                expanded.toggle()
-                if expanded { Task { await loadNested() } }
-            }
-            .font(.caption.weight(.semibold))
-            .padding(.bottom, expanded ? 8 : 0)
-            if expanded {
-                let items = nested.isEmpty ? floor.nested : nested
-                ForEach(Array(items.enumerated()), id: \.element.id) { index, reply in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 6) {
-                            Text(reply.author.shownName)
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
-                            if isOP(reply.author) { OPBadge() }
-                            if !reply.replyToName.isEmpty {
-                                Text("回复 @\(reply.replyToName)")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
+            let items = nested.isEmpty ? floor.nested : nested
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, reply in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(reply.author.shownName)
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
+                        if isOP(reply.author) { OPBadge() }
+                        if !reply.replyToName.isEmpty {
+                            Text("回复 @\(reply.replyToName)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
-                        EmoticonText(text: reply.text, font: .system(size: 14), pointSize: 14)
-                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .padding(.vertical, 8)
-                    if index < items.count - 1 {
-                        Divider()
-                    }
+                    EmoticonText(text: reply.text, font: .system(size: 14), pointSize: 14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.vertical, 8)
+                if index < items.count - 1 {
+                    Divider()
                 }
             }
         }

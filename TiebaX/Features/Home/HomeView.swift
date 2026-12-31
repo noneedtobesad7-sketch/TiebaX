@@ -12,6 +12,7 @@ struct HomeView: View {
     @State private var peakPull: CGFloat = 0
     @State private var refreshLoading = false
     @State private var mediaSession: MediaSession?
+    @Environment(\.scenePhase) private var scenePhase
 
     private let refreshThreshold: CGFloat = 78
 
@@ -55,9 +56,17 @@ struct HomeView: View {
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
                 geometry.contentOffset.y + geometry.contentInsets.top
             } action: { _, offset in
+                home.atTop = offset <= 8
+                if home.atTop { home.clearPending() }
                 guard !refreshLoading else { return }
                 pullDistance = max(0, -offset)
                 peakPull = max(peakPull, pullDistance)
+            }
+            .overlay(alignment: .top) {
+                if !home.pending.isEmpty, !home.atTop {
+                    newPostsPill
+                        .padding(.top, 8)
+                }
             }
             .onScrollPhaseChange { oldPhase, phase in
                 guard !refreshLoading else { return }
@@ -78,9 +87,23 @@ struct HomeView: View {
         .navigationDestination(item: $forumToOpen) { name in
             ForumView(name: name)
         }
-        .task { await home.loadIfNeeded(api: model.api, follows: follows) }
+        .task {
+            await home.loadIfNeeded(api: model.api, follows: follows)
+            await home.checkForNewer(api: model.api, follows: follows)
+        }
         .onChange(of: home.feed) { _, _ in
             Task { await home.loadIfNeeded(api: model.api, follows: follows) }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await home.checkForNewer(api: model.api, follows: follows) }
+            }
+        }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 60_000_000_000)
+                await home.checkForNewer(api: model.api, follows: follows)
+            }
         }
         .fullScreenCover(item: $mediaSession) { session in
             MediaViewer(session: session)
@@ -92,6 +115,32 @@ struct HomeView: View {
                 }
             }
         )
+    }
+
+    private var newPostsPill: some View {
+        Button {
+            home.insertPending()
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 13, weight: .bold))
+                HStack(spacing: -8) {
+                    ForEach(Array(home.pending.prefix(3))) { thread in
+                        AvatarView(user: thread.author, size: 22)
+                            .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 1.5))
+                    }
+                }
+                Text("新帖")
+                    .font(.system(size: 13, weight: .semibold))
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Color(red: 0.11, green: 0.61, blue: 0.94), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("查看新帖")
+        .accessibilityIdentifier("newPostsPill")
     }
 
     private var scrollBinding: Binding<String?> {

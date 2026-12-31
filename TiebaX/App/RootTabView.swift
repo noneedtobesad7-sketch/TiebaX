@@ -30,6 +30,9 @@ struct RootTabView: View {
     @StateObject private var homeFeed = HomeFeedModel()
     @StateObject private var forumSessions = ForumSessionStore()
     @StateObject private var threadSessions = ThreadSessionStore()
+    @StateObject private var chrome = AppChrome()
+    @State private var showCompose = false
+    @State private var showLogin = false
     @State private var tab: AppTab = {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-snapshotSearch") { return .search }
@@ -53,6 +56,15 @@ struct RootTabView: View {
         .environmentObject(homeFeed)
         .environmentObject(forumSessions)
         .environmentObject(threadSessions)
+        .environmentObject(chrome)
+        .environment(\.selectedTab, tab)
+        .overlay(alignment: .bottomTrailing) {
+            floatingButtons
+        }
+        .sheet(isPresented: $showCompose) {
+            ComposeView(presetForum: chrome.forumName)
+        }
+        .sheet(isPresented: $showLogin) { LoginView() }
         .transaction { transaction in
             if ProcessInfo.processInfo.arguments.contains("-disableAnimations") {
                 transaction.disablesAnimations = true
@@ -130,6 +142,47 @@ struct RootTabView: View {
                 drawerForum = name
             }
         }
+    }
+
+    private var floatingButtons: some View {
+        VStack(spacing: 12) {
+            if chrome.showsForumRefresh(on: tab) {
+                Button {
+                    chrome.refreshForum?()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 48, height: 48)
+                        .background(Color(red: 0.11, green: 0.61, blue: 0.94), in: Circle())
+                        .rotationEffect(.degrees(chrome.forumSpin ? 360 : 0))
+                        .animation(chrome.forumSpin ? .linear(duration: 0.8).repeatForever(autoreverses: false) : nil, value: chrome.forumSpin)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("刷新吧页")
+                .accessibilityIdentifier("forumRefresh")
+            }
+            if chrome.showsFAB {
+                Button {
+                    if account.isLoggedIn {
+                        showCompose = true
+                    } else {
+                        showLogin = true
+                    }
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 26, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 56, height: 56)
+                        .background(Color(red: 0.11, green: 0.61, blue: 0.94), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("发帖")
+                .accessibilityIdentifier("composeFAB")
+            }
+        }
+        .padding(.trailing, 18)
+        .padding(.bottom, tabBar.collapsed ? 72 : 88)
     }
 
     private var tabBarView: some View {

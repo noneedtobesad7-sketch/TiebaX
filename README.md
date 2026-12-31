@@ -8,14 +8,14 @@ TiebaX 是按 X 的浏览方式来做的第三方百度贴吧 iOS 客户端。�
 
 - 最低系统：iOS 18
 - Bundle ID：`com.noneedtobesad7.tiebax`
-- 当前开发版本：0.4.2
+- 当前开发版本：0.4.3
 - 许可证：GPL-3.0
 
 应用图标来自用户自己的手绘稿。
 
 ## 功能
 
-下面按 v0.4.2 代码里已经接上的能力来写。标了「部分完成」的项目能用，但范围或验收还不完整。
+下面按 v0.4.3 代码里已经接上的能力来写。标了「部分完成」的项目能用，但范围或验收还不完整。
 
 - 未登录也可以浏览首页推荐、吧页、帖子楼层、楼中楼和用户页。
 - 首页和吧页使用接近 X 的时间线：头像、作者、吧名、相对时间、标题、摘要和多图。
@@ -40,7 +40,7 @@ TiebaX 是按 X 的浏览方式来做的第三方百度贴吧 iOS 客户端。�
 - 离线存档最多保存前 30 页楼层；楼中楼目前补拉第一页。
 - 把 GIF 存到相册时，系统可能只留下静态图。
 
-界面截图要等夹具快照跑完后再补。现在仓库里还没有可用的 v0.4.2 截图。
+界面截图要等夹具快照跑完后再补。现在仓库里还没有可用的 v0.4.3 截图。
 
 ## 安装
 
@@ -52,7 +52,7 @@ LiveContainer：先装好 LiveContainer，再导入 IPA，并从 LiveContainer �
 
 SideStore：把 IPA 传到 iPhone，在 SideStore 里安装，然后到 设置 → 通用 → VPN 与设备管理 信任对应证书。免费证书大约 7 天需要刷新一次。
 
-当前已发布的预发布包见 [Releases](https://github.com/noneedtobesad7-sketch/TiebaX/releases)。v0.4.2 会在 IPA 核对后放到 Releases。
+当前已发布的预发布包见 [Releases](https://github.com/noneedtobesad7-sketch/TiebaX/releases)。v0.4.3 会在 IPA 核对后放到 Releases。
 
 ## 构建
 

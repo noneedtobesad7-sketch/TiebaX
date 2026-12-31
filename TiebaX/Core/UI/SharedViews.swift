@@ -291,6 +291,62 @@ struct MediaThumb: View {
     }
 }
 
+struct QuoteCard: View {
+    let quote: QuoteOrigin
+    @State private var openOriginal = false
+
+    var body: some View {
+        Button {
+            openOriginal = true
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    if !quote.authorName.isEmpty {
+                        Text(quote.authorName)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                    }
+                    if !quote.forumName.isEmpty {
+                        Text(quote.forumName.hasSuffix("吧") ? quote.forumName : quote.forumName + "吧")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+                Text(quote.title)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(2)
+                if !quote.excerpt.isEmpty, quote.excerpt != quote.title {
+                    EmoticonText(text: quote.excerpt, font: .system(size: 14), pointSize: 14, lineLimit: 3)
+                }
+                if let url = URL(string: quote.imageURL), !quote.imageURL.isEmpty {
+                    RemoteImage(url: url, maxPixel: 700)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 132)
+                        .clipped()
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.primary.opacity(0.04))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(Color.primary.opacity(0.12), lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("quoteCard")
+        .navigationDestination(isPresented: $openOriginal) {
+            ThreadView(threadID: quote.tid, preview: nil)
+        }
+    }
+}
+
 struct ForumNameLink: View {
     let name: String
     var font: Font = .system(size: 14)
