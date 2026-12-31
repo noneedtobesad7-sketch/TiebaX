@@ -115,7 +115,9 @@ final class TiebaXUITests: XCTestCase {
         require(app.descendants(matching: .any)["chatScreen"], "私信对话没有出现")
         require(app.textFields["chatInput"], "私信输入栏没有出现")
         attach(app, name: "messages-chat")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        require(app.buttons["chatBack"], "私信对话没有返回按钮")
+        app.buttons["chatBack"].tap()
+        require(app.descendants(matching: .any)["messagesScreen"], "返回后私信列表没有出现")
 
         tapLabeled(app, "我的")
         require(app.descendants(matching: .any)["accountScreen"], "我的页没有出现")

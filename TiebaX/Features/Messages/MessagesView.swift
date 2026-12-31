@@ -207,6 +207,7 @@ struct ChatDetailView: View {
     let conversation: ConversationSummary
     @EnvironmentObject private var inbox: MessageInbox
     @EnvironmentObject private var account: AccountStore
+    @Environment(\.dismiss) private var dismiss
     @State private var draft = ""
     @State private var sendError: String?
     @FocusState private var focused: Bool
@@ -239,7 +240,19 @@ struct ChatDetailView: View {
         }
         .navigationTitle(conversation.name)
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
         .toolbar(.visible, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "chevron.left")
+                }
+                .accessibilityLabel("返回")
+                .accessibilityIdentifier("chatBack")
+            }
+        }
         .accessibilityIdentifier("chatScreen")
         .task { await inbox.markRead(peerID: conversation.id) }
     }

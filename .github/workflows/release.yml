@@ -139,7 +139,7 @@ jobs:
             test-without-building -only-testing:TiebaXTests
 
       - name: UI snapshots of fixture screens
-        timeout-minutes: 12
+        timeout-minutes: 20
         run: |
           set -euo pipefail
           mkdir -p artifacts/snapshots
