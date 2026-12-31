@@ -1,15 +1,15 @@
 import SwiftUI
 
 enum AppTab: Hashable {
-    case home, search, notifications, favorites
+    case home, hot, search, favorites
 }
 
 struct RootTabView: View {
-    @EnvironmentObject private var account: AccountStore
     @State private var tab: AppTab = {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-snapshotSearch") { return .search }
         if args.contains("-snapshotFavorites") { return .favorites }
+        if args.contains("-snapshotHot") { return .hot }
         return .home
     }()
     @State private var drawerOpen = false
@@ -20,10 +20,10 @@ struct RootTabView: View {
                 switch tab {
                 case .home:
                     NavigationStack { HomeView(drawerOpen: $drawerOpen) }
+                case .hot:
+                    NavigationStack { HotListView() }
                 case .search:
                     NavigationStack { SearchView() }
-                case .notifications:
-                    NavigationStack { NotificationsView() }
                 case .favorites:
                     NavigationStack { FavoritesView() }
                 }
@@ -44,11 +44,9 @@ struct RootTabView: View {
     private var tabBar: some View {
         HStack {
             tabButton(.home, icon: tab == .home ? "house.fill" : "house", label: "首页")
+            tabButton(.hot, icon: tab == .hot ? "flame.fill" : "flame", label: "热榜")
             tabButton(.search, icon: "magnifyingglass", label: "搜索")
-            if account.isLoggedIn {
-                tabButton(.notifications, icon: tab == .notifications ? "bell.fill" : "bell", label: "消息")
-            }
-            tabButton(.favorites, icon: tab == .favorites ? "bookmark.fill" : "bookmark", label: "收藏")
+            tabButton(.favorites, icon: tab == .favorites ? "heart.fill" : "heart", label: "收藏")
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 10)

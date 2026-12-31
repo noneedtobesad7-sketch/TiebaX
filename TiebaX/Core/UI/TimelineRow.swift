@@ -5,10 +5,7 @@ struct TimelineRow: View {
     let thread: ThreadSummary
     var onOpenMedia: (([MediaItem], Int) -> Void)?
 
-    @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var blocks: BlocklistStore
-    @EnvironmentObject private var archives: ArchiveStore
-    @State private var heartScale = 1.0
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -39,39 +36,43 @@ struct TimelineRow: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("threadLink-\(thread.id)")
 
                 if !thread.media.isEmpty {
                     MediaGrid(items: thread.media) { index in
                         onOpenMedia?(thread.media, index)
                     }
-                    .padding(.top, 6)
+                    .padding(.top, 2)
                 }
                 actionRow
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            NavigationLink {
+                ThreadView(threadID: thread.id, preview: thread)
+            } label: {
+                Color.clear
+            }
+            .buttonStyle(.plain)
+        }
         .contentShape(Rectangle())
+        .clipped()
     }
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(thread.author.shownName)
                 .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
                 .lineLimit(1)
-            if !thread.forumName.isEmpty {
-                NavigationLink {
-                    ForumView(name: thread.forumName)
-                } label: {
-                    Text(thread.forumName + "吧")
-                        .font(.system(size: 14))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                .buttonStyle(.plain)
-            }
+            ForumNameLink(name: thread.forumName)
             Text("·")
                 .foregroundStyle(.secondary)
             Text(RelativeTime.string(thread.createdAt))
@@ -114,28 +115,9 @@ struct TimelineRow: View {
                     .frame(width: 36, height: 28)
             }
             Spacer()
-            Button {
-                Task { await toggleFavorite() }
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: archives.isArchived(thread.id) ? "heart.fill" : "heart")
-                        .foregroundStyle(archives.isArchived(thread.id) ? Color(red: 0.98, green: 0.14, blue: 0.36) : Color.secondary)
-                        .scaleEffect(heartScale)
-                    Text(compact(thread.likeCount))
-                        .foregroundStyle(archives.isArchived(thread.id) ? Color(red: 0.98, green: 0.14, blue: 0.36) : Color.secondary)
-                }
-                .font(.system(size: 13))
-                .frame(minWidth: 44, alignment: .leading)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(archives.isArchived(thread.id) ? "已收藏" : "收藏")
-            .disabled(archives.isArchived(thread.id))
+            FavoriteButton(thread: thread)
             Spacer()
             actionLabel(systemImage: "chart.bar", text: compact(max(thread.likeCount, thread.replyCount)))
-            Spacer()
-            Image(systemName: "bookmark")
-                .font(.system(size: 14))
-                .foregroundStyle(archives.isArchived(thread.id) ? Color.primary : Color.secondary)
         }
         .padding(.top, 6)
     }
@@ -147,16 +129,6 @@ struct TimelineRow: View {
         }
         .font(.system(size: 13))
         .foregroundStyle(.secondary)
-    }
-
-    private func toggleFavorite() async {
-        guard !archives.isArchived(thread.id) else { return }
-        if !ProcessInfo.processInfo.arguments.contains("-disableAnimations") {
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.45)) { heartScale = 1.35 }
-            try? await Task.sleep(nanoseconds: 160_000_000)
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) { heartScale = 1 }
-        }
-        await archives.archive(threadID: thread.id, api: model.api)
     }
 
     private func compact(_ value: Int) -> String {

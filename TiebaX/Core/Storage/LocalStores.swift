@@ -1,15 +1,46 @@
 import Foundation
 
+struct RecentForum: Codable, Hashable, Identifiable {
+    var name: String
+    var avatar: String
+    var memberCount: Int
+
+    var id: String { name }
+
+    var avatarURL: URL? { TiebaURL.make(avatar) }
+
+    var displayName: String {
+        name.hasSuffix("吧") ? name : name + "吧"
+    }
+
+    var subtitle: String {
+        if memberCount > 0 {
+            if memberCount >= 10000 {
+                return String(format: "%.1f万关注", Double(memberCount) / 10000)
+            }
+            return "\(memberCount)关注"
+        }
+        return "吧"
+    }
+}
+
 @MainActor
 final class SearchHistoryStore: ObservableObject {
     static let shared = SearchHistoryStore()
     @Published private(set) var items: [String] = []
+    @Published private(set) var forums: [RecentForum] = []
     private let key = "tiebax.search.history"
+    private let forumKey = "tiebax.search.forums"
     private let limit = 30
+    private let forumLimit = 12
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         items = Self.sanitized(defaults.stringArray(forKey: key) ?? [], limit: limit)
+        if let data = defaults.data(forKey: forumKey),
+           let decoded = try? JSONDecoder().decode([RecentForum].self, from: data) {
+            forums = decoded
+        }
     }
 
     private let defaults: UserDefaults
@@ -23,6 +54,24 @@ final class SearchHistoryStore: ObservableObject {
         defaults.set(items, forKey: key)
     }
 
+    func rememberForum(name: String, avatar: String = "", memberCount: Int = 0) {
+        var value = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if value.hasSuffix("吧") { value.removeLast() }
+        guard !value.isEmpty else { return }
+        var next = forums.filter { $0.name.caseInsensitiveCompare(value) != .orderedSame }
+        let previous = forums.first { $0.name.caseInsensitiveCompare(value) == .orderedSame }
+        next.insert(
+            RecentForum(
+                name: value,
+                avatar: avatar.isEmpty ? (previous?.avatar ?? "") : avatar,
+                memberCount: memberCount > 0 ? memberCount : (previous?.memberCount ?? 0)
+            ),
+            at: 0
+        )
+        forums = Array(next.prefix(forumLimit))
+        persistForums()
+    }
+
     func remove(_ keyword: String) {
         items.removeAll { $0.caseInsensitiveCompare(keyword) == .orderedSame }
         defaults.set(items, forKey: key)
@@ -30,7 +79,15 @@ final class SearchHistoryStore: ObservableObject {
 
     func clear() {
         items = []
+        forums = []
         defaults.set(items, forKey: key)
+        persistForums()
+    }
+
+    private func persistForums() {
+        if let data = try? JSONEncoder().encode(forums) {
+            defaults.set(data, forKey: forumKey)
+        }
     }
 
     static func sanitized(_ raw: [String], limit: Int) -> [String] {
@@ -212,7 +269,7 @@ final class ArchiveStore: ObservableObject {
         records.contains { $0.id == threadID }
     }
 
-    func archive(threadID: String, api: TiebaAPI, client: TiebaClient = .shared) async {
+    func archive(threadID: String, api: TiebaAPI, client: TiebaClient = .shared, fallbackForum: String = "", fallbackTitle: String = "") async {
         progressText = "正在保存帖子…"
         do {
             var detail = try await api.thread(id: threadID, page: 1)
@@ -254,15 +311,22 @@ final class ArchiveStore: ObservableObject {
                     try? data.write(to: folder.appendingPathComponent(name), options: .atomic)
                 }
             }
-            let payload = ArchivedThread(thread: detail.thread, floors: floors, savedAt: Date().timeIntervalSince1970)
+            var thread = detail.thread
+            if thread.forumName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                thread.forumName = fallbackForum
+            }
+            if thread.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                thread.title = fallbackTitle
+            }
+            let payload = ArchivedThread(thread: thread, floors: floors, savedAt: Date().timeIntervalSince1970)
             let data = try JSONEncoder().encode(payload)
             try data.write(to: folder.appendingPathComponent("thread.json"), options: .atomic)
             let size = Self.directorySize(folder)
             let record = ArchiveRecord(
                 id: threadID,
-                title: detail.thread.title,
-                forumName: detail.thread.forumName,
-                authorName: detail.thread.author.shownName,
+                title: thread.title,
+                forumName: thread.forumName,
+                authorName: thread.author.shownName,
                 savedAt: payload.savedAt,
                 byteSize: size,
                 floorCount: floors.count
@@ -292,6 +356,21 @@ final class ArchiveStore: ObservableObject {
         try? FileManager.default.removeItem(at: folder)
         records.removeAll { $0.id == threadID }
         saveIndex()
+        progressText = ""
+    }
+
+    func repairForumNames() {
+        var changed = false
+        for index in records.indices where records[index].forumName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            if let archived = load(threadID: records[index].id) {
+                let name = archived.thread.forumName.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !name.isEmpty {
+                    records[index].forumName = name
+                    changed = true
+                }
+            }
+        }
+        if changed { saveIndex() }
     }
 
     var totalBytes: Int64 {

@@ -49,6 +49,7 @@ final class AppModel: ObservableObject {
             SearchHistoryStore.shared.clear()
             SearchHistoryStore.shared.remember("python")
             SearchHistoryStore.shared.remember("孙笑川")
+            SearchHistoryStore.shared.rememberForum(name: "python", avatar: "", memberCount: 0)
         }
         if args.contains("-seedBlocks") {
             BlocklistStore.shared.addForum("示例吧")

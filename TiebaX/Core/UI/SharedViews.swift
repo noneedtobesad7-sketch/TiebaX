@@ -1,20 +1,25 @@
 import SwiftUI
+import UIKit
 
 struct RemoteImage: View {
     let url: URL?
     var contentMode: ContentMode = .fill
 
     var body: some View {
-        AsyncImage(url: url) { phase in
-            switch phase {
-            case .success(let image):
-                image.resizable().aspectRatio(contentMode: contentMode)
-            case .failure:
-                placeholder
-            case .empty:
-                placeholder.overlay(ProgressView().controlSize(.small))
-            @unknown default:
-                placeholder
+        if let url, url.isFileURL, let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
+            Image(uiImage: image).resizable().aspectRatio(contentMode: contentMode)
+        } else {
+            AsyncImage(url: url) { phase in
+                switch phase {
+                case .success(let image):
+                    image.resizable().aspectRatio(contentMode: contentMode)
+                case .failure:
+                    placeholder
+                case .empty:
+                    placeholder.overlay(ProgressView().controlSize(.small))
+                @unknown default:
+                    placeholder
+                }
             }
         }
     }
@@ -75,70 +80,228 @@ struct MediaGrid: View {
 
     var body: some View {
         let shown = Array(items.prefix(4))
-        Group {
-            if shown.count == 1, let item = shown.first {
-                mediaCell(item, index: 0, height: item.isLongImage ? 280 : 200)
-            } else if shown.count == 3 {
-                HStack(spacing: 2) {
-                    mediaCell(shown[0], index: 0, height: 196)
-                    VStack(spacing: 2) {
-                        mediaCell(shown[1], index: 1, height: 97)
-                        mediaCell(shown[2], index: 2, height: 97)
+        grid(shown)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .clipped()
+            .padding(4)
+    }
+
+    @ViewBuilder
+    private func grid(_ shown: [MediaItem]) -> some View {
+        if shown.count == 1, let item = shown.first {
+            let ratio = displayRatio(item)
+            Color.clear
+                .aspectRatio(1 / ratio, contentMode: .fit)
+                .overlay {
+                    GeometryReader { proxy in
+                        MediaThumb(
+                            item: item,
+                            width: proxy.size.width,
+                            height: proxy.size.height,
+                            cropTop: item.isLongImage
+                        ) { onOpen(0) }
                     }
                 }
-            } else {
-                let rows = stride(from: 0, to: shown.count, by: 2).map { start in
-                    Array(shown[start..<min(start + 2, shown.count)])
-                }
+                .frame(maxWidth: .infinity)
+        } else if shown.count == 3 {
+            HStack(spacing: 2) {
+                fixedCell(shown[0], index: 0, height: 196)
                 VStack(spacing: 2) {
-                    ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, row in
-                        HStack(spacing: 2) {
-                            ForEach(Array(row.enumerated()), id: \.offset) { column, item in
-                                mediaCell(item, index: rowIndex * 2 + column, height: 132)
-                            }
+                    fixedCell(shown[1], index: 1, height: 97)
+                    fixedCell(shown[2], index: 2, height: 97)
+                }
+            }
+            .frame(height: 196)
+            .frame(maxWidth: .infinity)
+        } else {
+            let rows = stride(from: 0, to: shown.count, by: 2).map { start in
+                Array(shown[start..<min(start + 2, shown.count)])
+            }
+            VStack(spacing: 2) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, row in
+                    HStack(spacing: 2) {
+                        ForEach(Array(row.enumerated()), id: \.offset) { column, item in
+                            fixedCell(item, index: rowIndex * 2 + column, height: 132)
                         }
                     }
                 }
             }
+            .frame(maxWidth: .infinity)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(Color.primary.opacity(0.12), lineWidth: 0.5)
-        )
     }
 
-    private func mediaCell(_ item: MediaItem, index: Int, height: CGFloat) -> some View {
-        Button {
-            onOpen(index)
-        } label: {
-            ZStack(alignment: .bottomLeading) {
-                RemoteImage(url: TiebaURL.make(item.thumbnailURL.isEmpty ? item.originalURL : item.thumbnailURL))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: height)
-                    .clipped()
-                if item.kind == .video {
-                    Image(systemName: "play.fill")
-                        .font(.caption.bold())
-                        .foregroundStyle(.white)
-                        .padding(6)
-                        .background(.black.opacity(0.55))
-                        .clipShape(Circle())
-                        .padding(8)
-                } else if item.kind == .gif {
-                    Text("GIF")
-                        .font(.caption2.bold())
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(.black.opacity(0.7))
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 4))
-                        .padding(8)
+    private func displayRatio(_ item: MediaItem) -> CGFloat {
+        let raw = CGFloat(item.heightOverWidth ?? 0.75)
+        if item.isLongImage { return 1.2 }
+        return min(max(raw, 0.5), 1.2)
+    }
+
+    private func fixedCell(_ item: MediaItem, index: Int, height: CGFloat) -> some View {
+        GeometryReader { proxy in
+            MediaThumb(
+                item: item,
+                width: proxy.size.width,
+                height: height,
+                cropTop: item.isLongImage
+            ) { onOpen(index) }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+        .clipped()
+    }
+}
+
+struct MediaThumb: View {
+    let item: MediaItem
+    var width: CGFloat
+    var height: CGFloat
+    var cropTop: Bool
+    var onOpen: () -> Void
+    @State private var touchStarted = Date.distantPast
+    @State private var moved = false
+
+    var body: some View {
+        ZStack(alignment: cropTop ? .top : .center) {
+            RemoteImage(url: TiebaURL.make(item.thumbnailURL.isEmpty ? item.originalURL : item.thumbnailURL))
+                .frame(width: width, height: height, alignment: cropTop ? .top : .center)
+                .clipped()
+            badges
+        }
+        .frame(width: width, height: height)
+        .clipped()
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color.primary.opacity(0.12), lineWidth: 0.5)
+        )
+        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous).inset(by: 8))
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    if touchStarted == .distantPast { touchStarted = Date() }
+                    if hypot(value.translation.width, value.translation.height) > 10 {
+                        moved = true
+                    }
                 }
+                .onEnded { value in
+                    let distance = hypot(value.translation.width, value.translation.height)
+                    let inside = value.location.x >= 8 && value.location.y >= 8
+                        && value.location.x <= width - 8 && value.location.y <= height - 8
+                    if !moved && distance < 10 && inside {
+                        onOpen()
+                    }
+                    moved = false
+                    touchStarted = .distantPast
+                }
+        )
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("mediaThumb")
+        .accessibilityAction { onOpen() }
+    }
+
+    @ViewBuilder
+    private var badges: some View {
+        HStack(spacing: 6) {
+            if item.kind == .video {
+                Image(systemName: "play.fill")
+                    .font(.caption.bold())
+                    .foregroundStyle(.white)
+                    .padding(6)
+                    .background(.black.opacity(0.55))
+                    .clipShape(Circle())
+            } else if item.kind == .gif {
+                badge("GIF")
+            }
+            if item.isLongImage || cropTop {
+                badge("长图")
             }
         }
+        .padding(8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+    }
+
+    private func badge(_ text: String) -> some View {
+        Text(text)
+            .font(.caption2.bold())
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(.black.opacity(0.7))
+            .foregroundStyle(.white)
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+    }
+}
+
+struct ForumNameLink: View {
+    let name: String
+    var font: Font = .system(size: 14)
+
+    var body: some View {
+        if !name.isEmpty {
+            NavigationLink {
+                ForumView(name: name)
+            } label: {
+                Text(name.hasSuffix("吧") ? name : name + "吧")
+                    .font(font)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("forumLink")
+        }
+    }
+}
+
+struct FavoriteButton: View {
+    let thread: ThreadSummary
+    var showsCount: Bool = true
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var archives: ArchiveStore
+    @State private var heartScale = 1.0
+    @State private var confirmDelete = false
+
+    var body: some View {
+        Button {
+            if archives.isArchived(thread.id) {
+                confirmDelete = true
+            } else {
+                Task { await favorite() }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: archives.isArchived(thread.id) ? "heart.fill" : "heart")
+                    .foregroundStyle(archives.isArchived(thread.id) ? Color(red: 0.98, green: 0.14, blue: 0.36) : Color.secondary)
+                    .scaleEffect(heartScale)
+                if showsCount {
+                    Text(compact(thread.likeCount))
+                        .foregroundStyle(archives.isArchived(thread.id) ? Color(red: 0.98, green: 0.14, blue: 0.36) : Color.secondary)
+                }
+            }
+            .font(.system(size: 13))
+            .frame(minWidth: 44, alignment: .leading)
+        }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("mediaThumb")
+        .accessibilityLabel(archives.isArchived(thread.id) ? "取消收藏" : "收藏")
+        .accessibilityIdentifier("favoriteButton")
+        .confirmationDialog("取消收藏会删除本机离线存档", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("删除收藏", role: .destructive) {
+                archives.delete(threadID: thread.id)
+            }
+            Button("保留", role: .cancel) {}
+        }
+    }
+
+    private func favorite() async {
+        if !ProcessInfo.processInfo.arguments.contains("-disableAnimations") {
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.45)) { heartScale = 1.35 }
+            try? await Task.sleep(nanoseconds: 160_000_000)
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) { heartScale = 1 }
+        }
+        await archives.archive(threadID: thread.id, api: model.api, fallbackForum: thread.forumName, fallbackTitle: thread.title)
+    }
+
+    private func compact(_ value: Int) -> String {
+        if value >= 10000 { return String(format: "%.1f万", Double(value) / 10000) }
+        return "\(value)"
     }
 }
 
@@ -161,12 +324,7 @@ struct ThreadCard: View {
                     Text(thread.author.shownName)
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
-                    if !thread.forumName.isEmpty {
-                        Text(thread.forumName + "吧")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
+                    ForumNameLink(name: thread.forumName, font: .caption)
                     Spacer(minLength: 0)
                     Text(RelativeTime.string(thread.createdAt))
                         .font(.caption)

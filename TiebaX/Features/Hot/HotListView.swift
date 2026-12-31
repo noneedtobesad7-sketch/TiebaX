@@ -51,14 +51,15 @@ struct HotRow: View {
     let topic: HotTopic
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .center, spacing: 12) {
+            Text("\(topic.rank)")
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(topic.rank <= 3 ? Color.red : Color.secondary)
+                .frame(width: 28, alignment: .center)
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(topic.rank) · 热议")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(topic.title)
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.primary)
                         .lineLimit(2)
                     if !topic.tag.isEmpty {
@@ -78,11 +79,12 @@ struct HotRow: View {
             Spacer(minLength: 8)
             if let url = TiebaURL.make(topic.thumbnail) {
                 RemoteImage(url: url)
-                    .frame(width: 64, height: 64)
+                    .frame(width: 56, height: 56)
+                    .clipped()
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 8)
     }
 
     private var tagColor: Color {
