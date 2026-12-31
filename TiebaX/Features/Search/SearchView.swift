@@ -195,7 +195,7 @@ struct SearchView: View {
                                 ForumView(name: forum.name)
                             } label: {
                                 HStack(spacing: 12) {
-                                    RemoteImage(url: TiebaURL.make(forum.avatar))
+                                    RemoteImage(url: TiebaURL.forumImageCandidates(forum.avatar).first, fallbacks: Array(TiebaURL.forumImageCandidates(forum.avatar).dropFirst()))
                                         .frame(width: 44, height: 44)
                                         .clipShape(RoundedRectangle(cornerRadius: 10))
                                     VStack(alignment: .leading, spacing: 4) {
@@ -220,9 +220,10 @@ struct SearchView: View {
                             .accessibilityIdentifier("searchThread-\(thread.id)")
                             Divider()
                         }
-                        if hasMore {
-                            Button("加载更多") { Task { await runSearch(reset: false) } }
-                                .padding()
+                        if hasMore, !threads.isEmpty {
+                            LoadMoreFooter(isLoading: isLoading) {
+                                Task { await runSearch(reset: false) }
+                            }
                         }
                     }
                     if !isLoading && errorMessage == nil && currentEmpty {
@@ -231,7 +232,8 @@ struct SearchView: View {
                 }
                 .padding(.bottom, 72)
             }
-            .overlay { if isLoading { ProgressView() } }
+            .refreshable { await runSearch(reset: true) }
+            .overlay { if isLoading && threads.isEmpty && forums.isEmpty { ProgressView() } }
         }
     }
 

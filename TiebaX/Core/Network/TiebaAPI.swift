@@ -144,6 +144,9 @@ struct TiebaAPI {
         )
         if summary.forumName.isEmpty { summary.forumName = forumName }
         if summary.forumID.isEmpty { summary.forumID = forumID }
+        if summary.postID.isEmpty {
+            summary.postID = JSONValue.firstString(threadObject, ["post_id", "first_post_id"])
+        }
         if summary.author.portrait.isEmpty {
             let authorID = JSONValue.firstString(threadObject, ["author_id"])
             if let user = users[authorID] { summary.author = user }
@@ -308,6 +311,20 @@ struct TiebaAPI {
                 synced: true
             )
         }
+    }
+
+    func agreeThread(threadID: String, postID: String, agree: Bool, tbs: String) async throws {
+        if fixtures != nil { return }
+        let url = URL(string: "https://c.tieba.baidu.com/c/c/agree/opAgree")!
+        var extra = [
+            "thread_id": threadID,
+            "obj_type": "3",
+            "agree_type": "2",
+            "op_type": agree ? "0" : "1",
+            "tbs": tbs
+        ]
+        if !postID.isEmpty { extra["post_id"] = postID }
+        _ = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: extra))
     }
 
     func setForumFollowed(name: String, forumID: String, follow: Bool, tbs: String) async throws {

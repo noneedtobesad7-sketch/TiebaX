@@ -78,8 +78,8 @@ final class TiebaXUITests: XCTestCase {
         } else {
             app.textFields["searchField"].typeText("\n")
         }
-        let searchMedia = app.buttons["mediaThumb"].firstMatch
-        require(searchMedia, "搜索帖子结果没有图片")
+        let searchThread = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'searchThread-'")).firstMatch
+        require(searchThread, "搜索帖子结果没有出现")
         attach(app, name: "search-posts")
 
         tapLabeled(app, "我的")

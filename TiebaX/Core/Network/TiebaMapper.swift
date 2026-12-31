@@ -35,8 +35,9 @@ enum TiebaMapper {
                     height: JSONValue.int(item["height"])
                 )
             }
-            let original = JSONValue.firstString(item, ["origin_src", "originSrc", "origin_pic", "big_pic", "big_cdn_src", "src", "water_pic", "small_pic", "url"])
-            let large = JSONValue.firstString(item, ["big_cdn_src", "bigCdnSrc", "big_pic", "origin_src", "originSrc", "cdn_src", "src", "small_pic", "url"])
+            let original = JSONValue.firstString(item, ["origin_src", "originSrc", "origin_pic", "src_pic", "big_cdn_src", "big_pic", "cdn_src", "src", "water_pic", "small_pic", "url"])
+            // Prefer the signed large CDN address. `big_pic` on forum lists is often a short crop, and rewriting `sign=` URLs returns the anti-hotlink placeholder.
+            let large = JSONValue.firstString(item, ["src_pic", "big_cdn_src", "bigCdnSrc", "cdn_src", "origin_src", "originSrc", "origin_pic", "big_pic", "src", "small_pic", "url"])
             guard !original.isEmpty || !large.isEmpty else { return nil }
             let url = original.isEmpty ? large : original
             let kind: MediaItem.Kind = url.lowercased().contains(".gif") ? .gif : .image
@@ -55,7 +56,7 @@ enum TiebaMapper {
         let id = JSONValue.firstString(raw, ["tid", "id", "thread_id"])
         guard !id.isEmpty, id != "0" else { return nil }
         let title = HTMLText.plain(JSONValue.firstString(raw, ["title"]))
-        let abstract = abstractText(raw["abstract"] ?? raw["content"])
+        let abstract = abstractText(raw["first_post_content"] ?? raw["abstract"] ?? raw["content"])
         let forumName = JSONValue.firstString(raw, ["fname", "forum_name", "forumName"]).ifEmpty(fallbackForum)
         let authorObject = raw["author"] ?? raw["user"]
         var author = user(from: authorObject)
@@ -85,20 +86,47 @@ enum TiebaMapper {
             forumName: forumName,
             author: author,
             replyCount: JSONValue.int(raw["reply_num"] ?? raw["post_num"]),
-            likeCount: JSONValue.int(raw["agree_num"] ?? raw["like_num"]),
+            likeCount: likeCount(from: raw),
             createdAt: created,
             media: media,
-            isVideo: !videoURL.isEmpty || media.contains { $0.kind == .video }
+            isVideo: !videoURL.isEmpty || media.contains { $0.kind == .video },
+            shareCount: JSONValue.int(raw["share_num"] ?? raw["repost_num"]),
+            viewCount: JSONValue.int(raw["view_num"] ?? raw["freq_num"]),
+            postID: JSONValue.firstString(raw, ["first_post_id", "post_id", "pid"]),
+            hasAgreed: JSONValue.bool(JSONValue.object(raw["agree"])["has_agree"])
         )
+    }
+
+    static func likeCount(from raw: [String: Any]) -> Int {
+        let nested = JSONValue.object(raw["agree"])
+        let candidates = [raw["agree_num"], nested["agree_num"], nested["diff_agree_num"], raw["like_num"]]
+        for value in candidates {
+            let count = JSONValue.int(value)
+            if count != 0 || value != nil { return count }
+        }
+        return 0
     }
 
     static func abstractText(_ raw: Any?) -> String {
         if let text = raw as? String { return HTMLText.plain(text) }
         let parts = JSONValue.dictionaries(raw).compactMap { item -> String? in
+            let type = JSONValue.int(item["type"])
+            if type == 2 {
+                return emoticonToken(item)
+            }
             let text = JSONValue.string(item["text"])
             return text.isEmpty ? nil : text
         }
         return HTMLText.plain(parts.joined(separator: " "))
+    }
+
+    static func emoticonToken(_ item: [String: Any]) -> String {
+        let id = JSONValue.string(item["text"])
+        let name = JSONValue.string(item["c"])
+        EmoticonCatalog.remember(id: id, name: name)
+        if !name.isEmpty { return "[\(name)]" }
+        if !id.isEmpty { return "[\(id)]" }
+        return "[表情]"
     }
 
     static func blocks(from content: Any?) -> (text: String, blocks: [StoredBlock], media: [MediaItem]) {
@@ -116,7 +144,11 @@ enum TiebaMapper {
                 let text = JSONValue.string(item["text"])
                 if !text.isEmpty {
                     textParts.append(text)
-                    blocks.append(StoredBlock(kind: "text", text: text, media: nil))
+                    if blocks.last?.kind == "text" {
+                        blocks[blocks.count - 1].text += text
+                    } else {
+                        blocks.append(StoredBlock(kind: "text", text: text, media: nil))
+                    }
                 }
             case 1:
                 let title = JSONValue.firstString(item, ["text", "link"])
@@ -124,10 +156,13 @@ enum TiebaMapper {
                 blocks.append(StoredBlock(kind: "link", text: title.isEmpty ? url : title, media: nil))
                 if !title.isEmpty { textParts.append(title) }
             case 2:
-                let name = JSONValue.string(item["c"]).ifEmpty(JSONValue.string(item["text"]))
-                let token = name.isEmpty ? "[表情]" : "[\(name)]"
+                let token = emoticonToken(item)
                 textParts.append(token)
-                blocks.append(StoredBlock(kind: "text", text: token, media: nil))
+                if blocks.last?.kind == "text" {
+                    blocks[blocks.count - 1].text += token
+                } else {
+                    blocks.append(StoredBlock(kind: "text", text: token, media: nil))
+                }
             case 3, 20:
                 let original = JSONValue.firstString(item, ["origin_src", "originSrc", "big_cdn_src", "bigCdnSrc", "cdn_src", "src"])
                 let thumb = JSONValue.firstString(item, ["big_cdn_src", "bigCdnSrc", "origin_src", "cdn_src", "src"])
@@ -206,13 +241,12 @@ enum TiebaMapper {
         let rest = parts.dropFirst(2).compactMap { item -> String? in
             let type = JSONValue.int(item["type"])
             if type == 2 {
-                let name = JSONValue.string(item["c"]).ifEmpty(JSONValue.string(item["text"]))
-                return name.isEmpty ? "[表情]" : "[\(name)]"
+                return emoticonToken(item)
             }
             let text = JSONValue.string(item["text"])
             return text.isEmpty ? nil : text
         }.joined()
-        let body = HTMLText.plain(rest).trimmingCharacters(in: CharacterSet(charactersIn: " :："))
+        let body = rest.trimmingCharacters(in: CharacterSet(charactersIn: " :："))
         return (target, body)
     }
 

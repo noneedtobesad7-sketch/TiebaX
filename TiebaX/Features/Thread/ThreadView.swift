@@ -56,9 +56,9 @@ struct ThreadView: View {
                     Divider()
                 }
                 if hasMore && sort != .onlyOP {
-                    Button(isLoading ? "加载中…" : "加载更多回复") { Task { await load(reset: false) } }
-                        .padding()
-                        .frame(maxWidth: .infinity)
+                    LoadMoreFooter(isLoading: isLoading) {
+                        Task { await load(reset: false) }
+                    }
                 }
             }
             .padding(.bottom, 72)
@@ -66,13 +66,6 @@ struct ThreadView: View {
         .accessibilityIdentifier("threadScreen")
         .navigationTitle("帖子")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                if let thread {
-                    FavoriteButton(thread: thread, showsCount: false)
-                }
-            }
-        }
         .safeAreaInset(edge: .bottom) {
             if !archives.progressText.isEmpty {
                 Text(archives.progressText)
@@ -136,23 +129,16 @@ struct ThreadView: View {
             Text(thread?.title ?? "帖子")
                 .font(.system(size: 22, weight: .bold))
             if let opFloor {
-                ForEach(Array(opFloor.blocks.enumerated()), id: \.offset) { _, block in
-                    FloorBlockView(block: block, threadID: threadID) { media in
-                        mediaSession = MediaSession(items: [media], index: 0, archiveID: archived == nil ? nil : threadID)
-                    }
+                FloorContentView(blocks: opFloor.blocks, threadID: threadID, fontSize: 17) { media in
+                    mediaSession = MediaSession(items: [media], index: 0, archiveID: archived == nil ? nil : threadID)
                 }
             } else if let preview, !preview.previewText.isEmpty {
-                Text(preview.previewText).font(.system(size: 17))
+                EmoticonText(text: preview.previewText, font: .system(size: 17), pointSize: 17)
             }
-            Text(fullTime(thread?.createdAt ?? opFloor?.createdAt ?? 0))
-                .font(.system(size: 13))
-                .foregroundStyle(.secondary)
-            HStack(spacing: 16) {
-                Text("\(thread?.replyCount ?? 0) 回复")
-                Text("\(thread?.likeCount ?? 0) 赞")
+            metaLine
+            if let thread {
+                ThreadActionRow(thread: thread)
             }
-            .font(.system(size: 13))
-            .foregroundStyle(.secondary)
         }
         .padding(16)
         .background(Color(.secondarySystemBackground).opacity(0.35))
@@ -173,6 +159,15 @@ struct ThreadView: View {
             if result.thread.forumName.isEmpty, let preview, !preview.forumName.isEmpty {
                 result.thread.forumName = preview.forumName
             }
+            if let preview {
+                if result.thread.viewCount == 0 { result.thread.viewCount = preview.viewCount }
+                if result.thread.shareCount == 0 { result.thread.shareCount = preview.shareCount }
+                if result.thread.likeCount == 0 { result.thread.likeCount = preview.likeCount }
+                if result.thread.postID.isEmpty { result.thread.postID = preview.postID }
+            }
+            if result.thread.postID.isEmpty, let first = result.floors.first {
+                result.thread.postID = first.id
+            }
             detail = result
             if reset {
                 floors = result.floors
@@ -188,13 +183,29 @@ struct ThreadView: View {
         isLoading = false
     }
 
-    private func fullTime(_ timestamp: TimeInterval) -> String {
-        guard timestamp > 0 else { return "" }
+    private var metaLine: some View {
+        let timestamp = thread?.createdAt ?? opFloor?.createdAt ?? 0
         let date = Date(timeIntervalSince1970: timestamp > 10_000_000_000 ? timestamp / 1000 : timestamp)
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
-        formatter.dateFormat = "yyyy年M月d日 HH:mm"
-        return formatter.string(from: date)
+        let time = DateFormatter()
+        time.locale = Locale(identifier: "zh_CN")
+        time.dateFormat = "HH:mm"
+        let day = DateFormatter()
+        day.locale = Locale(identifier: "zh_CN")
+        day.dateFormat = "yyyy/MM/dd"
+        let views = thread?.viewCount ?? 0
+        return HStack(spacing: 4) {
+            if timestamp > 0 {
+                Text(time.string(from: date))
+                Text("·")
+                Text(day.string(from: date))
+                Text("·")
+            }
+            Text(CountFormat.short(views)).fontWeight(.bold).foregroundStyle(.primary)
+            Text("次查看")
+        }
+        .font(.system(size: 13))
+        .foregroundStyle(.secondary)
+        .accessibilityIdentifier("threadMeta")
     }
 }
 
@@ -231,10 +242,8 @@ struct ReplyRow: View {
                     Spacer()
                     Text(RelativeTime.string(floor.createdAt)).font(.caption).foregroundStyle(.secondary)
                 }
-                ForEach(Array(floor.blocks.enumerated()), id: \.offset) { _, block in
-                    FloorBlockView(block: block, threadID: threadID) { media in
-                        onOpenMedia([media], 0)
-                    }
+                FloorContentView(blocks: floor.blocks, threadID: threadID, fontSize: 16) { media in
+                    onOpenMedia([media], 0)
                 }
                 if floor.nestedCount > 0 || !floor.nested.isEmpty {
                     nestedBox
@@ -273,8 +282,7 @@ struct ReplyRow: View {
                                     .foregroundStyle(.secondary)
                             }
                         }
-                        Text(reply.text)
-                            .font(.system(size: 14))
+                        EmoticonText(text: reply.text, font: .system(size: 14), pointSize: 14)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding(.vertical, 8)
@@ -314,6 +322,44 @@ struct OPBadge: View {
     }
 }
 
+struct FloorContentView: View {
+    let blocks: [StoredBlock]
+    let threadID: String
+    var fontSize: CGFloat = 16
+    var onOpen: (MediaItem) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
+                if group.count == 1, let block = group.first, block.kind == "image" || block.kind == "video" {
+                    FloorBlockView(block: block, threadID: threadID, onOpen: onOpen)
+                } else {
+                    EmoticonText(
+                        text: group.map(\.text).joined(),
+                        font: .system(size: fontSize),
+                        pointSize: fontSize
+                    )
+                    .textSelection(.enabled)
+                }
+            }
+        }
+    }
+
+    private var groups: [[StoredBlock]] {
+        var result: [[StoredBlock]] = []
+        for block in blocks {
+            if block.kind == "image" || block.kind == "video" {
+                result.append([block])
+            } else if result.last?.last?.kind != "image", result.last?.last?.kind != "video", !result.isEmpty {
+                result[result.count - 1].append(block)
+            } else {
+                result.append([block])
+            }
+        }
+        return result
+    }
+}
+
 struct FloorBlockView: View {
     let block: StoredBlock
     let threadID: String
@@ -345,7 +391,8 @@ struct FloorBlockView: View {
         case "link":
             Text(block.text).font(.body).foregroundStyle(.tint)
         default:
-            Text(block.text).font(.system(size: 16)).textSelection(.enabled)
+            EmoticonText(text: block.text, font: .system(size: 16), pointSize: 16)
+                .textSelection(.enabled)
         }
     }
 

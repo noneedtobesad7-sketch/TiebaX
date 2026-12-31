@@ -65,10 +65,91 @@ struct ThreadSummary: Hashable, Identifiable, Codable {
     var createdAt: TimeInterval
     var media: [MediaItem]
     var isVideo: Bool
+    var shareCount: Int = 0
+    var viewCount: Int = 0
+    var postID: String = ""
+    var hasAgreed: Bool = false
 
     var previewText: String {
         let text = abstract.trimmingCharacters(in: .whitespacesAndNewlines)
         return text
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, abstract, forumID, forumName, author, replyCount, likeCount, createdAt, media, isVideo
+        case shareCount, viewCount, postID, hasAgreed
+    }
+
+    init(
+        id: String,
+        title: String,
+        abstract: String,
+        forumID: String,
+        forumName: String,
+        author: TiebaUser,
+        replyCount: Int,
+        likeCount: Int,
+        createdAt: TimeInterval,
+        media: [MediaItem],
+        isVideo: Bool,
+        shareCount: Int = 0,
+        viewCount: Int = 0,
+        postID: String = "",
+        hasAgreed: Bool = false
+    ) {
+        self.id = id
+        self.title = title
+        self.abstract = abstract
+        self.forumID = forumID
+        self.forumName = forumName
+        self.author = author
+        self.replyCount = replyCount
+        self.likeCount = likeCount
+        self.createdAt = createdAt
+        self.media = media
+        self.isVideo = isVideo
+        self.shareCount = shareCount
+        self.viewCount = viewCount
+        self.postID = postID
+        self.hasAgreed = hasAgreed
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        abstract = try container.decode(String.self, forKey: .abstract)
+        forumID = try container.decode(String.self, forKey: .forumID)
+        forumName = try container.decode(String.self, forKey: .forumName)
+        author = try container.decode(TiebaUser.self, forKey: .author)
+        replyCount = try container.decode(Int.self, forKey: .replyCount)
+        likeCount = try container.decode(Int.self, forKey: .likeCount)
+        createdAt = try container.decode(TimeInterval.self, forKey: .createdAt)
+        media = try container.decode([MediaItem].self, forKey: .media)
+        isVideo = try container.decode(Bool.self, forKey: .isVideo)
+        shareCount = try container.decodeIfPresent(Int.self, forKey: .shareCount) ?? 0
+        viewCount = try container.decodeIfPresent(Int.self, forKey: .viewCount) ?? 0
+        postID = try container.decodeIfPresent(String.self, forKey: .postID) ?? ""
+        hasAgreed = try container.decodeIfPresent(Bool.self, forKey: .hasAgreed) ?? false
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(title, forKey: .title)
+        try container.encode(abstract, forKey: .abstract)
+        try container.encode(forumID, forKey: .forumID)
+        try container.encode(forumName, forKey: .forumName)
+        try container.encode(author, forKey: .author)
+        try container.encode(replyCount, forKey: .replyCount)
+        try container.encode(likeCount, forKey: .likeCount)
+        try container.encode(createdAt, forKey: .createdAt)
+        try container.encode(media, forKey: .media)
+        try container.encode(isVideo, forKey: .isVideo)
+        try container.encode(shareCount, forKey: .shareCount)
+        try container.encode(viewCount, forKey: .viewCount)
+        try container.encode(postID, forKey: .postID)
+        try container.encode(hasAgreed, forKey: .hasAgreed)
     }
 }
 
@@ -82,8 +163,22 @@ struct ForumInfo: Hashable, Identifiable, Codable {
 
     var banner: String = ""
 
-    var avatarURL: URL? { TiebaURL.make(avatar) }
-    var bannerURL: URL? { TiebaURL.make(banner.isEmpty ? avatar : banner) }
+    var avatarURL: URL? { TiebaURL.forumImageCandidates(avatar).first }
+    var bannerURL: URL? {
+        let primary = avatar.isEmpty ? banner : avatar
+        return TiebaURL.forumImageCandidates(primary).first
+            ?? TiebaURL.forumImageCandidates(banner).first
+    }
+
+    var avatarFallbacks: [URL] { Array(TiebaURL.forumImageCandidates(avatar).dropFirst()) }
+    var bannerFallbacks: [URL] {
+        let primary = avatar.isEmpty ? banner : avatar
+        var urls = Array(TiebaURL.forumImageCandidates(primary).dropFirst())
+        for url in TiebaURL.forumImageCandidates(banner) where !urls.contains(url) && url != bannerURL {
+            urls.append(url)
+        }
+        return urls
+    }
 }
 
 struct ForumHit: Hashable, Identifiable {
@@ -222,26 +317,40 @@ enum TiebaURL {
         return URL(string: "https://gss0.bdstatic.com/6LZ1dD3d1sgCo2Kml5_Y_D3/sys/portrait/item/\(token)")
     }
 
-    /// Rewrite Baidu CDN size tokens so list images request a width near the screen, not a tiny thumb.
+    /// Signed Baidu CDN URLs break if the size token changes, and the CDN then returns the anti-hotlink placeholder.
+    /// Keep the original signed address. Unsigned addresses can still be left unchanged.
     static func sized(_ raw: String, width: Int) -> String {
-        guard width > 0, var text = make(raw)?.absoluteString else { return raw }
-        let patterns = [
-            #"w%3D\d+"#,
-            #"w=\d+"#,
-            #"wh%3D\d+"#,
-            #"wh=\d+"#
-        ]
-        for pattern in patterns {
-            if let regex = try? NSRegularExpression(pattern: pattern) {
-                let range = NSRange(text.startIndex..<text.endIndex, in: text)
-                if regex.firstMatch(in: text, range: range) != nil {
-                    let replacement = pattern.contains("%3D") ? "w%3D\(width)" : "w=\(width)"
-                    text = regex.stringByReplacingMatches(in: text, range: range, withTemplate: replacement)
-                    return text
-                }
-            }
+        _ = width
+        return make(raw)?.absoluteString ?? raw
+    }
+
+    static func imageHash(_ raw: String) -> String? {
+        let text = make(raw)?.absoluteString ?? raw
+        guard let regex = try? NSRegularExpression(pattern: #"([0-9a-fA-F]{32,40})\.(?:jpg|jpeg|png|gif|webp)"#) else { return nil }
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        guard let match = regex.firstMatch(in: text, range: range), let hashRange = Range(match.range(at: 1), in: text) else { return nil }
+        return String(text[hashRange]).lowercased()
+    }
+
+    /// Forum avatars from the client API are often 120px signed thumbs. The same hash on imgsrc returns the large original.
+    static func forumImageCandidates(_ raw: String) -> [URL] {
+        var urls: [URL] = []
+        if let hash = imageHash(raw), let large = URL(string: "https://imgsrc.baidu.com/forum/pic/item/\(hash).jpg") {
+            urls.append(large)
         }
-        return text
+        if let original = make(raw), !urls.contains(original) {
+            urls.append(original)
+        }
+        return urls
+    }
+
+    static func listImageCandidates(thumbnail: String, original: String) -> [URL] {
+        var urls: [URL] = []
+        for raw in [thumbnail, original] {
+            guard let url = make(raw), !urls.contains(url) else { continue }
+            urls.append(url)
+        }
+        return urls
     }
 }
 
