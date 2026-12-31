@@ -82,12 +82,12 @@ final class TiebaXUITests: XCTestCase {
         require(searchMedia, "搜索帖子结果没有图片")
         attach(app, name: "search-posts")
 
-        tapLabeled(app, "首页")
-        require(app.buttons["打开侧栏"], "首页没有侧栏按钮")
-        app.buttons["打开侧栏"].tap()
-        require(app.staticTexts["关注的吧"], "侧栏没有打开")
-        attach(app, name: "side-drawer")
-        require(app.staticTexts["屏蔽管理"], "侧栏没有屏蔽管理")
+        tapLabeled(app, "我的")
+        require(app.descendants(matching: .any)["accountScreen"], "我的页没有出现")
+        require(app.staticTexts["跟随系统"], "我的页没有外观设置")
+        require(app.switches["不看视频帖"], "我的页没有不看视频帖开关")
+        attach(app, name: "account-settings")
+        require(app.staticTexts["屏蔽管理"], "我的页没有屏蔽管理")
     }
 
     private func tapLabeled(_ app: XCUIApplication, _ name: String) {

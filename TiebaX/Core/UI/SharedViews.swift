@@ -1,31 +1,65 @@
+import ImageIO
 import SwiftUI
 import UIKit
 
 struct RemoteImage: View {
     let url: URL?
     var contentMode: ContentMode = .fill
+    var maxPixel: CGFloat = 1200
+    @State private var image: UIImage?
 
     var body: some View {
-        if let url, url.isFileURL, let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
-            Image(uiImage: image).resizable().aspectRatio(contentMode: contentMode)
-        } else {
-            AsyncImage(url: url) { phase in
-                switch phase {
-                case .success(let image):
-                    image.resizable().aspectRatio(contentMode: contentMode)
-                case .failure:
-                    placeholder
-                case .empty:
-                    placeholder.overlay(ProgressView().controlSize(.small))
-                @unknown default:
-                    placeholder
-                }
+        Group {
+            if let image {
+                Image(uiImage: image).resizable().aspectRatio(contentMode: contentMode)
+            } else {
+                placeholder.overlay(ProgressView().controlSize(.small))
             }
+        }
+        .task(id: url?.absoluteString) {
+            image = await ImageStore.shared.image(for: url, maxPixel: maxPixel)
         }
     }
 
     private var placeholder: some View {
         Rectangle().fill(Color(.tertiarySystemFill))
+    }
+}
+
+actor ImageStore {
+    static let shared = ImageStore()
+    private let cache = NSCache<NSString, UIImage>()
+
+    func image(for url: URL?, maxPixel: CGFloat) async -> UIImage? {
+        guard let url else { return nil }
+        let key = "\(url.absoluteString)|\(Int(maxPixel))" as NSString
+        if let cached = cache.object(forKey: key) { return cached }
+        let data: Data?
+        if url.isFileURL {
+            data = try? Data(contentsOf: url)
+        } else {
+            data = try? await TiebaClient.shared.download(url)
+        }
+        guard let data, let decoded = Self.downsample(data, maxPixel: maxPixel) else { return nil }
+        cache.setObject(decoded, forKey: key)
+        return decoded
+    }
+
+    nonisolated static func downsample(_ data: Data, maxPixel: CGFloat) -> UIImage? {
+        let options = [kCGImageSourceShouldCache: false] as CFDictionary
+        guard let source = CGImageSourceCreateWithData(data as CFData, options) else {
+            return UIImage(data: data)
+        }
+        let downsample: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: max(maxPixel, 1)
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, downsample as CFDictionary) else {
+            return UIImage(data: data)
+        }
+        return UIImage(cgImage: cgImage)
     }
 }
 
@@ -157,46 +191,33 @@ struct MediaThumb: View {
     var height: CGFloat
     var cropTop: Bool
     var onOpen: () -> Void
-    @State private var touchStarted = Date.distantPast
-    @State private var moved = false
-
     var body: some View {
-        ZStack(alignment: cropTop ? .top : .center) {
-            RemoteImage(url: TiebaURL.make(item.thumbnailURL.isEmpty ? item.originalURL : item.thumbnailURL))
+        Button(action: onOpen) {
+            ZStack(alignment: cropTop ? .top : .center) {
+                RemoteImage(
+                    url: listURL,
+                    maxPixel: max(width, height) * UIScreen.main.scale
+                )
                 .frame(width: width, height: height, alignment: cropTop ? .top : .center)
                 .clipped()
-            badges
+                badges
+            }
+            .frame(width: width, height: height)
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(Color.primary.opacity(0.12), lineWidth: 0.5)
+            )
         }
-        .frame(width: width, height: height)
-        .clipped()
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color.primary.opacity(0.12), lineWidth: 0.5)
-        )
-        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous).inset(by: 8))
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    if touchStarted == .distantPast { touchStarted = Date() }
-                    if hypot(value.translation.width, value.translation.height) > 10 {
-                        moved = true
-                    }
-                }
-                .onEnded { value in
-                    let distance = hypot(value.translation.width, value.translation.height)
-                    let inside = value.location.x >= 8 && value.location.y >= 8
-                        && value.location.x <= width - 8 && value.location.y <= height - 8
-                    if !moved && distance < 10 && inside {
-                        onOpen()
-                    }
-                    moved = false
-                    touchStarted = .distantPast
-                }
-        )
-        .accessibilityAddTraits(.isButton)
+        .buttonStyle(.plain)
         .accessibilityIdentifier("mediaThumb")
-        .accessibilityAction { onOpen() }
+    }
+
+    private var listURL: URL? {
+        let raw = item.thumbnailURL.isEmpty ? item.originalURL : item.thumbnailURL
+        let widthPx = max(Int((width * UIScreen.main.scale).rounded()), 720)
+        return TiebaURL.make(TiebaURL.sized(raw, width: widthPx))
     }
 
     @ViewBuilder

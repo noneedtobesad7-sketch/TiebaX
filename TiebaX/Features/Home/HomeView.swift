@@ -2,17 +2,18 @@ import SwiftUI
 
 struct HomeView: View {
     @Binding var drawerOpen: Bool
+    var openAccount: () -> Void = {}
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var blocks: BlocklistStore
     @EnvironmentObject private var follows: FollowStore
     @EnvironmentObject private var account: AccountStore
+    @EnvironmentObject private var settings: AppSettings
     @State private var feed: HomeFeed = .recommend
     @State private var threads: [ThreadSummary] = []
     @State private var page = 1
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var mediaSession: MediaSession?
-    @State private var showLogin = false
 
     enum HomeFeed: String, CaseIterable {
         case recommend = "推荐"
@@ -63,9 +64,6 @@ struct HomeView: View {
         .fullScreenCover(item: $mediaSession) { session in
             MediaViewer(session: session)
         }
-        .sheet(isPresented: $showLogin) {
-            LoginView()
-        }
         .gesture(
             DragGesture(minimumDistance: 20).onEnded { value in
                 if value.startLocation.x < 24, value.translation.width > 60 {
@@ -78,36 +76,16 @@ struct HomeView: View {
     private var topBar: some View {
         HStack {
             Button {
-                if account.isLoggedIn {
-                    drawerOpen = true
-                } else {
-                    showLogin = true
-                }
+                openAccount()
             } label: {
-                if let portrait = account.session?.portrait, let url = TiebaURL.portrait(portrait) {
-                    RemoteImage(url: url)
-                        .frame(width: 36, height: 36)
-                        .clipShape(Circle())
-                } else {
-                    Circle()
-                        .fill(Color(.tertiarySystemFill))
-                        .frame(width: 36, height: 36)
-                        .overlay(Image(systemName: "person.fill").font(.system(size: 16)).foregroundStyle(.secondary))
-                }
+                AccountAvatar(size: 36)
             }
-            .accessibilityLabel(account.isLoggedIn ? "打开侧栏" : "登录")
+            .accessibilityLabel("我的")
             Spacer()
             Text("TiebaX")
                 .font(.system(size: 22, weight: .bold))
             Spacer()
-            Button {
-                drawerOpen = true
-            } label: {
-                Image(systemName: "line.3.horizontal")
-                    .font(.system(size: 18, weight: .semibold))
-                    .frame(width: 36, height: 36)
-            }
-            .accessibilityLabel("打开侧栏")
+            Color.clear.frame(width: 36, height: 36)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -137,7 +115,7 @@ struct HomeView: View {
     }
 
     private var visible: [ThreadSummary] {
-        threads.filter { !blocks.blocks(thread: $0) }
+        threads.filter { !blocks.blocks(thread: $0) && !settings.hides($0) }
     }
 
     private func reload() async {

@@ -35,15 +35,15 @@ enum TiebaMapper {
                     height: JSONValue.int(item["height"])
                 )
             }
-            let original = JSONValue.firstString(item, ["origin_src", "origin_pic", "big_pic", "src", "water_pic", "small_pic", "url"])
-            let thumb = JSONValue.firstString(item, ["small_pic", "cdn_src", "water_pic", "big_pic", "src", "url"])
-            guard !original.isEmpty || !thumb.isEmpty else { return nil }
-            let url = original.isEmpty ? thumb : original
+            let original = JSONValue.firstString(item, ["origin_src", "originSrc", "origin_pic", "big_pic", "big_cdn_src", "src", "water_pic", "small_pic", "url"])
+            let large = JSONValue.firstString(item, ["big_cdn_src", "bigCdnSrc", "big_pic", "origin_src", "originSrc", "cdn_src", "src", "small_pic", "url"])
+            guard !original.isEmpty || !large.isEmpty else { return nil }
+            let url = original.isEmpty ? large : original
             let kind: MediaItem.Kind = url.lowercased().contains(".gif") ? .gif : .image
             return MediaItem(
                 id: url,
                 kind: kind,
-                thumbnailURL: thumb.isEmpty ? url : thumb,
+                thumbnailURL: large.isEmpty ? url : large,
                 originalURL: url,
                 width: JSONValue.int(item["width"]),
                 height: JSONValue.int(item["height"])
@@ -129,8 +129,8 @@ enum TiebaMapper {
                 textParts.append(token)
                 blocks.append(StoredBlock(kind: "text", text: token, media: nil))
             case 3, 20:
-                let original = JSONValue.firstString(item, ["origin_src", "big_cdn_src", "cdn_src", "src"])
-                let thumb = JSONValue.firstString(item, ["cdn_src", "big_cdn_src", "origin_src"])
+                let original = JSONValue.firstString(item, ["origin_src", "originSrc", "big_cdn_src", "bigCdnSrc", "cdn_src", "src"])
+                let thumb = JSONValue.firstString(item, ["big_cdn_src", "bigCdnSrc", "origin_src", "cdn_src", "src"])
                 guard !original.isEmpty else { continue }
                 let size = parseSize(JSONValue.string(item["bsize"]))
                 let mediaItem = MediaItem(

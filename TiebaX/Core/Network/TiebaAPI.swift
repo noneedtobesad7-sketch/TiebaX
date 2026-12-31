@@ -76,7 +76,7 @@ struct TiebaAPI {
         return (threads, next, hasMore)
     }
 
-    func forum(name: String, page: Int, goodOnly: Bool = false) async throws -> (forum: ForumInfo, threads: [ThreadSummary], hasMore: Bool) {
+    func forum(name: String, page: Int, goodOnly: Bool = false, sortType: Int? = nil) async throws -> (forum: ForumInfo, threads: [ThreadSummary], hasMore: Bool) {
         let root: [String: Any]
         if let fixtures {
             root = fixtures.forum
@@ -89,6 +89,7 @@ struct TiebaAPI {
                 "q_type": "2"
             ]
             if goodOnly { extra["is_good"] = "1" }
+            if let sortType { extra["sort_type"] = String(sortType) }
             root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: extra))
         }
         let forumObject = JSONValue.object(root["forum"])
@@ -98,7 +99,8 @@ struct TiebaAPI {
             avatar: JSONValue.string(forumObject["avatar"]),
             memberCount: JSONValue.int(forumObject["member_num"]),
             threadCount: JSONValue.int(forumObject["post_num"]),
-            slogan: HTMLText.plain(JSONValue.string(forumObject["slogan"]))
+            slogan: HTMLText.plain(JSONValue.string(forumObject["slogan"])),
+            banner: JSONValue.firstString(forumObject, ["f_share_img", "banner", "banner_url", "slogan_img"])
         )
         let users = TiebaMapper.usersByID(root["user_list"])
         let threads = JSONValue.dictionaries(root["thread_list"]).compactMap { item -> ThreadSummary? in
@@ -114,7 +116,7 @@ struct TiebaAPI {
         return (forum, threads, hasMore)
     }
 
-    func thread(id: String, page: Int) async throws -> ThreadDetail {
+    func thread(id: String, page: Int, sort: ThreadFloorSort = .floor) async throws -> ThreadDetail {
         let root: [String: Any]
         if let fixtures {
             root = fixtures.thread
@@ -125,7 +127,9 @@ struct TiebaAPI {
                 "pn": String(max(page, 1)),
                 "rn": "20",
                 "with_floor": "1",
-                "floor_rn": "4"
+                "floor_rn": "4",
+                "r": sort.apiReverse,
+                "lp": sort == .likes ? "1" : "0"
             ]))
         }
         let users = TiebaMapper.usersByID(root["user_list"])
@@ -382,7 +386,8 @@ struct TiebaAPI {
             text: parsed.text,
             blocks: parsed.blocks,
             nestedCount: JSONValue.int(item["sub_post_number"]),
-            nested: TiebaMapper.nestedReplies(from: item["sub_post_list"], users: users)
+            nested: TiebaMapper.nestedReplies(from: item["sub_post_list"], users: users),
+            likeCount: JSONValue.int(JSONValue.object(item["agree"])["agree_num"] ?? item["agree_num"])
         )
     }
 

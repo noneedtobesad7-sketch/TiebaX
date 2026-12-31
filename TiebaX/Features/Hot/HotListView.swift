@@ -108,6 +108,7 @@ struct TopicView: View {
     let topic: HotTopic
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var blocks: BlocklistStore
+    @EnvironmentObject private var settings: AppSettings
     @State private var threads: [ThreadSummary] = []
     @State private var page = 1
     @State private var cursor = ""
@@ -125,7 +126,7 @@ struct TopicView: View {
             if let errorMessage, threads.isEmpty {
                 InlineErrorView(message: errorMessage) { Task { await load(reset: true) } }
             }
-            ForEach(threads.filter { !blocks.blocks(thread: $0) }) { thread in
+            ForEach(threads.filter { !blocks.blocks(thread: $0) && !settings.hides($0) }) { thread in
                 NavigationLink {
                     ThreadView(threadID: thread.id, preview: thread)
                 } label: {

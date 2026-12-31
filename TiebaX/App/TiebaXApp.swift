@@ -4,6 +4,7 @@ import UIKit
 @main
 struct TiebaXApp: App {
     @StateObject private var model = AppModel()
+    @StateObject private var settings = AppSettings.shared
 
     init() {
         if ProcessInfo.processInfo.arguments.contains("-disableAnimations") {
@@ -21,8 +22,9 @@ struct TiebaXApp: App {
                 .environmentObject(ReadingHistoryStore.shared)
                 .environmentObject(AccountStore.shared)
                 .environmentObject(FollowStore.shared)
+                .environmentObject(settings)
                 .tint(Color(red: 0.11, green: 0.61, blue: 0.94))
-                .preferredColorScheme(nil)
+                .preferredColorScheme(settings.appearance.colorScheme)
         }
     }
 }
