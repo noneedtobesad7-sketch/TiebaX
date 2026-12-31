@@ -1,8 +1,15 @@
 import SwiftUI
+import UIKit
 
 @main
 struct TiebaXApp: App {
     @StateObject private var model = AppModel()
+
+    init() {
+        if ProcessInfo.processInfo.arguments.contains("-disableAnimations") {
+            UIView.setAnimationsEnabled(false)
+        }
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -24,9 +31,17 @@ final class AppModel: ObservableObject {
 
     init() {
         let args = ProcessInfo.processInfo.arguments
-        let fixtures = args.contains("-fixtureMode") ? FixtureStore.load() : nil
-        fixtureMode = fixtures != nil
-        api = TiebaAPI(fixtures: fixtures)
+        if args.contains("-fixtureMode") {
+            // 截图测试只能走打包夹具。夹具缺失时直接失败，避免退回真网把界面测试卡住。
+            guard let fixtures = FixtureStore.load() else {
+                fatalError("fixtureMode 已打开，但应用包里没有 Fixtures")
+            }
+            fixtureMode = true
+            api = TiebaAPI(fixtures: fixtures)
+        } else {
+            fixtureMode = false
+            api = TiebaAPI()
+        }
         if args.contains("-seedSearchHistory") {
             SearchHistoryStore.shared.clear()
             SearchHistoryStore.shared.remember("python")

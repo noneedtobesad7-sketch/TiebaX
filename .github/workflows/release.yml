@@ -65,27 +65,6 @@ jobs:
             -parallel-testing-enabled NO \
             test-without-building -only-testing:TiebaXTests
 
-      - name: UI snapshots of real screens
-        run: |
-          set -euo pipefail
-          bash scripts/ci-simulator.sh boot
-          mkdir -p artifacts/snapshots
-          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
-            -configuration Debug \
-            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
-            -parallel-testing-enabled NO \
-            -resultBundlePath artifacts/snapshots/ui.xcresult \
-            test-without-building -only-testing:TiebaXUITests
-          xcrun xcresulttool export attachments --path artifacts/snapshots/ui.xcresult --output-path artifacts/snapshots || true
-
-      - name: Upload snapshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: snapshots
-          path: artifacts/snapshots
-          if-no-files-found: error
-
       - name: Build unsigned IPA
         run: |
           set -euo pipefail
@@ -122,6 +101,41 @@ jobs:
           path: |
             build/TiebaX-v0.1.0.ipa
             build/SHA256SUMS
+          if-no-files-found: error
+
+      - name: UI snapshots of fixture screens
+        run: |
+          set -euo pipefail
+          bash scripts/ci-simulator.sh boot
+          mkdir -p artifacts/snapshots
+          # 夹具界面测试必须在短时间内结束。超时就失败，不能拖住已经产出的 IPA。
+          timeout 8m xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 180 \
+            -maximum-test-execution-time-allowance 180 \
+            -resultBundlePath artifacts/snapshots/ui.xcresult \
+            test-without-building -only-testing:TiebaXUITests
+          xcrun xcresulttool export attachments --path artifacts/snapshots/ui.xcresult --output-path artifacts/snapshots
+          python3 - <<'PY'
+          from pathlib import Path
+          shots = list(Path("artifacts/snapshots").rglob("*.png"))
+          print("snapshots", len(shots))
+          if len(shots) < 6:
+              raise SystemExit("截图数量不足，主界面可能没有渲染")
+          small = [p for p in shots if p.stat().st_size < 8000]
+          if small:
+              raise SystemExit("存在空白截图: " + ", ".join(p.name for p in small))
+          PY
+
+      - name: Upload snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshots
+          path: artifacts/snapshots
           if-no-files-found: error
 
       - name: Publish v0.1.0 pre-release

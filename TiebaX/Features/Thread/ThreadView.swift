@@ -41,6 +41,7 @@ struct ThreadView: View {
                 }
             }
         }
+        .accessibilityIdentifier("threadScreen")
         .navigationTitle(preview?.forumName.isEmpty == false ? (preview?.forumName ?? "") + "吧" : "帖子")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -194,6 +195,7 @@ struct FloorRow: View {
                         }
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("floorMedia")
             }
         case "link":
             Text(block.text).font(.body).foregroundStyle(.tint)

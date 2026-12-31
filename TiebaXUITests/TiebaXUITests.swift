@@ -1,86 +1,78 @@
 import XCTest
 
 final class TiebaXUITests: XCTestCase {
+    private let screenTimeout: TimeInterval = 20
+
     override func setUp() {
         continueAfterFailure = false
+        executionTimeAllowance = 180
     }
 
-    func testFixtureScreensArePresentAndNotBlank() {
+    func testFixtureScreensRenderInOneLaunch() {
         let app = XCUIApplication()
-        app.launchArguments = ["-fixtureMode", "-seedSearchHistory", "-seedBlocks"]
+        app.launchArguments = [
+            "-fixtureMode",
+            "-disableAnimations",
+            "-seedSearchHistory",
+            "-seedBlocks"
+        ]
         app.launch()
 
-        XCTAssertTrue(app.navigationBars["首页"].waitForExistence(timeout: 12), "首页没有出现")
-        XCTAssertTrue(app.staticTexts.count > 0 || app.buttons.count > 0)
+        require(app.navigationBars["首页"], "首页没有出现")
+        let homeThread = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'homeThread-'")).firstMatch
+        require(homeThread, "首页没有帖子")
         attach(app, name: "home")
 
-        app.tabBars.buttons["热榜"].tap()
-        XCTAssertTrue(app.navigationBars["热榜"].waitForExistence(timeout: 8), "热榜没有出现")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '热度'")).firstMatch.waitForExistence(timeout: 8) || app.cells.count > 0, "热榜是空白的")
+        tapTab(app, "热榜")
+        require(app.navigationBars["热榜"], "热榜没有出现")
+        require(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '热度'")).firstMatch, "热榜没有热度")
         attach(app, name: "hot")
 
-        app.tabBars.buttons["搜索"].tap()
-        XCTAssertTrue(app.navigationBars["搜索"].waitForExistence(timeout: 8))
-        let field = app.textFields["searchField"]
-        XCTAssertTrue(field.waitForExistence(timeout: 6))
-        field.tap()
-        XCTAssertTrue(app.staticTexts["搜索历史"].waitForExistence(timeout: 6) || app.staticTexts["python"].waitForExistence(timeout: 4), "搜索历史没有显示")
+        tapTab(app, "搜索")
+        require(app.navigationBars["搜索"], "搜索页没有出现")
+        require(app.textFields["searchField"], "搜索框没有出现")
+        app.textFields["searchField"].tap()
+        XCTAssertTrue(
+            app.staticTexts["搜索历史"].waitForExistence(timeout: screenTimeout)
+                || app.staticTexts["python"].waitForExistence(timeout: 2),
+            "搜索历史没有显示"
+        )
         attach(app, name: "search-history")
 
-        app.tabBars.buttons["首页"].tap()
-        let homeThread = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'homeThread-'")).firstMatch
-        XCTAssertTrue(homeThread.waitForExistence(timeout: 8), "首页没有帖子")
-        homeThread.tap()
-        XCTAssertTrue(app.navigationBars.element.waitForExistence(timeout: 8))
+        tapTab(app, "首页")
+        let thread = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'homeThread-'")).firstMatch
+        require(thread, "首页帖子入口消失")
+        thread.tap()
+        require(app.descendants(matching: .any)["threadScreen"], "帖子页没有出现")
         attach(app, name: "thread")
 
-        let image = app.images.element(boundBy: 1)
-        if image.waitForExistence(timeout: 4) {
-            image.tap()
-            if app.buttons["关闭"].waitForExistence(timeout: 4) {
-                attach(app, name: "media-viewer")
-                app.buttons["关闭"].tap()
-            }
+        let media = app.buttons["floorMedia"].firstMatch
+        let thumb = app.buttons["mediaThumb"].firstMatch
+        if media.waitForExistence(timeout: 4) {
+            media.tap()
+        } else if thumb.waitForExistence(timeout: 2) {
+            thumb.tap()
         } else {
-            attach(app, name: "media-viewer")
+            XCTFail("帖子页没有可打开的图片")
         }
+        require(app.buttons["关闭"], "媒体查看器没有出现")
+        attach(app, name: "media-viewer")
+        app.buttons["关闭"].tap()
 
-        app.tabBars.buttons["设置"].tap()
-        XCTAssertTrue(app.navigationBars["设置"].waitForExistence(timeout: 8), "设置页没有出现")
-        XCTAssertTrue(app.staticTexts["屏蔽贴吧"].waitForExistence(timeout: 6) || app.otherElements["blockingSettings"].exists)
+        tapTab(app, "设置")
+        require(app.navigationBars["设置"], "设置页没有出现")
+        require(app.staticTexts["屏蔽贴吧"], "屏蔽设置没有出现")
         attach(app, name: "blocking-settings")
     }
 
-    func testOpenThreadAndMediaViewerFromFixtureThread() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-fixtureMode"]
-        app.launch()
-        XCTAssertTrue(app.tabBars.buttons["搜索"].waitForExistence(timeout: 10))
-        app.tabBars.buttons["搜索"].tap()
-        let field = app.textFields["searchField"]
-        XCTAssertTrue(field.waitForExistence(timeout: 6))
-        field.tap()
-        field.typeText("python")
-        if app.keyboards.buttons["Search"].exists {
-            app.keyboards.buttons["Search"].tap()
-        } else if app.keyboards.buttons["搜索"].exists {
-            app.keyboards.buttons["搜索"].tap()
-        } else {
-            field.typeText("\n")
-        }
-        let result = app.staticTexts.element(boundBy: 1)
-        XCTAssertTrue(result.waitForExistence(timeout: 8), "搜索结果是空白的")
-        result.tap()
-        attach(app, name: "thread-from-search")
+    private func tapTab(_ app: XCUIApplication, _ name: String) {
+        let tab = app.tabBars.buttons[name]
+        require(tab, "没有底栏 \(name)")
+        tab.tap()
+    }
 
-        let imageButton = app.buttons.element(boundBy: 0)
-        if imageButton.waitForExistence(timeout: 4) {
-            // 点楼层图片进入查看器；没有图片时也不应崩溃。
-            let play = app.images.element(boundBy: 0)
-            if play.exists { play.tap() }
-        }
-        attach(app, name: "media-or-thread")
-        XCTAssertTrue(app.state == .runningForeground)
+    private func require(_ element: XCUIElement, _ message: String) {
+        XCTAssertTrue(element.waitForExistence(timeout: screenTimeout), message)
     }
 
     private func attach(_ app: XCUIApplication, name: String) {

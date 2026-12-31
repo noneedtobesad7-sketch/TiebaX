@@ -32,5 +32,11 @@ struct RootTabView: View {
                 .tabItem { Label("设置", systemImage: "gearshape") }
                 .tag(AppTab.settings)
         }
+        .transaction { transaction in
+            if ProcessInfo.processInfo.arguments.contains("-disableAnimations") {
+                transaction.disablesAnimations = true
+            }
+        }
+        .accessibilityIdentifier(ProcessInfo.processInfo.arguments.contains("-fixtureMode") ? "fixtureMode" : "liveMode")
     }
 }
