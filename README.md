@@ -8,7 +8,7 @@ TiebaX 是按 X 的浏览方式来做的第三方百度贴吧 iOS 客户端。�
 
 - 最低系统：iOS 18
 - Bundle ID：`com.noneedtobesad7.tiebax`
-- 当前开发版本：0.2.0
+- 当前开发版本：0.3.0
 - 许可证：GPL-3.0
 
 应用图标来自用户自己的手绘稿。
@@ -49,7 +49,7 @@ LiveContainer：先装好 LiveContainer，再导入 IPA，并从 LiveContainer �
 
 SideStore：把 IPA 传到 iPhone，在 SideStore 里安装，然后到 设置 → 通用 → VPN 与设备管理 信任对应证书。免费证书大约 7 天需要刷新一次。
 
-当前预发布包是 [v0.2.0](https://github.com/noneedtobesad7-sketch/TiebaX/releases/tag/v0.2.0)，文件名 `TiebaX-v0.2.0.ipa`。
+当前预发布包是 [v0.3.0](https://github.com/noneedtobesad7-sketch/TiebaX/releases/tag/v0.3.0)，文件名 `TiebaX-v0.3.0.ipa`。
 
 ## 构建
 
