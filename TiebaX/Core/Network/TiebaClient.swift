@@ -67,8 +67,9 @@ actor TiebaClient {
 
     func download(_ url: URL) async throws -> Data {
         var request = URLRequest(url: url, timeoutInterval: 40)
-        request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", forHTTPHeaderField: "User-Agent")
+        request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 tieba/12.52.1.0", forHTTPHeaderField: "User-Agent")
         request.setValue("https://tieba.baidu.com/", forHTTPHeaderField: "Referer")
+        request.setValue("image/avif,image/webp,image/apng,image/*,*/*;q=0.8", forHTTPHeaderField: "Accept")
         return try await send(request)
     }
 

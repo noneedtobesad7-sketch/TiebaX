@@ -57,6 +57,9 @@ enum PersonalizedCodec {
         var forumName = ""
         var reply = 0
         var like = 0
+        var share = 0
+        var view = 0
+        var postID = ""
         var created: TimeInterval = 0
         var author = TiebaUser(id: "", name: "", displayName: "", portrait: "")
         var abstractParts: [String] = []
@@ -72,6 +75,10 @@ enum PersonalizedCodec {
                 title = item.payload.stringValue
             case 4:
                 reply = Int(item.payload.intValue)
+            case 5:
+                view = Int(item.payload.intValue)
+            case 40:
+                postID = String(item.payload.intValue)
             case 18:
                 if let bytes = item.payload.bytesValue { author = decodeUser(bytes) }
             case 21:
@@ -97,6 +104,13 @@ enum PersonalizedCodec {
                 }
             case 124:
                 like = Int(item.payload.intValue)
+            case 126:
+                if let bytes = item.payload.bytesValue {
+                    let nested = decodeAgree(bytes)
+                    if like == 0 { like = nested }
+                }
+            case 135:
+                share = Int(item.payload.intValue)
             default:
                 break
             }
@@ -126,8 +140,17 @@ enum PersonalizedCodec {
             likeCount: like,
             createdAt: created,
             media: media,
-            isVideo: !videoURL.isEmpty
+            isVideo: !videoURL.isEmpty,
+            shareCount: share,
+            viewCount: view,
+            postID: postID == "0" ? "" : postID
         )
+    }
+
+    private static func decodeAgree(_ payload: Data) -> Int {
+        var reader = ProtoWire.Reader(data: payload)
+        let fields = (try? reader.fields()) ?? []
+        return Int(fields.first(where: { $0.field == 1 })?.payload.intValue ?? 0)
     }
 
     private static func decodeUser(_ payload: Data) -> TiebaUser {
@@ -176,7 +199,7 @@ enum PersonalizedCodec {
             }
         }
         let original = [origin, big, src, dynamic].first { !$0.isEmpty } ?? ""
-        let thumb = [big, origin, src].first { !$0.isEmpty } ?? original
+        let thumb = [big, src, origin].first { !$0.isEmpty } ?? original
         guard !original.isEmpty || !thumb.isEmpty else { return nil }
         let kind: MediaItem.Kind = original.lowercased().contains(".gif") || dynamic.lowercased().contains(".gif") ? .gif : .image
         return MediaItem(

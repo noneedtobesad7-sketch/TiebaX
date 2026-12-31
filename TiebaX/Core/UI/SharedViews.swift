@@ -1,9 +1,11 @@
+import CryptoKit
 import ImageIO
 import SwiftUI
 import UIKit
 
 struct RemoteImage: View {
     let url: URL?
+    var fallbacks: [URL] = []
     var contentMode: ContentMode = .fill
     var maxPixel: CGFloat = 1200
     @State private var image: UIImage?
@@ -16,9 +18,20 @@ struct RemoteImage: View {
                 placeholder.overlay(ProgressView().controlSize(.small))
             }
         }
-        .task(id: url?.absoluteString) {
-            image = await ImageStore.shared.image(for: url, maxPixel: maxPixel)
+        .task(id: cacheKey) {
+            image = await ImageStore.shared.image(for: urls, maxPixel: maxPixel)
         }
+    }
+
+    private var urls: [URL] {
+        var list: [URL] = []
+        if let url { list.append(url) }
+        for item in fallbacks where !list.contains(item) { list.append(item) }
+        return list
+    }
+
+    private var cacheKey: String {
+        urls.map(\.absoluteString).joined(separator: "|")
     }
 
     private var placeholder: some View {
@@ -30,19 +43,34 @@ actor ImageStore {
     static let shared = ImageStore()
     private let cache = NSCache<NSString, UIImage>()
 
+    /// Baidu returns this 238×238 JPEG when a signed CDN URL is rewritten or hotlink checks fail.
+    static let placeholderSHA256 = "78218b516cc5d41a1db52298020263c0df2978511bbaa5dda7004a226231c3d5"
+    static let missingSHA256 = "09e8d9ad19155d16008b14de50f9b6322f5e51fc94d1063dee3c4b1d4865067d"
+
     func image(for url: URL?, maxPixel: CGFloat) async -> UIImage? {
-        guard let url else { return nil }
-        let key = "\(url.absoluteString)|\(Int(maxPixel))" as NSString
-        if let cached = cache.object(forKey: key) { return cached }
-        let data: Data?
-        if url.isFileURL {
-            data = try? Data(contentsOf: url)
-        } else {
-            data = try? await TiebaClient.shared.download(url)
+        await image(for: url.map { [$0] } ?? [], maxPixel: maxPixel)
+    }
+
+    func image(for urls: [URL], maxPixel: CGFloat) async -> UIImage? {
+        for url in urls {
+            let key = "\(url.absoluteString)|\(Int(maxPixel))" as NSString
+            if let cached = cache.object(forKey: key) { return cached }
+            let data: Data?
+            if url.isFileURL {
+                data = try? Data(contentsOf: url)
+            } else {
+                data = try? await TiebaClient.shared.download(url)
+            }
+            guard let data, !Self.isPlaceholder(data), let decoded = Self.downsample(data, maxPixel: maxPixel) else { continue }
+            cache.setObject(decoded, forKey: key)
+            return decoded
         }
-        guard let data, let decoded = Self.downsample(data, maxPixel: maxPixel) else { return nil }
-        cache.setObject(decoded, forKey: key)
-        return decoded
+        return nil
+    }
+
+    nonisolated static func isPlaceholder(_ data: Data) -> Bool {
+        let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        return digest == placeholderSHA256 || digest == missingSHA256
     }
 
     nonisolated static func downsample(_ data: Data, maxPixel: CGFloat) -> UIImage? {
@@ -110,6 +138,7 @@ struct EmptyStateView: View {
 
 struct MediaGrid: View {
     let items: [MediaItem]
+    var opensOnTap: Bool = true
     var onOpen: (Int) -> Void
 
     var body: some View {
@@ -132,7 +161,8 @@ struct MediaGrid: View {
                             item: item,
                             width: proxy.size.width,
                             height: proxy.size.height,
-                            cropTop: item.isLongImage
+                            cropTop: item.isLongImage,
+                            opensOnTap: opensOnTap
                         ) { onOpen(0) }
                     }
                 }
@@ -172,12 +202,13 @@ struct MediaGrid: View {
 
     private func fixedCell(_ item: MediaItem, index: Int, height: CGFloat) -> some View {
         GeometryReader { proxy in
-            MediaThumb(
-                item: item,
-                width: proxy.size.width,
-                height: height,
-                cropTop: item.isLongImage
-            ) { onOpen(index) }
+                            MediaThumb(
+                                item: item,
+                                width: proxy.size.width,
+                                height: height,
+                                cropTop: item.isLongImage,
+                                opensOnTap: opensOnTap
+                            ) { onOpen(index) }
         }
         .frame(maxWidth: .infinity)
         .frame(height: height)
@@ -190,12 +221,26 @@ struct MediaThumb: View {
     var width: CGFloat
     var height: CGFloat
     var cropTop: Bool
+    var opensOnTap: Bool = true
     var onOpen: () -> Void
     var body: some View {
-        Button(action: onOpen) {
-            ZStack(alignment: cropTop ? .top : .center) {
+        Group {
+            if opensOnTap {
+                Button(action: onOpen) { thumb }
+                    .buttonStyle(.plain)
+            } else {
+                thumb
+                    .onLongPressGesture { onOpen() }
+            }
+        }
+        .accessibilityIdentifier(opensOnTap ? "mediaThumb" : "timelineMedia")
+    }
+
+    private var thumb: some View {
+        ZStack(alignment: cropTop ? .top : .center) {
                 RemoteImage(
-                    url: listURL,
+                    url: listURLs.first,
+                    fallbacks: Array(listURLs.dropFirst()),
                     maxPixel: max(width, height) * UIScreen.main.scale
                 )
                 .frame(width: width, height: height, alignment: cropTop ? .top : .center)
@@ -209,15 +254,10 @@ struct MediaThumb: View {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .stroke(Color.primary.opacity(0.12), lineWidth: 0.5)
             )
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("mediaThumb")
     }
 
-    private var listURL: URL? {
-        let raw = item.thumbnailURL.isEmpty ? item.originalURL : item.thumbnailURL
-        let widthPx = max(Int((width * UIScreen.main.scale).rounded()), 720)
-        return TiebaURL.make(TiebaURL.sized(raw, width: widthPx))
+    private var listURLs: [URL] {
+        TiebaURL.listImageCandidates(thumbnail: item.thumbnailURL, original: item.originalURL)
     }
 
     @ViewBuilder
@@ -274,10 +314,8 @@ struct ForumNameLink: View {
 
 struct FavoriteButton: View {
     let thread: ThreadSummary
-    var showsCount: Bool = true
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var archives: ArchiveStore
-    @State private var heartScale = 1.0
     @State private var confirmDelete = false
 
     var body: some View {
@@ -285,20 +323,13 @@ struct FavoriteButton: View {
             if archives.isArchived(thread.id) {
                 confirmDelete = true
             } else {
-                Task { await favorite() }
+                Task { await archives.archive(threadID: thread.id, api: model.api, fallbackForum: thread.forumName, fallbackTitle: thread.title) }
             }
         } label: {
-            HStack(spacing: 4) {
-                Image(systemName: archives.isArchived(thread.id) ? "heart.fill" : "heart")
-                    .foregroundStyle(archives.isArchived(thread.id) ? Color(red: 0.98, green: 0.14, blue: 0.36) : Color.secondary)
-                    .scaleEffect(heartScale)
-                if showsCount {
-                    Text(compact(thread.likeCount))
-                        .foregroundStyle(archives.isArchived(thread.id) ? Color(red: 0.98, green: 0.14, blue: 0.36) : Color.secondary)
-                }
-            }
-            .font(.system(size: 13))
-            .frame(minWidth: 44, alignment: .leading)
+            Image(systemName: archives.isArchived(thread.id) ? "bookmark.fill" : "bookmark")
+                .font(.system(size: 14))
+                .foregroundStyle(archives.isArchived(thread.id) ? Color(red: 0.11, green: 0.61, blue: 0.94) : Color.secondary)
+                .frame(width: 28, height: 28)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(archives.isArchived(thread.id) ? "取消收藏" : "收藏")
@@ -310,19 +341,137 @@ struct FavoriteButton: View {
             Button("保留", role: .cancel) {}
         }
     }
+}
 
-    private func favorite() async {
-        if !ProcessInfo.processInfo.arguments.contains("-disableAnimations") {
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.45)) { heartScale = 1.35 }
-            try? await Task.sleep(nanoseconds: 160_000_000)
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) { heartScale = 1 }
+struct ThreadActionRow: View {
+    let thread: ThreadSummary
+    var onOpenThread: (() -> Void)?
+    @EnvironmentObject private var account: AccountStore
+    @EnvironmentObject private var model: AppModel
+    @State private var liked = false
+    @State private var likeCount = 0
+    @State private var showLogin = false
+    @State private var likeMessage = ""
+
+    var body: some View {
+        HStack(spacing: 0) {
+            actionButton(systemImage: "bubble.left", text: compact(thread.replyCount)) {
+                onOpenThread?()
+            }
+            Spacer(minLength: 0)
+            ShareLink(item: URL(string: "https://tieba.baidu.com/p/\(thread.id)")!) {
+                actionLabel(systemImage: "arrow.2.squarepath", text: compact(thread.shareCount))
+            }
+            .buttonStyle(.plain)
+            Spacer(minLength: 0)
+            Button {
+                Task { await toggleLike() }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: liked ? "heart.fill" : "heart")
+                    Text(compact(likeCount))
+                }
+                .font(.system(size: 13))
+                .foregroundStyle(liked ? Color(red: 0.98, green: 0.14, blue: 0.36) : Color.secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(liked ? "取消点赞" : "点赞")
+            .accessibilityIdentifier("likeButton")
+            Spacer(minLength: 0)
+            FavoriteButton(thread: thread)
+            Spacer(minLength: 0)
+            ShareLink(item: URL(string: "https://tieba.baidu.com/p/\(thread.id)")!) {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: 14))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 28, height: 28)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("分享")
         }
-        await archives.archive(threadID: thread.id, api: model.api, fallbackForum: thread.forumName, fallbackTitle: thread.title)
+        .padding(.top, 6)
+        .onAppear {
+            liked = thread.hasAgreed || LikeStore.shared.isLiked(thread.id)
+            likeCount = thread.likeCount
+        }
+        .sheet(isPresented: $showLogin) { LoginView() }
+        .alert("点赞", isPresented: Binding(get: { !likeMessage.isEmpty }, set: { if !$0 { likeMessage = "" } })) {
+            Button("好", role: .cancel) { likeMessage = "" }
+        } message: {
+            Text(likeMessage)
+        }
+    }
+
+    private func actionButton(systemImage: String, text: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            actionLabel(systemImage: systemImage, text: text)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func actionLabel(systemImage: String, text: String) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: systemImage)
+            Text(text)
+        }
+        .font(.system(size: 13))
+        .foregroundStyle(.secondary)
+    }
+
+    private func toggleLike() async {
+        guard account.isLoggedIn else {
+            showLogin = true
+            return
+        }
+        let next = !liked
+        do {
+            let tbs = try await model.api.loginProfile().tbs
+            try await model.api.agreeThread(threadID: thread.id, postID: thread.postID, agree: next, tbs: tbs)
+            liked = next
+            likeCount = max(0, likeCount + (next ? 1 : -1))
+            LikeStore.shared.setLiked(thread.id, liked: next)
+        } catch {
+            likeMessage = error.localizedDescription
+        }
     }
 
     private func compact(_ value: Int) -> String {
-        if value >= 10000 { return String(format: "%.1f万", Double(value) / 10000) }
+        CountFormat.short(value)
+    }
+}
+
+enum CountFormat {
+    static func short(_ value: Int) -> String {
+        if value >= 100_000_000 {
+            return trim(Double(value) / 100_000_000) + "亿"
+        }
+        if value >= 10_000 {
+            return trim(Double(value) / 10_000) + "万"
+        }
         return "\(value)"
+    }
+
+    private static func trim(_ value: Double) -> String {
+        if abs(value - value.rounded()) < 0.05 { return "\(Int(value.rounded()))" }
+        return String(format: "%.1f", value)
+    }
+}
+
+@MainActor
+final class LikeStore {
+    static let shared = LikeStore()
+    private let key = "tiebax.liked.threads"
+    private var ids: Set<String>
+
+    init() {
+        ids = Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+    }
+
+    func isLiked(_ id: String) -> Bool { ids.contains(id) }
+
+    func setLiked(_ id: String, liked: Bool) {
+        if liked { ids.insert(id) } else { ids.remove(id) }
+        UserDefaults.standard.set(Array(ids), forKey: key)
     }
 }
 
@@ -356,23 +505,15 @@ struct ThreadCard: View {
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
                 if !thread.previewText.isEmpty, thread.previewText != thread.title {
-                    Text(thread.previewText)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(4)
+                    EmoticonText(text: thread.previewText, font: .subheadline, pointSize: 15, color: .secondary, lineLimit: 4)
                 }
                 if !thread.media.isEmpty {
-                    MediaGrid(items: thread.media) { index in
+                    MediaGrid(items: thread.media, opensOnTap: false) { index in
                         onOpenMedia?(thread.media, index)
                     }
+                    .padding(.vertical, 8)
                 }
-                HStack(spacing: 18) {
-                    Label("\(thread.replyCount)", systemImage: "bubble.left")
-                    Label("\(thread.likeCount)", systemImage: "heart")
-                    Spacer()
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                ThreadActionRow(thread: thread)
             }
         }
         .padding(.horizontal, 16)

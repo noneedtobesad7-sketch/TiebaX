@@ -2,8 +2,11 @@ import SwiftUI
 
 struct SideDrawer: View {
     @Binding var isOpen: Bool
+    var onOpenForum: (String) -> Void
     @EnvironmentObject private var account: AccountStore
     @EnvironmentObject private var follows: FollowStore
+    @EnvironmentObject private var model: AppModel
+    @ObservedObject private var activity = ForumActivityStore.shared
     @State private var showLogin = false
 
     var body: some View {
@@ -21,62 +24,103 @@ struct SideDrawer: View {
         .sheet(isPresented: $showLogin) {
             LoginView()
         }
+        .onChange(of: isOpen) { _, open in
+            if open {
+                Task { await activity.refresh(forums: follows.forums, api: model.api) }
+            }
+        }
         .accessibilityIdentifier("sideDrawer")
     }
 
     private var panel: some View {
-        NavigationStack {
-            List {
-                Section {
-                    HStack(spacing: 12) {
-                        if let session = account.session, let url = TiebaURL.portrait(session.portrait) {
-                            RemoteImage(url: url)
-                                .frame(width: 48, height: 48)
-                                .clipShape(Circle())
-                        } else {
-                            Circle()
-                                .fill(Color(.tertiarySystemFill))
-                                .frame(width: 48, height: 48)
-                                .overlay(Image(systemName: "person.fill").foregroundStyle(.secondary))
-                        }
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(account.session?.name.isEmpty == false ? (account.session?.name ?? "") : "游客")
-                                .font(.headline)
-                            Text(account.isLoggedIn ? "已登录百度账号" : "未登录，关注的吧只存在本机")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
+        VStack(alignment: .leading, spacing: 0) {
+            accountHeader
+            Divider()
+            Text("关注的吧")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+                .padding(.bottom, 6)
+            ScrollView {
+                LazyVStack(spacing: 2) {
+                    if follows.forums.isEmpty {
+                        Text("还没有关注的吧")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(16)
                     }
-                    Button(account.isLoggedIn ? "账号与登录" : "登录") { showLogin = true }
-                    if account.isLoggedIn {
-                        Button("退出登录", role: .destructive) { account.logout() }
-                    }
-                    if !account.loginMessage.isEmpty {
-                        Text(account.loginMessage).font(.caption).foregroundStyle(.secondary)
+                    ForEach(activity.sorted(follows.forums)) { forum in
+                        Button {
+                            isOpen = false
+                            onOpenForum(forum.name)
+                        } label: {
+                            HStack(spacing: 12) {
+                                RemoteImage(url: forum.avatarURL, fallbacks: forum.avatarFallbacks, maxPixel: 120)
+                                    .frame(width: 36, height: 36)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                Text(forum.name.hasSuffix("吧") ? forum.name : forum.name + "吧")
+                                    .font(.system(size: 15, weight: .medium))
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(1)
+                                Spacer(minLength: 4)
+                                if activity.hasUnread(forum.name) {
+                                    Circle()
+                                        .fill(Color(red: 0.11, green: 0.61, blue: 0.94))
+                                        .frame(width: 8, height: 8)
+                                        .accessibilityLabel("有新帖")
+                                }
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
-                Section {
-                    NavigationLink("关注的吧") { FollowedForumsView() }
-                    if account.isLoggedIn {
-                        NavigationLink("消息") { NotificationsView() }
-                    }
-                    NavigationLink("收藏 / 离线存档") { FavoritesView(initialSegment: 0) }
-                    NavigationLink("浏览历史") { FavoritesView(initialSegment: 1) }
-                    NavigationLink("屏蔽管理") { SettingsView() }
-                    NavigationLink("设置") { SettingsView() }
+                .padding(.bottom, 24)
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(Color(.systemBackground))
+    }
+
+    private var accountHeader: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                if let session = account.session, let url = TiebaURL.portrait(session.portrait) {
+                    RemoteImage(url: url, maxPixel: 144)
+                        .frame(width: 48, height: 48)
+                        .clipShape(Circle())
+                } else {
+                    Circle()
+                        .fill(Color(.tertiarySystemFill))
+                        .frame(width: 48, height: 48)
+                        .overlay(Image(systemName: "person.fill").foregroundStyle(.secondary))
                 }
-                if !follows.forums.isEmpty {
-                    Section("最近关注") {
-                        ForEach(follows.forums.prefix(6)) { forum in
-                            NavigationLink(forum.name + "吧") { ForumView(name: forum.name) }
-                        }
-                    }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(account.isLoggedIn ? displayName : "游客")
+                        .font(.headline)
+                    Text(account.isLoggedIn ? "已登录百度账号" : "登录后可同步关注的吧")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("TiebaX")
-            .navigationBarTitleDisplayMode(.inline)
+            if account.isLoggedIn {
+                Button("退出登录", role: .destructive) { account.logout() }
+            } else {
+                Button("登录") { showLogin = true }
+                    .buttonStyle(.borderedProminent)
+            }
         }
-        .background(Color(.systemBackground))
+        .padding(16)
+        .padding(.top, 12)
+    }
+
+    private var displayName: String {
+        let name = account.session?.name ?? ""
+        return name.isEmpty ? "已登录" : name
     }
 }
 
@@ -94,7 +138,7 @@ struct FollowedForumsView: View {
                     ForumView(name: forum.name)
                 } label: {
                     HStack(spacing: 12) {
-                        RemoteImage(url: forum.avatarURL)
+                        RemoteImage(url: forum.avatarURL, fallbacks: forum.avatarFallbacks)
                             .frame(width: 40, height: 40)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                         VStack(alignment: .leading) {

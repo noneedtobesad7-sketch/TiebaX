@@ -140,7 +140,7 @@ struct TopicView: View {
                 }
             }
             if hasMore {
-                Button(isLoading ? "加载中…" : "加载更多") {
+                LoadMoreFooter(isLoading: isLoading) {
                     Task { await load(reset: false) }
                 }
             }

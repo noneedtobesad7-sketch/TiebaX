@@ -71,9 +71,9 @@ struct ForumView: View {
                     Divider()
                 }
                 if hasMore {
-                    Button(isLoading ? "加载中…" : "加载更多") { Task { await load(reset: false) } }
-                        .padding()
-                        .frame(maxWidth: .infinity)
+                    LoadMoreFooter(isLoading: isLoading) {
+                        Task { await load(reset: false) }
+                    }
                 }
             }
             .padding(.bottom, 72)
@@ -109,12 +109,12 @@ struct ForumView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
             ZStack(alignment: .bottomLeading) {
-                RemoteImage(url: forum?.bannerURL, maxPixel: 1400)
+                RemoteImage(url: forum?.bannerURL, fallbacks: forum?.bannerFallbacks ?? [], maxPixel: 1400)
                     .frame(height: 92)
                     .frame(maxWidth: .infinity)
                     .clipped()
                     .overlay(Color.black.opacity(0.25))
-                RemoteImage(url: forum?.avatarURL, maxPixel: 240)
+                RemoteImage(url: forum?.avatarURL, fallbacks: forum?.avatarFallbacks ?? [], maxPixel: 240)
                     .frame(width: 68, height: 68)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(.systemBackground), lineWidth: 3))
@@ -187,6 +187,7 @@ struct ForumView: View {
             let result = try await model.api.forum(name: name, page: page, goodOnly: tab == 1, sortType: sort.apiValue)
             forum = result.forum
             history.rememberForum(name: result.forum.name, avatar: result.forum.avatar, memberCount: result.forum.memberCount)
+            ForumActivityStore.shared.noteVisit(name: result.forum.name, newest: result.threads.map(\.createdAt).max() ?? 0)
             if reset { threads = result.threads } else {
                 let seen = Set(threads.map(\.id))
                 threads.append(contentsOf: result.threads.filter { !seen.contains($0.id) })

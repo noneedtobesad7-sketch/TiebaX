@@ -2,7 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @Binding var drawerOpen: Bool
-    var openAccount: () -> Void = {}
+    @Binding var forumToOpen: String?
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var blocks: BlocklistStore
     @EnvironmentObject private var follows: FollowStore
@@ -11,7 +11,9 @@ struct HomeView: View {
     @State private var feed: HomeFeed = .recommend
     @State private var threads: [ThreadSummary] = []
     @State private var page = 1
+    @State private var hasMore = true
     @State private var isLoading = false
+    @State private var isRefreshing = false
     @State private var errorMessage: String?
     @State private var mediaSession: MediaSession?
 
@@ -44,12 +46,10 @@ struct HomeView: View {
                         .accessibilityIdentifier("homeThread-\(thread.id)")
                         Divider()
                     }
-                    if !threads.isEmpty, feed == .recommend {
-                        Button(isLoading ? "加载中…" : "加载更多") {
+                    if hasMore, !threads.isEmpty {
+                        LoadMoreFooter(isLoading: isLoading) {
                             Task { await loadMore() }
                         }
-                        .disabled(isLoading)
-                        .padding()
                     }
                 }
                 .padding(.bottom, 72)
@@ -57,6 +57,9 @@ struct HomeView: View {
             .refreshable { await reload() }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .navigationDestination(item: $forumToOpen) { name in
+            ForumView(name: name)
+        }
         .task { if threads.isEmpty { await reload() } }
         .onChange(of: feed) { _, _ in
             Task { await reload() }
@@ -76,14 +79,13 @@ struct HomeView: View {
     private var topBar: some View {
         HStack {
             Button {
-                openAccount()
+                drawerOpen = true
             } label: {
                 AccountAvatar(size: 36)
             }
-            .accessibilityLabel("我的")
+            .accessibilityLabel("打开侧栏")
             Spacer()
-            Text("TiebaX")
-                .font(.system(size: 22, weight: .bold))
+            RefreshingTitle(refreshing: isRefreshing)
             Spacer()
             Color.clear.frame(width: 36, height: 36)
         }
@@ -120,10 +122,14 @@ struct HomeView: View {
 
     private func reload() async {
         page = 1
+        hasMore = true
+        isRefreshing = true
         await load(reset: true)
+        isRefreshing = false
     }
 
     private func loadMore() async {
+        guard hasMore, !isLoading else { return }
         page += 1
         await load(reset: false)
     }
@@ -133,13 +139,19 @@ struct HomeView: View {
         errorMessage = nil
         do {
             if feed == .following {
-                threads = try await loadFollowed()
+                let items = try await loadFollowed(page: page)
+                if reset { threads = items } else {
+                    let seen = Set(threads.map(\.id))
+                    threads.append(contentsOf: items.filter { !seen.contains($0.id) })
+                }
+                hasMore = !items.isEmpty
             } else {
                 let items = try await model.api.personalized(page: page)
                 if reset { threads = items } else {
                     let seen = Set(threads.map(\.id))
                     threads.append(contentsOf: items.filter { !seen.contains($0.id) })
                 }
+                hasMore = !items.isEmpty
             }
         } catch is CancellationError {
         } catch {
@@ -149,15 +161,19 @@ struct HomeView: View {
         isLoading = false
     }
 
-    private func loadFollowed() async throws -> [ThreadSummary] {
+    private func loadFollowed(page: Int) async throws -> [ThreadSummary] {
         var merged: [ThreadSummary] = []
         var seen = Set<String>()
         for forum in follows.forums.prefix(8) {
-            let result = try await model.api.forum(name: forum.name, page: 1)
+            let result = try await model.api.forum(name: forum.name, page: page)
             for thread in result.threads where seen.insert(thread.id).inserted {
                 merged.append(thread)
             }
         }
         return merged.sorted { $0.createdAt > $1.createdAt }
     }
+}
+
+extension String: @retroactive Identifiable {
+    public var id: String { self }
 }

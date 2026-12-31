@@ -6,7 +6,8 @@ struct FollowedForum: Codable, Hashable, Identifiable {
     var avatar: String
     var synced: Bool
 
-    var avatarURL: URL? { TiebaURL.make(avatar) }
+    var avatarURL: URL? { TiebaURL.forumImageCandidates(avatar).first }
+    var avatarFallbacks: [URL] { Array(TiebaURL.forumImageCandidates(avatar).dropFirst()) }
 }
 
 @MainActor

@@ -15,13 +15,14 @@ struct RootTabView: View {
         return .home
     }()
     @State private var drawerOpen = false
+    @State private var drawerForum: String?
 
     var body: some View {
         ZStack(alignment: .bottom) {
             Group {
                 switch tab {
                 case .home:
-                    NavigationStack { HomeView(drawerOpen: $drawerOpen, openAccount: { tab = .me }) }
+                    NavigationStack { HomeView(drawerOpen: $drawerOpen, forumToOpen: $drawerForum) }
                 case .hot:
                     NavigationStack { HotListView() }
                 case .search:
@@ -35,7 +36,10 @@ struct RootTabView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             tabBar
-            SideDrawer(isOpen: $drawerOpen)
+            SideDrawer(isOpen: $drawerOpen) { name in
+                tab = .home
+                drawerForum = name
+            }
         }
         .transaction { transaction in
             if ProcessInfo.processInfo.arguments.contains("-disableAnimations") {

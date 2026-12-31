@@ -135,11 +135,13 @@ final class TiebaXTests: XCTestCase {
         let media = threads.flatMap(\.media).first { $0.kind == .image }
         let item = try XCTUnwrap(media)
         XCTAssertTrue(
-            item.thumbnailURL.contains("w%3D960") || item.thumbnailURL.contains("big_cdn") || item.thumbnailURL.contains("/pic/item/"),
-            "列表图应使用大图地址，实际是 \(item.thumbnailURL)"
+            item.thumbnailURL.contains("src_pic") || item.thumbnailURL.contains("w%3D960") || item.thumbnailURL.contains("w%3D1920") || item.thumbnailURL.contains("/pic/item/"),
+            "列表图应使用未改写的大图地址，实际是 \(item.thumbnailURL)"
         )
         XCTAssertFalse(item.thumbnailURL.contains("w%3D720"), "列表图不应继续用 720 宽的缩略图")
+        XCTAssertFalse(item.thumbnailURL.contains("wh%3D"), "列表图不应使用裁切条")
         XCTAssertTrue(item.originalURL.contains("/pic/item/") || item.originalURL.contains("origin"), "查看器应使用原图地址")
+        XCTAssertEqual(TiebaURL.sized(item.thumbnailURL, width: 1170), item.thumbnailURL)
     }
 
     func testSearchMediaPrefersBigPic() throws {
@@ -151,11 +153,56 @@ final class TiebaXTests: XCTestCase {
         XCTAssertFalse(media.thumbnailURL.contains("crop%3D115"), "搜索列表不应使用 small_pic 裁切图")
     }
 
-    func testSizedURLRewritesBaiduWidth() {
+    func testSignedImageURLIsNotRewritten() {
         let raw = "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=abc/photo.jpg"
-        let sized = TiebaURL.sized(raw, width: 1170)
-        XCTAssertTrue(sized.contains("w%3D1170"))
-        XCTAssertFalse(sized.contains("w%3D720"))
+        XCTAssertEqual(TiebaURL.sized(raw, width: 1170), raw)
+    }
+
+    func testForumImagePrefersLargeImgsrcHash() {
+        let raw = "https://tiebapic.baidu.com/forum/w%3D120%3Bh%3D120/sign=abc/38dbb6fd5266d0168873bd23d12bd40735fa3556.jpg?tbpicau=1"
+        let urls = TiebaURL.forumImageCandidates(raw)
+        XCTAssertEqual(urls.first?.host, "imgsrc.baidu.com")
+        XCTAssertTrue(urls.first?.absoluteString.contains("38dbb6fd5266d0168873bd23d12bd40735fa3556") ?? false)
+        XCTAssertEqual(urls.last?.absoluteString, raw.replacingOccurrences(of: "http://", with: "https://"))
+    }
+
+    func testClassicEmoticonNamesMapToBundledIDs() {
+        XCTAssertEqual(EmoticonCatalog.id(forToken: "呵呵"), "image_emoticon1")
+        XCTAssertEqual(EmoticonCatalog.id(forToken: "怒"), "image_emoticon6")
+        XCTAssertEqual(EmoticonCatalog.id(forToken: "吐舌"), "image_emoticon3")
+        XCTAssertEqual(EmoticonCatalog.normalizedID("image_emoticon"), "image_emoticon1")
+        let pieces = EmoticonParser.pieces(in: "你好[怒]啊[未知表情]")
+        XCTAssertEqual(pieces.count, 4)
+        XCTAssertEqual(pieces[1], .emoticon(id: "image_emoticon6", fallback: "[怒]"))
+        XCTAssertEqual(pieces[3], .text("[未知表情]"))
+    }
+
+    func testThreadFixtureKeepsEmoticonTokensInline() throws {
+        let threadRoot = try loadFixture("thread_sample")
+        let floors = JSONValue.dictionaries(threadRoot["post_list"])
+        let parsed = TiebaMapper.blocks(from: floors.first?["content"])
+        XCTAssertTrue(parsed.text.contains("[呵呵]") || parsed.blocks.contains { $0.text.contains("[") })
+        XCTAssertFalse(parsed.blocks.contains { $0.text == "image_emoticon" })
+    }
+
+    func testForumThreadMapsLikeShareAndViewCounts() throws {
+        let root = try loadFixture("forum_python")
+        let threads = JSONValue.dictionaries(root["thread_list"]).compactMap { TiebaMapper.thread(from: $0, forumName: "python") }
+        let liked = try XCTUnwrap(threads.first { $0.likeCount > 0 })
+        XCTAssertGreaterThan(liked.likeCount, 0)
+        XCTAssertTrue(threads.contains { $0.shareCount > 0 }, "吧页夹具里应有转发数")
+        XCTAssertTrue(threads.contains { $0.viewCount > 0 }, "吧页夹具里应有浏览数")
+    }
+
+    func testSearchThreadMapsLikeAndShareCounts() throws {
+        let root = try loadFixture("search_threads")
+        let data = JSONValue.object(root["data"])
+        let items = JSONValue.dictionaries(data["post_list"]).compactMap { TiebaMapper.thread(from: $0) }
+        XCTAssertTrue(items.contains { $0.likeCount >= 0 && $0.shareCount >= 0 })
+        let raw = try XCTUnwrap(JSONValue.dictionaries(data["post_list"]).first)
+        let mapped = try XCTUnwrap(TiebaMapper.thread(from: raw))
+        XCTAssertEqual(mapped.likeCount, JSONValue.int(raw["like_num"]))
+        XCTAssertEqual(mapped.shareCount, JSONValue.int(raw["share_num"]))
     }
 
     func testFixtureThreadAndHotListDecode() throws {

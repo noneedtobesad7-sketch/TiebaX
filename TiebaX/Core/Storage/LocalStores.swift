@@ -7,7 +7,7 @@ struct RecentForum: Codable, Hashable, Identifiable {
 
     var id: String { name }
 
-    var avatarURL: URL? { TiebaURL.make(avatar) }
+    var avatarURL: URL? { TiebaURL.forumImageCandidates(avatar).first }
 
     var displayName: String {
         name.hasSuffix("吧") ? name : name + "吧"
@@ -306,7 +306,7 @@ final class ArchiveStore: ObservableObject {
                 saved += 1
                 progressText = "正在保存媒体 \(saved)/\(mediaURLs.count)…"
                 guard let url = TiebaURL.make(urlString) else { continue }
-                if let data = try? await client.download(url) {
+                if let data = try? await client.download(url), !ImageStore.isPlaceholder(data) {
                     let name = Self.fileName(for: urlString)
                     try? data.write(to: folder.appendingPathComponent(name), options: .atomic)
                 }
