@@ -58,14 +58,23 @@ actor ImageStore {
             let data: Data?
             if url.isFileURL {
                 data = try? Data(contentsOf: url)
+            } else if let cached = MediaCache.data(for: url) {
+                data = cached
             } else {
                 data = try? await TiebaClient.shared.download(url)
+                if let data, !Self.isPlaceholder(data) {
+                    MediaCache.store(data, for: url)
+                }
             }
             guard let data, !Self.isPlaceholder(data), let decoded = Self.downsample(data, maxPixel: maxPixel) else { continue }
             cache.setObject(decoded, forKey: key)
             return decoded
         }
         return nil
+    }
+
+    func clearMemory() {
+        cache.removeAllObjects()
     }
 
     nonisolated static func isPlaceholder(_ data: Data) -> Bool {

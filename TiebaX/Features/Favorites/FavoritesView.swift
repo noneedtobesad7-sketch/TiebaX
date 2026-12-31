@@ -3,13 +3,21 @@ import SwiftUI
 struct MyFavoritesView: View {
     @EnvironmentObject private var archives: ArchiveStore
     @State private var query = ""
+    @State private var confirmClear = false
 
     var body: some View {
         List {
             Section {
-                Text("已占用 \(ByteFormat.string(archives.totalBytes)) · \(archives.records.count) 帖")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                HStack {
+                    Text("已占用 \(ByteFormat.string(archives.totalBytes)) · \(archives.records.count) 帖")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("清空", role: .destructive) { confirmClear = true }
+                        .font(.caption.weight(.semibold))
+                        .disabled(archives.records.isEmpty)
+                        .accessibilityIdentifier("clearFavorites")
+                }
             }
             if filteredArchives.isEmpty {
                 EmptyStateView(title: "还没有本地收藏", subtitle: "在帖子页点收藏，会把楼层和媒体存到本机")
@@ -38,6 +46,10 @@ struct MyFavoritesView: View {
         .navigationTitle("我的收藏")
         .searchable(text: $query, prompt: "搜索收藏")
         .onAppear { archives.repairForumNames() }
+        .confirmationDialog("清空全部收藏？本机收藏和离线存档都会删除。", isPresented: $confirmClear, titleVisibility: .visible) {
+            Button("清空全部收藏", role: .destructive) { archives.clearAll() }
+            Button("取消", role: .cancel) {}
+        }
         .accessibilityIdentifier("favoritesScreen")
     }
 
@@ -59,9 +71,22 @@ struct MyFavoritesView: View {
 struct MyTimelineView: View {
     @EnvironmentObject private var history: ReadingHistoryStore
     @State private var query = ""
+    @State private var confirmClear = false
 
     var body: some View {
         List {
+            Section {
+                HStack {
+                    Text("\(history.items.count) 条")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("清空", role: .destructive) { confirmClear = true }
+                        .font(.caption.weight(.semibold))
+                        .disabled(history.items.isEmpty)
+                        .accessibilityIdentifier("clearHistory")
+                }
+            }
             if filteredHistory.isEmpty {
                 EmptyStateView(title: "还没有阅读历史", subtitle: "打开过的帖子会记在这里")
                     .listRowSeparator(.hidden)
@@ -78,14 +103,15 @@ struct MyTimelineView: View {
                     }
                 }
             }
-            if !history.items.isEmpty {
-                Button("清空阅读历史", role: .destructive) { history.clear() }
-            }
         }
         .listStyle(.plain)
         .tracksTabBarScroll()
         .navigationTitle("我的时间线")
         .searchable(text: $query, prompt: "搜索阅读历史")
+        .confirmationDialog("清空阅读历史？", isPresented: $confirmClear, titleVisibility: .visible) {
+            Button("清空阅读历史", role: .destructive) { history.clear() }
+            Button("取消", role: .cancel) {}
+        }
         .accessibilityIdentifier("timelineScreen")
     }
 

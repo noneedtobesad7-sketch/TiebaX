@@ -4,6 +4,9 @@ struct AccountHomeView: View {
     @EnvironmentObject private var account: AccountStore
     @EnvironmentObject private var settings: AppSettings
     @State private var showLogin = false
+    @State private var cacheBytes: Int64 = 0
+    @State private var confirmClearCache = false
+    @State private var clearingCache = false
 
     var body: some View {
         List {
@@ -55,6 +58,19 @@ struct AccountHomeView: View {
                 NavigationLink("我的收藏") { MyFavoritesView() }
                 NavigationLink("我的时间线") { MyTimelineView() }
                 NavigationLink("屏蔽管理") { SettingsView() }
+                Button {
+                    confirmClearCache = true
+                } label: {
+                    HStack {
+                        Text("清理缓存")
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Text(clearingCache ? "正在清理" : ByteFormat.string(cacheBytes))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .disabled(clearingCache)
+                .accessibilityIdentifier("clearCache")
             }
 
             Section("关于") {
@@ -67,6 +83,18 @@ struct AccountHomeView: View {
         .navigationTitle("我的")
         .tracksTabBarScroll()
         .sheet(isPresented: $showLogin) { LoginView() }
+        .task { cacheBytes = AppCache.byteSize() }
+        .confirmationDialog("清理缓存？收藏、阅读历史、设置和登录会保留。", isPresented: $confirmClearCache, titleVisibility: .visible) {
+            Button("清理缓存", role: .destructive) {
+                Task {
+                    clearingCache = true
+                    await AppCache.clear()
+                    cacheBytes = AppCache.byteSize()
+                    clearingCache = false
+                }
+            }
+            Button("取消", role: .cancel) {}
+        }
         .accessibilityIdentifier("accountScreen")
     }
 

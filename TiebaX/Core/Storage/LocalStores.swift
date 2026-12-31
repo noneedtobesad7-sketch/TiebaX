@@ -374,6 +374,16 @@ final class ArchiveStore: ObservableObject {
         progressText = ""
     }
 
+    func clearAll() {
+        for record in records {
+            let folder = root.appendingPathComponent(record.id, isDirectory: true)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        records = []
+        saveIndex()
+        progressText = ""
+    }
+
     func repairForumNames() {
         var changed = false
         for index in records.indices where records[index].forumName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {

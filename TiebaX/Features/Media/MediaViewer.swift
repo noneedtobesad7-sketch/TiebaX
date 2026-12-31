@@ -80,8 +80,9 @@ struct MediaViewer: View {
     @ViewBuilder
     private func mediaPage(_ item: MediaItem) -> some View {
         if item.kind == .video, let url = resolvedURL(item.videoURL.isEmpty ? item.originalURL : item.videoURL) {
-            VideoPlayer(player: AVPlayer(url: url))
+            VideoPlayer(player: AVPlayer(url: MediaCache.localFile(for: url) ?? url))
                 .ignoresSafeArea()
+                .task { await MediaCache.prefetch(url) }
         } else if item.isLongImage {
             LongImageView(url: resolvedURL(item.originalURL))
         } else {

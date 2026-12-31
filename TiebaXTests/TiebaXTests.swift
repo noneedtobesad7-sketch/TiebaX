@@ -278,6 +278,21 @@ final class TiebaXTests: XCTestCase {
         XCTAssertEqual(store.rules.users.first?.name, "新人")
     }
 
+    func testMediaCacheClearLeavesOtherFolders() throws {
+        let remote = URL(string: "https://example.com/cache-test.jpg")!
+        MediaCache.store(Data("cached-image".utf8), for: remote)
+        XCTAssertNotNil(MediaCache.data(for: remote))
+        let archives = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Archives", isDirectory: true)
+        try FileManager.default.createDirectory(at: archives, withIntermediateDirectories: true)
+        let marker = archives.appendingPathComponent("keep.txt")
+        try Data("keep".utf8).write(to: marker)
+        MediaCache.clear()
+        XCTAssertNil(MediaCache.data(for: remote))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: marker.path))
+        try? FileManager.default.removeItem(at: marker)
+    }
+
     func testPrivateMessagePacketRoundTrip() throws {
         let secret = TiebaIMCrypto.randomSecret()
         let payload = ProtoWire.stringField(1, "你好")
