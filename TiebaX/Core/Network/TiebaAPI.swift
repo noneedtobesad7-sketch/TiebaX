@@ -331,6 +331,35 @@ struct TiebaAPI {
         return tid
     }
 
+    func addReply(
+        forumName: String,
+        forumID: String,
+        threadID: String,
+        content: String,
+        tbs: String,
+        floorNumber: Int? = nil,
+        quoteID: String? = nil
+    ) async throws -> String {
+        if fixtures != nil { return "fixture-reply" }
+        let url = URL(string: "https://c.tieba.baidu.com/c/c/post/add")!
+        var extra = [
+            "kw": forumName,
+            "fid": forumID,
+            "tid": threadID,
+            "content": content,
+            "tbs": tbs,
+            "anonymous": "0",
+            "title": ""
+        ]
+        if let floorNumber { extra["floor_num"] = String(floorNumber) }
+        if let quoteID, !quoteID.isEmpty {
+            extra["quote_id"] = quoteID
+            extra["repostid"] = quoteID
+        }
+        let root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: extra))
+        return JSONValue.firstString(root, ["pid", "post_id"])
+    }
+
     func agreeThread(threadID: String, postID: String, agree: Bool, tbs: String) async throws {
         if fixtures != nil { return }
         let url = URL(string: "https://c.tieba.baidu.com/c/c/agree/opAgree")!

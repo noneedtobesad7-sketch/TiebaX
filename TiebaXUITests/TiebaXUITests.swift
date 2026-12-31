@@ -32,6 +32,7 @@ final class TiebaXUITests: XCTestCase {
             homeThread.tap()
         }
         require(app.descendants(matching: .any)["threadScreen"], "帖子页没有出现")
+        require(app.descendants(matching: .any)["replyBar"], "帖子页没有回复栏")
         XCTAssertFalse(app.buttons["composeFAB"].exists, "帖子页不应显示发帖按钮")
         XCTAssertFalse(app.buttons["forumRefresh"].exists, "帖子页不应显示刷新按钮")
         require(app.staticTexts["楼主"], "帖子页没有楼主标记")
