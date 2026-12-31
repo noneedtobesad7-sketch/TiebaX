@@ -2,7 +2,7 @@ name: Build and Release TiebaX
 
 on:
   push:
-    branches: [main, "cursor/**"]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -17,7 +17,7 @@ jobs:
   build:
     name: Test, snapshot, unsigned IPA
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
 
@@ -45,6 +45,16 @@ jobs:
           set -euo pipefail
           bash scripts/ci-simulator.sh boot
 
+      - name: Build for testing
+        run: |
+          set -euo pipefail
+          bash scripts/ci-simulator.sh boot
+          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -parallel-testing-enabled NO \
+            build-for-testing
+
       - name: Unit tests including live search
         run: |
           set -euo pipefail
@@ -53,7 +63,7 @@ jobs:
             -configuration Debug \
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -parallel-testing-enabled NO \
-            test -only-testing:TiebaXTests
+            test-without-building -only-testing:TiebaXTests
 
       - name: UI snapshots of real screens
         run: |
@@ -65,7 +75,7 @@ jobs:
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -parallel-testing-enabled NO \
             -resultBundlePath artifacts/snapshots/ui.xcresult \
-            test -only-testing:TiebaXUITests
+            test-without-building -only-testing:TiebaXUITests
           xcrun xcresulttool export attachments --path artifacts/snapshots/ui.xcresult --output-path artifacts/snapshots || true
 
       - name: Upload snapshots
@@ -74,7 +84,7 @@ jobs:
         with:
           name: snapshots
           path: artifacts/snapshots
-          if-no-files-found: ignore
+          if-no-files-found: error
 
       - name: Build unsigned IPA
         run: |
