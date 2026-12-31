@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SearchView: View {
+    @Binding var drawerOpen: Bool
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var history: SearchHistoryStore
     @EnvironmentObject private var blocks: BlocklistStore
@@ -24,6 +25,7 @@ struct SearchView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            TopLevelHeader(title: "搜索", drawerOpen: $drawerOpen)
             searchField
             if showRecentSearches {
                 recentPanel
@@ -31,7 +33,7 @@ struct SearchView: View {
                 results
             }
         }
-        .navigationTitle("搜索")
+        .toolbar(.hidden, for: .navigationBar)
         .fullScreenCover(item: $mediaSession) { MediaViewer(session: $0) }
         .onAppear {
             if ProcessInfo.processInfo.arguments.contains("-snapshotSearch") {

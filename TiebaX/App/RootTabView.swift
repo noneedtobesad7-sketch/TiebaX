@@ -1,14 +1,14 @@
 import SwiftUI
 
 enum AppTab: Hashable {
-    case home, hot, search, favorites, me
+    case home, hot, search, messages, me
 
     var title: String {
         switch self {
         case .home: return "首页"
         case .hot: return "热榜"
         case .search: return "搜索"
-        case .favorites: return "收藏"
+        case .messages: return "私信"
         case .me: return "我的"
         }
     }
@@ -18,7 +18,7 @@ enum AppTab: Hashable {
         case .home: return "house.fill"
         case .hot: return "flame.fill"
         case .search: return "magnifyingglass"
-        case .favorites: return "heart.fill"
+        case .messages: return "bubble.left"
         case .me: return "person.fill"
         }
     }
@@ -36,7 +36,7 @@ struct RootTabView: View {
     @State private var tab: AppTab = {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-snapshotSearch") { return .search }
-        if args.contains("-snapshotFavorites") { return .favorites }
+        if args.contains("-snapshotMessages") || args.contains("-snapshotMessagesLoggedOut") { return .messages }
         if args.contains("-snapshotHot") { return .hot }
         if args.contains("-snapshotMe") { return .me }
         return .home
@@ -84,13 +84,13 @@ struct RootTabView: View {
                     NavigationStack { HomeView(drawerOpen: $drawerOpen, forumToOpen: $drawerForum) }
                 }
                 Tab(AppTab.hot.title, systemImage: AppTab.hot.icon, value: AppTab.hot) {
-                    NavigationStack { HotListView() }
+                    NavigationStack { HotListView(drawerOpen: $drawerOpen) }
                 }
                 Tab(AppTab.search.title, systemImage: AppTab.search.icon, value: AppTab.search) {
-                    NavigationStack { SearchView() }
+                    NavigationStack { SearchView(drawerOpen: $drawerOpen) }
                 }
-                Tab(AppTab.favorites.title, systemImage: AppTab.favorites.icon, value: AppTab.favorites) {
-                    NavigationStack { FavoritesView() }
+                Tab(AppTab.messages.title, systemImage: AppTab.messages.icon, value: AppTab.messages) {
+                    NavigationStack { MessagesView(drawerOpen: $drawerOpen) }
                 }
                 Tab(value: AppTab.me) {
                     NavigationStack { AccountHomeView() }
@@ -111,6 +111,11 @@ struct RootTabView: View {
         }
     }
 
+    @ViewBuilder
+    private var messagesTab: some View {
+        MessagesView(drawerOpen: $drawerOpen)
+    }
+
     private var legacyTabs: some View {
         ZStack(alignment: .bottom) {
             ZStack {
@@ -123,11 +128,11 @@ struct RootTabView: View {
                     case .home:
                         EmptyView()
                     case .hot:
-                        NavigationStack { HotListView() }
+                        NavigationStack { HotListView(drawerOpen: $drawerOpen) }
                     case .search:
-                        NavigationStack { SearchView() }
-                    case .favorites:
-                        NavigationStack { FavoritesView() }
+                        NavigationStack { SearchView(drawerOpen: $drawerOpen) }
+                    case .messages:
+                        NavigationStack { messagesTab }
                     case .me:
                         NavigationStack { AccountHomeView() }
                     }
@@ -204,7 +209,7 @@ struct RootTabView: View {
                     tabButton(.home, icon: tab == .home ? "house.fill" : "house", label: "首页")
                     tabButton(.hot, icon: tab == .hot ? "flame.fill" : "flame", label: "热榜")
                     tabButton(.search, icon: "magnifyingglass", label: "搜索")
-                    tabButton(.favorites, icon: tab == .favorites ? "heart.fill" : "heart", label: "收藏")
+                    tabButton(.messages, icon: tab == .messages ? "bubble.left.fill" : "bubble.left", label: "私信")
                     accountTabButton
                 }
                 .padding(.horizontal, 14)

@@ -278,6 +278,19 @@ final class TiebaXTests: XCTestCase {
         XCTAssertEqual(store.rules.users.first?.name, "新人")
     }
 
+    func testPrivateMessagePacketRoundTrip() throws {
+        let secret = TiebaIMCrypto.randomSecret()
+        let payload = ProtoWire.stringField(1, "你好")
+        let packet = try TiebaIMCrypto.pack(payload: payload, cmd: 205001, requestID: 42, secret: secret, encrypt: true, compress: false)
+        XCTAssertEqual(packet[0], 0x88)
+        let unpacked = try TiebaIMCrypto.unpack(packet, secret: secret)
+        XCTAssertEqual(unpacked.cmd, 205001)
+        XCTAssertEqual(unpacked.requestID, 42)
+        XCTAssertEqual(unpacked.payload, payload)
+        let encrypted = try TiebaIMCrypto.rsaEncrypt(secret: secret)
+        XCTAssertEqual(encrypted.count, 256)
+    }
+
     func testLiveForumAndPostSearchDoesNotCrash() async throws {
         let api = TiebaAPI.live
         let forums = try await api.searchForums(keyword: "python")

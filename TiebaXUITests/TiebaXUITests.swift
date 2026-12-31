@@ -5,7 +5,7 @@ final class TiebaXUITests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
-        executionTimeAllowance = 180
+        executionTimeAllowance = 240
     }
 
     func testFixtureScreensRenderInOneLaunch() {
@@ -73,12 +73,15 @@ final class TiebaXUITests: XCTestCase {
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         tapLabeled(app, "热榜")
-        require(app.navigationBars["热榜"], "热榜页没有出现")
+        require(app.descendants(matching: .any)["hotScreen"], "热榜页没有出现")
+        require(app.buttons["openDrawer"], "热榜左上角没有头像")
+        require(app.staticTexts["热榜"], "热榜标题没有出现在右上角")
         XCTAssertFalse(app.buttons["composeFAB"].exists, "热榜不应显示发帖按钮")
         XCTAssertFalse(app.buttons["forumRefresh"].exists, "热榜不应显示刷新按钮")
         attach(app, name: "hot-list")
 
         tapLabeled(app, "搜索")
+        require(app.buttons["openDrawer"], "搜索左上角没有头像")
         require(app.textFields["searchField"], "搜索框没有出现")
         XCTAssertFalse(app.buttons["composeFAB"].exists, "搜索页不应显示发帖按钮")
         XCTAssertFalse(app.buttons["forumRefresh"].exists, "搜索页不应显示刷新按钮")
@@ -101,6 +104,19 @@ final class TiebaXUITests: XCTestCase {
         require(searchThread, "搜索帖子结果没有出现")
         attach(app, name: "search-posts")
 
+        tapLabeled(app, "私信")
+        require(app.descendants(matching: .any)["messagesScreen"], "私信页没有出现")
+        require(app.buttons["openDrawer"], "私信左上角没有头像")
+        require(app.staticTexts["林间"], "私信列表没有会话")
+        XCTAssertFalse(app.buttons["composeFAB"].exists, "私信页不应显示发帖按钮")
+        XCTAssertFalse(app.buttons["forumRefresh"].exists, "私信页不应显示刷新按钮")
+        attach(app, name: "messages-list")
+        app.staticTexts["林间"].tap()
+        require(app.descendants(matching: .any)["chatScreen"], "私信对话没有出现")
+        require(app.textFields["chatInput"], "私信输入栏没有出现")
+        attach(app, name: "messages-chat")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
         tapLabeled(app, "我的")
         require(app.descendants(matching: .any)["accountScreen"], "我的页没有出现")
         XCTAssertFalse(app.buttons["composeFAB"].exists, "我的页不应显示发帖按钮")
@@ -108,12 +124,32 @@ final class TiebaXUITests: XCTestCase {
         require(app.staticTexts["跟随系统"], "我的页没有外观设置")
         require(app.switches["不看视频帖"], "我的页没有不看视频帖开关")
         attach(app, name: "account-settings")
+        require(app.staticTexts["我的收藏"], "我的页没有我的收藏")
+        require(app.staticTexts["我的时间线"], "我的页没有我的时间线")
+        XCTAssertFalse(app.staticTexts["浏览历史"].exists, "我的页不应再把收藏和历史合成一项")
+        app.staticTexts["我的收藏"].tap()
+        require(app.navigationBars["我的收藏"], "我的收藏页没有出现")
+        attach(app, name: "my-favorites")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.staticTexts["我的时间线"].tap()
+        require(app.navigationBars["我的时间线"], "我的时间线页没有出现")
+        attach(app, name: "my-timeline")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         require(app.staticTexts["屏蔽管理"], "我的页没有屏蔽管理")
         app.staticTexts["屏蔽管理"].tap()
         require(app.navigationBars["屏蔽"], "屏蔽页标题不是屏蔽")
         require(app.staticTexts["示例吧"], "屏蔽页没有已保存的贴吧规则")
         require(app.staticTexts["广告"], "屏蔽页没有已保存的关键词规则")
         attach(app, name: "blocking-settings")
+    }
+
+    func testMessagesLoggedOutState() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixtureMode", "-disableAnimations", "-snapshotMessagesLoggedOut"]
+        app.launch()
+        require(app.descendants(matching: .any)["messagesScreen"], "未登录私信页没有出现")
+        require(app.buttons["messageLogin"], "未登录私信页没有登录按钮")
+        attach(app, name: "messages-logged-out")
     }
 
     func testHomeNewPostsPill() {

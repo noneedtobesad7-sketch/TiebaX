@@ -50,9 +50,10 @@ struct AccountHomeView: View {
             Section {
                 NavigationLink("关注的吧") { FollowedForumsView() }
                 if account.isLoggedIn {
-                    NavigationLink("消息") { NotificationsView() }
+                    NavigationLink("回复消息") { NotificationsView() }
                 }
-                NavigationLink("浏览历史") { FavoritesView(initialSegment: 1) }
+                NavigationLink("我的收藏") { MyFavoritesView() }
+                NavigationLink("我的时间线") { MyTimelineView() }
                 NavigationLink("屏蔽管理") { SettingsView() }
             }
 

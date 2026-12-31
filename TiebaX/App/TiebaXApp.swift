@@ -22,6 +22,7 @@ struct TiebaXApp: App {
                 .environmentObject(ReadingHistoryStore.shared)
                 .environmentObject(AccountStore.shared)
                 .environmentObject(FollowStore.shared)
+                .environmentObject(MessageInbox.shared)
                 .environmentObject(settings)
                 .tint(Color(red: 0.11, green: 0.61, blue: 0.94))
                 .preferredColorScheme(settings.appearance.colorScheme)
