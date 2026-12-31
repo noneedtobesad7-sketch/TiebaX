@@ -49,7 +49,7 @@ LiveContainer：先装好 LiveContainer，再导入 IPA，并从 LiveContainer �
 
 SideStore：把 IPA 传到 iPhone，在 SideStore 里安装，然后到 设置 → 通用 → VPN 与设备管理 信任对应证书。免费证书大约 7 天需要刷新一次。
 
-当前 Releases 里已发布的是 v0.1.0 预发布包。v0.2.0 的 IPA 会在构建核对后再放到 Releases。
+当前预发布包是 [v0.2.0](https://github.com/noneedtobesad7-sketch/TiebaX/releases/tag/v0.2.0)，文件名 `TiebaX-v0.2.0.ipa`。
 
 ## 构建
 
