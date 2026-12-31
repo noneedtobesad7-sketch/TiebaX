@@ -4,6 +4,7 @@ struct SearchView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var history: SearchHistoryStore
     @EnvironmentObject private var blocks: BlocklistStore
+    @EnvironmentObject private var settings: AppSettings
     @State private var query = ""
     @State private var submitted = ""
     @State private var scope: SearchScope = .threads
@@ -212,7 +213,7 @@ struct SearchView: View {
                             Divider()
                         }
                     } else {
-                        ForEach(threads.filter { !blocks.blocks(thread: $0) }) { thread in
+                        ForEach(threads.filter { !blocks.blocks(thread: $0) && !settings.hides($0) }) { thread in
                             TimelineRow(thread: thread) { items, index in
                                 mediaSession = MediaSession(items: items, index: index)
                             }

@@ -65,7 +65,7 @@ struct SettingsView: View {
                 Text("TiebaX 是第三方贴吧客户端，游客即可浏览。屏蔽规则、搜索历史、收藏和阅读记录都只存在这台设备上。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Text("版本 0.3.0")
+                Text("版本 0.4.0")
             }
         }
         .navigationTitle("设置")

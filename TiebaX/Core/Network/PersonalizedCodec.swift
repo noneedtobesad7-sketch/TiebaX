@@ -176,7 +176,7 @@ enum PersonalizedCodec {
             }
         }
         let original = [origin, big, src, dynamic].first { !$0.isEmpty } ?? ""
-        let thumb = [src, big, origin].first { !$0.isEmpty } ?? original
+        let thumb = [big, origin, src].first { !$0.isEmpty } ?? original
         guard !original.isEmpty || !thumb.isEmpty else { return nil }
         let kind: MediaItem.Kind = original.lowercased().contains(".gif") || dynamic.lowercased().contains(".gif") ? .gif : .image
         return MediaItem(

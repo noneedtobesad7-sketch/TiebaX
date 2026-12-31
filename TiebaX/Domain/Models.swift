@@ -80,7 +80,10 @@ struct ForumInfo: Hashable, Identifiable, Codable {
     var threadCount: Int
     var slogan: String
 
+    var banner: String = ""
+
     var avatarURL: URL? { TiebaURL.make(avatar) }
+    var bannerURL: URL? { TiebaURL.make(banner.isEmpty ? avatar : banner) }
 }
 
 struct ForumHit: Hashable, Identifiable {
@@ -126,6 +129,7 @@ struct FloorPost: Hashable, Identifiable, Codable {
     var blocks: [StoredBlock]
     var nestedCount: Int
     var nested: [NestedReply]
+    var likeCount: Int? = 0
 }
 
 struct NestedReply: Hashable, Identifiable, Codable {
@@ -144,6 +148,19 @@ struct StoredBlock: Hashable, Identifiable, Codable {
     var id: String {
         if let media { return "\(kind):\(media.id)" }
         return "\(kind):\(text)"
+    }
+}
+
+enum ThreadFloorSort: String, CaseIterable, Identifiable {
+    case floor = "默认"
+    case onlyOP = "只看楼主"
+    case likes = "按点赞"
+    case reverse = "倒序"
+
+    var id: String { rawValue }
+
+    var apiReverse: String {
+        self == .reverse ? "1" : "0"
     }
 }
 
@@ -203,6 +220,28 @@ enum TiebaURL {
         if trimmed.hasPrefix("http") { return make(trimmed) }
         let token = trimmed.split(separator: "?").first.map(String.init) ?? trimmed
         return URL(string: "https://gss0.bdstatic.com/6LZ1dD3d1sgCo2Kml5_Y_D3/sys/portrait/item/\(token)")
+    }
+
+    /// Rewrite Baidu CDN size tokens so list images request a width near the screen, not a tiny thumb.
+    static func sized(_ raw: String, width: Int) -> String {
+        guard width > 0, var text = make(raw)?.absoluteString else { return raw }
+        let patterns = [
+            #"w%3D\d+"#,
+            #"w=\d+"#,
+            #"wh%3D\d+"#,
+            #"wh=\d+"#
+        ]
+        for pattern in patterns {
+            if let regex = try? NSRegularExpression(pattern: pattern) {
+                let range = NSRange(text.startIndex..<text.endIndex, in: text)
+                if regex.firstMatch(in: text, range: range) != nil {
+                    let replacement = pattern.contains("%3D") ? "w%3D\(width)" : "w=\(width)"
+                    text = regex.stringByReplacingMatches(in: text, range: range, withTemplate: replacement)
+                    return text
+                }
+            }
+        }
+        return text
     }
 }
 

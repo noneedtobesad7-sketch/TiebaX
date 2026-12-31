@@ -129,6 +129,35 @@ final class TiebaXTests: XCTestCase {
         wait(for: [expectation], timeout: 2)
     }
 
+    func testForumMediaPrefersLargeImageURL() throws {
+        let root = try loadFixture("forum_python")
+        let threads = JSONValue.dictionaries(root["thread_list"]).compactMap { TiebaMapper.thread(from: $0, forumName: "python") }
+        let media = threads.flatMap(\.media).first { $0.kind == .image }
+        let item = try XCTUnwrap(media)
+        XCTAssertTrue(
+            item.thumbnailURL.contains("w%3D960") || item.thumbnailURL.contains("big_cdn") || item.thumbnailURL.contains("/pic/item/"),
+            "列表图应使用大图地址，实际是 \(item.thumbnailURL)"
+        )
+        XCTAssertFalse(item.thumbnailURL.contains("w%3D720"), "列表图不应继续用 720 宽的缩略图")
+        XCTAssertTrue(item.originalURL.contains("/pic/item/") || item.originalURL.contains("origin"), "查看器应使用原图地址")
+    }
+
+    func testSearchMediaPrefersBigPic() throws {
+        let root = try loadFixture("search_threads")
+        let data = JSONValue.object(root["data"])
+        let items = JSONValue.dictionaries(data["post_list"]).compactMap { TiebaMapper.thread(from: $0) }
+        let media = try XCTUnwrap(items.flatMap(\.media).first)
+        XCTAssertTrue(media.thumbnailURL.contains("/pic/item/") || media.thumbnailURL == media.originalURL)
+        XCTAssertFalse(media.thumbnailURL.contains("crop%3D115"), "搜索列表不应使用 small_pic 裁切图")
+    }
+
+    func testSizedURLRewritesBaiduWidth() {
+        let raw = "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=abc/photo.jpg"
+        let sized = TiebaURL.sized(raw, width: 1170)
+        XCTAssertTrue(sized.contains("w%3D1170"))
+        XCTAssertFalse(sized.contains("w%3D720"))
+    }
+
     func testFixtureThreadAndHotListDecode() throws {
         let threadRoot = try loadFixture("thread_sample")
         let floors = JSONValue.dictionaries(threadRoot["post_list"])

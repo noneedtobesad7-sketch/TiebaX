@@ -1,5 +1,22 @@
 import SwiftUI
 
+enum ForumSort: String, CaseIterable, Identifiable {
+    case reply = "最新回复"
+    case post = "最新发布"
+    case hot = "默认排序"
+
+    var id: String { rawValue }
+
+    /// aiotieba: forums with a hot section use 0=hot, 1=create, >=6=reply.
+    var apiValue: Int {
+        switch self {
+        case .hot: return 0
+        case .post: return 1
+        case .reply: return 6
+        }
+    }
+}
+
 struct ForumView: View {
     let name: String
     @EnvironmentObject private var model: AppModel
@@ -7,7 +24,9 @@ struct ForumView: View {
     @EnvironmentObject private var follows: FollowStore
     @EnvironmentObject private var account: AccountStore
     @EnvironmentObject private var history: SearchHistoryStore
+    @EnvironmentObject private var settings: AppSettings
     @State private var forum: ForumInfo?
+    @State private var sort: ForumSort = .hot
     @State private var threads: [ThreadSummary] = []
     @State private var page = 1
     @State private var hasMore = true
@@ -31,10 +50,21 @@ struct ForumView: View {
                 .onChange(of: tab) { _, _ in
                     Task { await load(reset: true) }
                 }
+                Picker("排序", selection: $sort) {
+                    ForEach(ForumSort.allCases) { item in
+                        Text(item.rawValue).tag(item)
+                    }
+                }
+                .pickerStyle(.menu)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+                .onChange(of: sort) { _, _ in
+                    Task { await load(reset: true) }
+                }
                 if let errorMessage, threads.isEmpty {
                     InlineErrorView(message: errorMessage) { Task { await load(reset: true) } }
                 }
-                ForEach(threads.filter { !blocks.blocks(thread: $0) }) { thread in
+                ForEach(threads.filter { !blocks.blocks(thread: $0) && !settings.hides($0) }) { thread in
                     TimelineRow(thread: thread) { items, index in
                         mediaSession = MediaSession(items: items, index: index)
                     }
@@ -79,12 +109,12 @@ struct ForumView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
             ZStack(alignment: .bottomLeading) {
-                RemoteImage(url: forum?.avatarURL)
+                RemoteImage(url: forum?.bannerURL, maxPixel: 1400)
                     .frame(height: 92)
                     .frame(maxWidth: .infinity)
                     .clipped()
                     .overlay(Color.black.opacity(0.25))
-                RemoteImage(url: forum?.avatarURL)
+                RemoteImage(url: forum?.avatarURL, maxPixel: 240)
                     .frame(width: 68, height: 68)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(.systemBackground), lineWidth: 3))
@@ -154,7 +184,7 @@ struct ForumView: View {
         isLoading = true
         errorMessage = nil
         do {
-            let result = try await model.api.forum(name: name, page: page, goodOnly: tab == 1)
+            let result = try await model.api.forum(name: name, page: page, goodOnly: tab == 1, sortType: sort.apiValue)
             forum = result.forum
             history.rememberForum(name: result.forum.name, avatar: result.forum.avatar, memberCount: result.forum.memberCount)
             if reset { threads = result.threads } else {

@@ -17,7 +17,7 @@ struct ThreadView: View {
     @State private var errorMessage: String?
     @State private var isLoading = false
     @State private var mediaSession: MediaSession?
-    @State private var onlyOP = false
+    @State private var sort: ThreadFloorSort = .floor
 
     var body: some View {
         ScrollView {
@@ -27,8 +27,16 @@ struct ThreadView: View {
                     Text("回复")
                         .font(.system(size: 15, weight: .bold))
                     Spacer()
-                    Button(onlyOP ? "查看全部" : "只看楼主") { onlyOP.toggle() }
-                        .font(.system(size: 13, weight: .semibold))
+                    Menu(sort.rawValue) {
+                        ForEach(ThreadFloorSort.allCases) { item in
+                            Button(item.rawValue) {
+                                sort = item
+                                Task { await load(reset: true) }
+                            }
+                        }
+                    }
+                    .font(.system(size: 13, weight: .semibold))
+                    .accessibilityIdentifier("floorSort")
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
@@ -47,7 +55,7 @@ struct ThreadView: View {
                     )
                     Divider()
                 }
-                if hasMore && !onlyOP {
+                if hasMore && sort != .onlyOP {
                     Button(isLoading ? "加载中…" : "加载更多回复") { Task { await load(reset: false) } }
                         .padding()
                         .frame(maxWidth: .infinity)
@@ -87,11 +95,19 @@ struct ThreadView: View {
     }
 
     private var visibleReplies: [FloorPost] {
-        floors.filter { floor in
+        let filtered = floors.filter { floor in
             if floor.id == opFloor?.id { return false }
             if blocks.blocks(floor: floor) { return false }
-            if onlyOP { return floor.author.id == opID && !opID.isEmpty }
+            if sort == .onlyOP { return floor.author.id == opID && !opID.isEmpty }
             return true
+        }
+        switch sort {
+        case .likes:
+            return filtered.sorted { ($0.likeCount ?? 0) > ($1.likeCount ?? 0) }
+        case .reverse:
+            return filtered.reversed()
+        case .floor, .onlyOP:
+            return filtered
         }
     }
 
@@ -153,7 +169,7 @@ struct ThreadView: View {
         isLoading = true
         errorMessage = nil
         do {
-            var result = try await model.api.thread(id: threadID, page: page)
+            var result = try await model.api.thread(id: threadID, page: page, sort: sort)
             if result.thread.forumName.isEmpty, let preview, !preview.forumName.isEmpty {
                 result.thread.forumName = preview.forumName
             }
