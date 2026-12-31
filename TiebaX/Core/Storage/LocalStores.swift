@@ -1,0 +1,337 @@
+import Foundation
+
+@MainActor
+final class SearchHistoryStore: ObservableObject {
+    static let shared = SearchHistoryStore()
+    @Published private(set) var items: [String] = []
+    private let key = "tiebax.search.history"
+    private let limit = 30
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        items = Self.sanitized(defaults.stringArray(forKey: key) ?? [], limit: limit)
+    }
+
+    private let defaults: UserDefaults
+
+    func remember(_ keyword: String) {
+        let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        var next = items.filter { $0.caseInsensitiveCompare(trimmed) != .orderedSame }
+        next.insert(trimmed, at: 0)
+        items = Array(next.prefix(limit))
+        defaults.set(items, forKey: key)
+    }
+
+    func remove(_ keyword: String) {
+        items.removeAll { $0.caseInsensitiveCompare(keyword) == .orderedSame }
+        defaults.set(items, forKey: key)
+    }
+
+    func clear() {
+        items = []
+        defaults.set(items, forKey: key)
+    }
+
+    static func sanitized(_ raw: [String], limit: Int) -> [String] {
+        var seen = Set<String>()
+        var result: [String] = []
+        for item in raw {
+            let trimmed = item.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { continue }
+            let key = trimmed.lowercased()
+            guard seen.insert(key).inserted else { continue }
+            result.append(trimmed)
+            if result.count >= limit { break }
+        }
+        return result
+    }
+}
+
+@MainActor
+final class BlocklistStore: ObservableObject {
+    static let shared = BlocklistStore()
+    @Published private(set) var rules = BlockRules()
+    private let key = "tiebax.block.rules"
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        if let data = defaults.data(forKey: key),
+           let decoded = try? JSONDecoder().decode(BlockRules.self, from: data) {
+            rules = decoded
+        }
+    }
+
+    func addForum(_ name: String) {
+        let value = normalizeForum(name)
+        guard !value.isEmpty, !rules.forums.contains(where: { $0.caseInsensitiveCompare(value) == .orderedSame }) else { return }
+        rules.forums.insert(value, at: 0)
+        persist()
+    }
+
+    func addKeyword(_ keyword: String) {
+        let value = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty, !rules.keywords.contains(where: { $0.caseInsensitiveCompare(value) == .orderedSame }) else { return }
+        rules.keywords.insert(value, at: 0)
+        persist()
+    }
+
+    func addUser(id: String, name: String) {
+        let uid = id.trimmingCharacters(in: .whitespacesAndNewlines)
+        let uname = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !uid.isEmpty || !uname.isEmpty else { return }
+        if rules.users.contains(where: { (!$0.id.isEmpty && $0.id == uid) || (!$0.name.isEmpty && $0.name == uname) }) {
+            return
+        }
+        rules.users.insert(BlockedUser(id: uid.isEmpty ? uname : uid, name: uname), at: 0)
+        persist()
+    }
+
+    func removeForum(_ name: String) {
+        rules.forums.removeAll { $0 == name }
+        persist()
+    }
+
+    func removeKeyword(_ keyword: String) {
+        rules.keywords.removeAll { $0 == keyword }
+        persist()
+    }
+
+    func removeUser(_ user: BlockedUser) {
+        rules.users.removeAll { $0.id == user.id }
+        persist()
+    }
+
+    func blocks(thread: ThreadSummary) -> Bool {
+        if blocks(forum: thread.forumName) { return true }
+        if blocks(user: thread.author) { return true }
+        return blocks(text: thread.title + " " + thread.abstract)
+    }
+
+    func blocks(forum name: String) -> Bool {
+        let value = normalizeForum(name)
+        guard !value.isEmpty else { return false }
+        return rules.forums.contains { normalizeForum($0).caseInsensitiveCompare(value) == .orderedSame }
+    }
+
+    func blocks(user: TiebaUser) -> Bool {
+        rules.users.contains { blocked in
+            if !blocked.id.isEmpty, blocked.id == user.id { return true }
+            let names = [user.name, user.displayName, user.shownName]
+            return names.contains { !$0.isEmpty && $0 == blocked.name }
+        }
+    }
+
+    func blocks(text: String) -> Bool {
+        let haystack = text.lowercased()
+        return rules.keywords.contains { keyword in
+            let needle = keyword.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            return !needle.isEmpty && haystack.contains(needle)
+        }
+    }
+
+    func blocks(topic: HotTopic) -> Bool {
+        blocks(text: topic.title + " " + topic.summary)
+    }
+
+    func blocks(floor: FloorPost) -> Bool {
+        blocks(user: floor.author) || blocks(text: floor.text)
+    }
+
+    private func persist() {
+        if let data = try? JSONEncoder().encode(rules) {
+            defaults.set(data, forKey: key)
+        }
+        objectWillChange.send()
+    }
+
+    private func normalizeForum(_ name: String) -> String {
+        var value = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if value.hasSuffix("吧") { value.removeLast() }
+        return value
+    }
+}
+
+@MainActor
+final class ReadingHistoryStore: ObservableObject {
+    static let shared = ReadingHistoryStore()
+    @Published private(set) var items: [HistoryRecord] = []
+    private let key = "tiebax.reading.history"
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        if let data = defaults.data(forKey: key),
+           let decoded = try? JSONDecoder().decode([HistoryRecord].self, from: data) {
+            items = decoded
+        }
+    }
+
+    func record(_ thread: ThreadSummary) {
+        items.removeAll { $0.id == thread.id }
+        items.insert(
+            HistoryRecord(id: thread.id, title: thread.title, forumName: thread.forumName, visitedAt: Date().timeIntervalSince1970),
+            at: 0
+        )
+        if items.count > 200 { items = Array(items.prefix(200)) }
+        persist()
+    }
+
+    func clear() {
+        items = []
+        persist()
+    }
+
+    private func persist() {
+        if let data = try? JSONEncoder().encode(items) {
+            defaults.set(data, forKey: key)
+        }
+    }
+}
+
+@MainActor
+final class ArchiveStore: ObservableObject {
+    static let shared = ArchiveStore()
+    @Published private(set) var records: [ArchiveRecord] = []
+    @Published var progressText: String = ""
+
+    private let root: URL
+    private let indexURL: URL
+
+    init(root: URL? = nil) {
+        let base = root ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+            .appendingPathComponent("Archives", isDirectory: true)
+        self.root = base
+        self.indexURL = base.appendingPathComponent("index.json")
+        try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        loadIndex()
+    }
+
+    func isArchived(_ threadID: String) -> Bool {
+        records.contains { $0.id == threadID }
+    }
+
+    func archive(threadID: String, api: TiebaAPI, client: TiebaClient = .shared) async {
+        progressText = "正在保存帖子…"
+        do {
+            var detail = try await api.thread(id: threadID, page: 1)
+            var floors = detail.floors
+            var page = 1
+            while detail.hasMore, page < 30 {
+                page += 1
+                progressText = "正在保存第 \(page) 页…"
+                detail = try await api.thread(id: threadID, page: page)
+                let existing = Set(floors.map(\.id))
+                floors.append(contentsOf: detail.floors.filter { !existing.contains($0.id) })
+                if detail.floors.isEmpty { break }
+            }
+            for index in floors.indices where floors[index].nestedCount > floors[index].nested.count {
+                progressText = "正在保存楼中楼…"
+                if let more = try? await api.nestedReplies(threadID: threadID, postID: floors[index].id, page: 1) {
+                    floors[index].nested = more
+                }
+            }
+            let folder = root.appendingPathComponent(threadID, isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            var mediaURLs = Set<String>()
+            for floor in floors {
+                for block in floor.blocks {
+                    if let media = block.media {
+                        if !media.originalURL.isEmpty { mediaURLs.insert(media.originalURL) }
+                        if !media.thumbnailURL.isEmpty { mediaURLs.insert(media.thumbnailURL) }
+                        if !media.videoURL.isEmpty { mediaURLs.insert(media.videoURL) }
+                    }
+                }
+            }
+            var saved = 0
+            for urlString in mediaURLs {
+                saved += 1
+                progressText = "正在保存媒体 \(saved)/\(mediaURLs.count)…"
+                guard let url = TiebaURL.make(urlString) else { continue }
+                if let data = try? await client.download(url) {
+                    let name = Self.fileName(for: urlString)
+                    try? data.write(to: folder.appendingPathComponent(name), options: .atomic)
+                }
+            }
+            let payload = ArchivedThread(thread: detail.thread, floors: floors, savedAt: Date().timeIntervalSince1970)
+            let data = try JSONEncoder().encode(payload)
+            try data.write(to: folder.appendingPathComponent("thread.json"), options: .atomic)
+            let size = Self.directorySize(folder)
+            let record = ArchiveRecord(
+                id: threadID,
+                title: detail.thread.title,
+                forumName: detail.thread.forumName,
+                authorName: detail.thread.author.shownName,
+                savedAt: payload.savedAt,
+                byteSize: size,
+                floorCount: floors.count
+            )
+            records.removeAll { $0.id == threadID }
+            records.insert(record, at: 0)
+            saveIndex()
+            progressText = ""
+        } catch {
+            progressText = "保存失败：\(error.localizedDescription)"
+        }
+    }
+
+    func load(threadID: String) -> ArchivedThread? {
+        let url = root.appendingPathComponent(threadID).appendingPathComponent("thread.json")
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(ArchivedThread.self, from: data)
+    }
+
+    func localFile(threadID: String, remote: String) -> URL? {
+        let url = root.appendingPathComponent(threadID).appendingPathComponent(Self.fileName(for: remote))
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    func delete(threadID: String) {
+        let folder = root.appendingPathComponent(threadID, isDirectory: true)
+        try? FileManager.default.removeItem(at: folder)
+        records.removeAll { $0.id == threadID }
+        saveIndex()
+    }
+
+    var totalBytes: Int64 {
+        records.reduce(0) { $0 + $1.byteSize }
+    }
+
+    private func loadIndex() {
+        guard let data = try? Data(contentsOf: indexURL),
+              let decoded = try? JSONDecoder().decode([ArchiveRecord].self, from: data) else { return }
+        records = decoded
+    }
+
+    private func saveIndex() {
+        if let data = try? JSONEncoder().encode(records) {
+            try? data.write(to: indexURL, options: .atomic)
+        }
+    }
+
+    static func fileName(for remote: String) -> String {
+        let digest = remote.utf8.reduce(into: UInt64(5381)) { hash, byte in
+            hash = ((hash << 5) &+ hash) &+ UInt64(byte)
+        }
+        let ext = URL(string: remote)?.pathExtension.lowercased() ?? ""
+        let safeExt = ["jpg", "jpeg", "png", "gif", "webp", "mp4", "mov"].contains(ext) ? ext : "bin"
+        return "\(digest).\(safeExt)"
+    }
+
+    static func directorySize(_ url: URL) -> Int64 {
+        guard let enumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.fileSizeKey]) else { return 0 }
+        var total: Int64 = 0
+        for case let file as URL in enumerator {
+            let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            total += Int64(size)
+        }
+        return total
+    }
+}
+
+struct ArchivedThread: Codable {
+    var thread: ThreadSummary
+    var floors: [FloorPost]
+    var savedAt: TimeInterval
+}

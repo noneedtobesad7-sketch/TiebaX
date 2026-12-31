@@ -1,0 +1,146 @@
+name: Build and Release TiebaX
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tiebax-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test, snapshot, unsigned IPA
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphonesimulator --show-sdk-version
+
+      - name: Install XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen --version
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Boot simulator
+        run: |
+          set -euo pipefail
+          DEVICE=$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ {print $2; exit}')
+          test -n "$DEVICE"
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          echo "SIMULATOR_UDID=$DEVICE" >> "$GITHUB_ENV"
+
+      - name: Unit tests including live search
+        run: |
+          set -euo pipefail
+          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -parallel-testing-enabled NO \
+            test -only-testing:TiebaXTests
+
+      - name: UI snapshots of real screens
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/snapshots
+          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -parallel-testing-enabled NO \
+            -resultBundlePath artifacts/snapshots/ui.xcresult \
+            test -only-testing:TiebaXUITests
+          xcrun xcresulttool export attachments --path artifacts/snapshots/ui.xcresult --output-path artifacts/snapshots || true
+
+      - name: Upload snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshots
+          path: artifacts/snapshots
+          if-no-files-found: ignore
+
+      - name: Build unsigned IPA
+        run: |
+          set -euo pipefail
+          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          APP="build/DerivedData/Build/Products/Release-iphoneos/TiebaX.app"
+          test -d "$APP"
+          SDK=$(/usr/libexec/PlistBuddy -c 'Print :DTSDKName' "$APP/Info.plist")
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
+          MINOS=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")
+          BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          echo "sdk=$SDK version=$VERSION build=$BUILD min=$MINOS bundle=$BUNDLE"
+          echo "$SDK" | grep -q '^iphoneos27'
+          test "$VERSION" = "0.1.0"
+          test "$BUILD" = "1"
+          test "$MINOS" = "18.0"
+          test "$BUNDLE" = "com.noneedtobesad7.tiebax"
+          rm -rf build/Payload
+          mkdir -p build/Payload
+          cp -R "$APP" build/Payload/
+          (cd build && zip -qry TiebaX-v0.1.0.ipa Payload)
+          shasum -a 256 build/TiebaX-v0.1.0.ipa | tee build/SHA256SUMS
+          ls -l build/TiebaX-v0.1.0.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-ipa
+          path: |
+            build/TiebaX-v0.1.0.ipa
+            build/SHA256SUMS
+          if-no-files-found: error
+
+      - name: Publish v0.1.0 pre-release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v0.1.0 >/dev/null 2>&1; then
+            echo "v0.1.0 already exists; refusing to overwrite"
+            exit 0
+          fi
+          SHA=$(awk '{print $1}' build/SHA256SUMS)
+          SIZE=$(wc -c < build/TiebaX-v0.1.0.ipa | tr -d ' ')
+          NOTES=$(python3 - <<PY
+          from pathlib import Path
+          changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          sha = "$SHA"
+          size = "$SIZE"
+          print(changelog.strip())
+          print()
+          print("## 安装")
+          print("1. 下载本页的 TiebaX-v0.1.0.ipa。")
+          print("2. 用 SideStore 或 LiveContainer 导入，并用自己的 Apple ID 签名安装。未签名 IPA 不能直接点开安装。")
+          print("3. 免费 Apple ID 签名通常 7 天有效，到期前请刷新。")
+          print()
+          print(f"- IPA SHA-256: `{sha}`")
+          print(f"- IPA 大小: {size} 字节")
+          PY
+          )
+          gh release create v0.1.0 build/TiebaX-v0.1.0.ipa \
+            --title "TiebaX v0.1.0" \
+            --notes "$NOTES" \
+            --prerelease

@@ -1,0 +1,3590 @@
+{
+  "fortune_desc": "",
+  "private_forum_active_info": {
+    "forum_brief": "",
+    "forum_share_url": "https://tieba.baidu.com/f?kw=python&fr=frsshare"
+  },
+  "forum_rule": {
+    "title": "【python吧吧规】9月27日更新 发贴必读",
+    "has_forum_rule": 1
+  },
+  "frs_common_info": "{\"anti\":{\"del_thread_text\":[{\"text_id\":1,\"text_info\":\"恶意刷屏\"},{\"text_id\":2,\"text_info\":\"不友善言论\"},{\"text_id\":3,\"text_info\":\"色情低俗\"},{\"text_id\":4,\"text_info\":\"违法信息\"},{\"text_id\":5,\"text_info\":\"散布广告\"},{\"text_id\":6,\"text_info\":\"违反自设吧规\"}]},\"forum_rule\":{\"title\":\"【python吧吧规】9月27日更新 发贴必读\",\"has_forum_rule\":1},\"nav_tab_info\":{\"tab\":[{\"tab_id\":1,\"tab_type\":13,\"tab_name\":\"热门\",\"tab_url\":\"\",\"is_general_tab\":0,\"net_tab_type\":2},{\"tab_id\":503,\"tab_type\":14,\"tab_name\":\"最新\",\"tab_url\":\"\",\"is_general_tab\":0,\"net_tab_type\":1,\"sort_menu\":[{\"text\":\"回复\",\"source_id\":0},{\"text\":\"发布\",\"source_id\":1}]},{\"tab_id\":463439,\"tab_type\":100,\"tab_name\":\"视频\",\"tab_url\":\"\",\"is_general_tab\":1,\"net_tab_type\":3,\"sort_menu\":[{\"text\":\"回复\",\"source_id\":0},{\"text\":\"发布\",\"source_id\":1}]},{\"tab_id\":301,\"tab_type\":12,\"tab_name\":\"吧主推荐\",\"tab_url\":\"\",\"is_general_tab\":0,\"net_tab_type\":1},{\"tab_id\":2117910,\"tab_type\":15,\"tab_name\":\"吧友互助\",\"tab_url\":\"\",\"is_general_tab\":1,\"net_tab_type\":3,\"sort_menu\":[{\"text\":\"回复\",\"source_id\":0},{\"text\":\"发布\",\"source_id\":1}]},{\"tab_id\":273313,\"tab_type\":3,\"tab_name\":\"吧友好物\",\"tab_url\":\"\",\"is_general_tab\":1,\"net_tab_type\":3,\"sort_menu\":[{\"text\":\"回复\",\"source_id\":0},{\"text\":\"发布\",\"source_id\":1}]}],\"menu\":[{\"tab_id\":7,\"tab_type\":13,\"tab_name\":\"智能排序\",\"tab_url\":\"\"},{\"tab_id\":2,\"tab_type\":14,\"tab_name\":\"回复时间排序\",\"tab_url\":\"\"},{\"tab_id\":3,\"tab_type\":14,\"tab_name\":\"发布时间排序\",\"tab_url\":\"\"}]},\"user\":{\"is_manager\":0},\"forum\":{\"id\":155829,\"name\":\"python\",\"avatar\":\"https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg\",\"level_id\":0,\"deleted_reason_info\":{\"is_grays_cale_forum\":1,\"is_boomgrow\":0}}}",
+  "forum": {
+    "name": "python",
+    "first_class": "科技",
+    "second_class": "程序设计及人工智能",
+    "is_search_people": 0,
+    "can_use_accelerate": 0,
+    "thread_num": 84811,
+    "has_frs_star": 0,
+    "managers": [
+      {
+        "id": 575446390,
+        "name": "一周休七日",
+        "show_name": "一周休七日",
+        "portrait": "tb.1.6be39bfc.dMkq4eG4NIsGwZLOaGC-Yw"
+      }
+    ],
+    "is_readonly": "",
+    "is_stage_forum": 0,
+    "forum_share_link": "https://tieba.baidu.com/wxf/155829",
+    "user_level": 0,
+    "post_num": 1994115,
+    "cur_score": 0,
+    "accelerate_cotent": "超级会员经验加速6倍",
+    "is_show_all_top_thread": 1,
+    "level_name": "",
+    "has_postpre": 0,
+    "level_id": 0,
+    "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg",
+    "tag_info": {
+      "tag_id": 0,
+      "tag_name": "",
+      "color": 0,
+      "first_category": ""
+    },
+    "is_new_game_forum": 0,
+    "forum_game_label": "",
+    "f_share_img": "https://tiebapic.baidu.com/forum/pic/item/377adab44aed2e73a7c77e579001a18b87d6fa9b.jpg?tbpicau=2027-01-11-05_894794c8dc7a220b639dc15d03ff4618",
+    "id": 155829,
+    "is_exists": 1,
+    "member_num": 487947,
+    "album_open_photo_frs": 1,
+    "slogan": "python学习交流基地。",
+    "banner_list": {},
+    "is_like": 0,
+    "good_classify": [
+      {
+        "class_id": 0,
+        "class_name": "全部"
+      }
+    ],
+    "forum_button": {
+      "is_blueV": 0
+    },
+    "is_live_game_forum": 0,
+    "is_show_forumrule": 1,
+    "deleted_reason_info": {
+      "is_grays_cale_forum": 1,
+      "is_boomgrow": 0
+    },
+    "levelup_score": 0,
+    "tids": "8641225222,8651017931,8651017931,11341236985,11351779381,11353403038,10172369060,11085110384,11151994489,11344264462,11298813711,11157781816,11311121771,11269931354,11070012547,",
+    "theme_color": {
+      "day": {
+        "common_color": "272D3A",
+        "dark_color": "262B38",
+        "light_color": "2D3342",
+        "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+        "font_color": "272D3A"
+      },
+      "night": {
+        "common_color": "272D3A",
+        "dark_color": "262B38",
+        "light_color": "2D3342",
+        "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+        "font_color": "D3D3D3"
+      },
+      "dark": {
+        "dark_color": "262B38",
+        "light_color": "2D3342",
+        "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+        "font_color": "EAEAEA",
+        "common_color": "272D3A"
+      }
+    },
+    "be_top_limit_time": 432001
+  },
+  "time": 1798694280,
+  "logid": 1079974107,
+  "partial_visible_toast": "贴子审核中，稍候刷新再试",
+  "is_get_horse_race_lamp": 0,
+  "is_query_global_nps_card": 0,
+  "fortune_bag": 0,
+  "server_time": 698187,
+  "gcon_account": {
+    "has_account": 0,
+    "menu_name": ""
+  },
+  "frs_tab_info": [
+    {
+      "tab_id": 1,
+      "tab_type": 0,
+      "tab_name": "看贴",
+      "tab_url": ""
+    },
+    {
+      "tab_type": 0,
+      "tab_name": "热门",
+      "tab_url": "",
+      "tab_id": 2
+    },
+    {
+      "tab_id": 3,
+      "tab_type": 0,
+      "tab_name": "成员",
+      "tab_url": ""
+    },
+    {
+      "tab_id": 4,
+      "tab_type": 0,
+      "tab_name": "群组",
+      "tab_url": ""
+    }
+  ],
+  "service_area": [
+    {
+      "service_type": "",
+      "third_statistics_url": [
+        "&IP=3.42.159.223&OS=android",
+        "&IP=3.42.159.223&OS=android"
+      ],
+      "servicename": "240天SVIP限时领",
+      "picurl": "https://internal-amis-res.cdn.bcebos.com/images/%E5%8D%95%E5%90%A7%E6%96%87%E5%AD%97%E9%93%BE%E5%9B%BE%E6%A0%87.png",
+      "serviceurl": "https://xindai.duxiaoman.com/xpage/userguide/operation.html#/?CH=guanming&fr=4d4PzXrv31",
+      "version": ""
+    }
+  ],
+  "log_param": [
+    {
+      "key": "trace_code",
+      "value": "10799741070694019338123113"
+    },
+    {
+      "key": "request_times",
+      "value": "0"
+    },
+    {
+      "key": "refresh_type",
+      "value": "0"
+    },
+    {
+      "key": "tieba_cuid",
+      "value": ""
+    },
+    {
+      "key": "page",
+      "value": "frs"
+    },
+    {
+      "key": "tab",
+      "value": "frs_热门"
+    },
+    {
+      "key": "sub_tab",
+      "value": ""
+    },
+    {
+      "key": "fid",
+      "value": "155829"
+    },
+    {
+      "key": "params",
+      "value": "{\"is_rdc\":\"1\"}"
+    }
+  ],
+  "page_data_tab_id": 1,
+  "error_msg": "",
+  "ctime": 0,
+  "user_list": [
+    {
+      "bawu_type": "manager",
+      "fans_num": 0,
+      "is_mem": 0,
+      "is_default_avatar": 0,
+      "level_name": "榜眼",
+      "id": 575446390,
+      "level_id": 12,
+      "display_auth_type": 0,
+      "seal_prefix": "",
+      "name": "一周休七日",
+      "name_show": "一周休七日",
+      "portrait": "tb.1.6be39bfc.dMkq4eG4NIsGwZLOaGC-Yw",
+      "is_bawu": 1,
+      "sex": 1,
+      "gender": 1,
+      "ala_info": {
+        "live_status": 0,
+        "live_id": 0
+      },
+      "ala_live_info": {
+        "live_id": 0,
+        "live_status": 0
+      },
+      "is_videobiggie": 0,
+      "user_growth": {
+        "level_id": 4
+      },
+      "type": 1,
+      "priv_sets": {
+        "post": 3
+      },
+      "fans_nickname": "",
+      "baijiahao_info": {
+        "avatar": "",
+        "auth_id": 0,
+        "auth_desc": ""
+      },
+      "bazhu_grade": {
+        "desc": "python吧吧主",
+        "level": "C"
+      },
+      "show_icon_list": [
+        {
+          "ext_attr": [
+            {
+              "key": "is_svip",
+              "value": "2"
+            }
+          ],
+          "type": "forum_manager",
+          "sub_type": "manager",
+          "comment": "manager",
+          "img_src": "https://tieba-ares.cdn.bcebos.com/mis/2025-11/1763370879739/0944f85b5113.png",
+          "link_url": "",
+          "height": 45,
+          "width": 78
+        }
+      ]
+    },
+    {
+      "name": "",
+      "portrait": "tb.1.c757e5d1.66kbCFEGmF1dEe1e3f8chQ?t=1754462646",
+      "bawu_type": "",
+      "baijiahao_info": {
+        "avatar": "",
+        "auth_id": 0,
+        "auth_desc": ""
+      },
+      "is_default_avatar": 0,
+      "display_auth_type": 0,
+      "id": 6827909779,
+      "name_show": "卡慕-",
+      "level_id": 3,
+      "is_bawu": 0,
+      "is_mem": 0,
+      "gender": 1,
+      "is_videobiggie": 0,
+      "level_name": "秀才",
+      "user_growth": {
+        "level_id": 6
+      },
+      "sex": 1,
+      "fans_nickname": "",
+      "ala_info": {
+        "live_id": 0,
+        "live_status": 0
+      },
+      "seal_prefix": "",
+      "type": 1,
+      "fans_num": 0,
+      "ala_live_info": {
+        "live_id": 0,
+        "live_status": 0
+      }
+    },
+    {
+      "user_growth": {
+        "level_id": 1
+      },
+      "id": 1055683095,
+      "name_show": "呃的除夕守岁的",
+      "sex": 0,
+      "ala_live_info": {
+        "live_id": 0,
+        "live_status": 0
+      },
+      "name": "呃的除夕守岁的",
+      "is_bawu": 0,
+      "is_videobiggie": 0,
+      "fans_nickname": "",
+      "ala_info": {
+        "live_status": 0,
+        "live_id": 0
+      },
+      "seal_prefix": "",
+      "baijiahao_info": {
+        "avatar": "",
+        "auth_id": 0,
+        "auth_desc": ""
+      },
+      "type": 1,
+      "level_id": 1,
+      "fans_num": 0,
+      "gender": 0,
+      "is_default_avatar": 0,
+      "display_auth_type": 0,
+      "level_name": "白丁",
+      "portrait": "tb.1.b2c15b07.zs_2HBh0HzEiqkf2IxRm8w",
+      "bawu_type": "",
+      "is_mem": 0
+    },
+    {
+      "fans_nickname": "",
+      "ala_info": {
+        "live_id": 0,
+        "location": "",
+        "enter_live": 0,
+        "anchor_live": 0,
+        "live_status": 0
+      },
+      "seal_prefix": "",
+      "is_videobiggie": 0,
+      "user_growth": {
+        "level_id": 4
+      },
+      "portrait": "tb.1.2a3fee38.ymU2E08Ockvn_E5hFX2TyA?t=1469775001",
+      "type": 1,
+      "is_mem": 0,
+      "baijiahao_info": {
+        "auth_id": 0,
+        "auth_desc": "",
+        "avatar": ""
+      },
+      "fans_num": 0,
+      "sex": 0,
+      "gender": 0,
+      "priv_sets": {
+        "location": 3,
+        "like": 3,
+        "group": 3,
+        "post": 3
+      },
+      "name": "T自由极光",
+      "name_show": "T自由极光",
+      "iconinfo": [
+        {
+          "weight": 1,
+          "icon": "http://tb1.bdstatic.com/tb/cms/com/icon/file_1429670037795.png",
+          "value": 1,
+          "terminal": {
+            "pc": 1,
+            "wap": 1,
+            "client": 1
+          },
+          "position": {
+            "home": 1,
+            "card": 1,
+            "frs": 1,
+            "pb": 1
+          },
+          "sprite_info": [
+            "1798498808,76",
+            "1798498808,77",
+            "1798498808,78",
+            "1798498808,79",
+            "1798498808,80",
+            "1798498808,81"
+          ],
+          "name": "starmaster"
+        }
+      ],
+      "bawu_type": "",
+      "ala_live_info": {
+        "live_id": 0,
+        "live_status": 0
+      },
+      "display_auth_type": 0,
+      "level_name": "白丁",
+      "id": 1711717325,
+      "level_id": 1,
+      "is_bawu": 0,
+      "is_default_avatar": 0
+    },
+    {
+      "sex": 1,
+      "is_mem": 0,
+      "ala_info": {
+        "live_status": 0,
+        "live_id": 0
+      },
+      "is_default_avatar": 0,
+      "name": "y3419656063",
+      "type": 1,
+      "level_id": 6,
+      "bawu_type": "",
+      "gender": 1,
+      "seal_prefix": "",
+      "ala_live_info": {
+        "live_id": 0,
+        "live_status": 0
+      },
+      "baijiahao_info": {
+        "avatar": "",
+        "auth_id": 0,
+        "auth_desc": ""
+      },
+      "display_auth_type": 0,
+      "level_name": "贡士",
+      "name_show": "一😂倾城",
+      "is_bawu": 0,
+      "is_videobiggie": 0,
+      "user_growth": {
+        "level_id": 6
+      },
+      "id": 3171734344,
+      "portrait": "tb.1.467ca29.D8KzB3Js0DrRaMVbx0HGJQ?t=1610621821",
+      "fans_num": 0,
+      "fans_nickname": ""
+    },
+    {
+      "user_growth": {
+        "level_id": 4
+      },
+      "name_show": "子衿齐礼Python",
+      "bawu_type": "",
+      "ala_info": {
+        "live_status": 0,
+        "live_id": 0
+      },
+      "is_videobiggie": 0,
+      "is_default_avatar": 0,
+      "display_auth_type": 0,
+      "id": 6972402007,
+      "portrait": "tb.1.4e71cd59.52zUGhDEKAho-GoUvYTZqQ?t=1791297298",
+      "is_bawu": 0,
+      "is_mem": 0,
+      "seal_prefix": "",
+      "level_name": "贡士",
+      "type": 1,
+      "sex": 2,
+      "fans_nickname": "",
+      "ala_live_info": {
+        "live_id": 0,
+        "live_status": 0
+      },
+      "name": "",
+      "iconinfo": [
+        {
+          "sprite_info": [
+            "1798498808,110"
+          ],
+          "name": "zanlu",
+          "weight": 1,
+          "icon": "http://tb1.bdstatic.com/tb/cms/com/icon/file_1599020841048.png",
+          "value": 1,
+          "terminal": {
+            "pc": 1,
+            "wap": 1,
+            "client": 1
+          },
+          "position": {
+            "pb": 1,
+            "home": 1,
+            "card": 1,
+            "frs": 1
+          }
+        }
+      ],
+      "level_id": 7,
+      "fans_num": 0,
+      "gender": 2,
+      "baijiahao_info": {
+        "avatar": "",
+        "auth_id": 0,
+        "auth_desc": ""
+      }
+    },
+    {
+      "name": "kjuyfoluyf",
+      "portrait": "tb.1.7345521b.gm3R4hCIc_EiuLaXKbSOpQ?t=1718432297",
+      "type": 1,
+      "ala_info": {
+        "live_status": 0,
+        "live_id": 0
+      },
+      "level_name": "秀才",
+      "id": 6662212379,
+      "bawu_type": "",
+      "fans_num": 0,
+      "fans_nickname": "",
+      "is_videobiggie": 0,
+      "baijiahao_info": {
+        "avatar": "",
+        "auth_id": 0,
+        "auth_desc": ""
+      },
+      "is_default_avatar": 0,
+      "level_id": 3,
+      "is_mem": 0,
+      "seal_prefix": "",
+      "ala_live_info": {
+        "live_id": 0,
+        "live_status": 0
+      },
+      "name_show": "kjuyfoluyf",
+      "is_bawu": 0,
+      "sex": 0,
+      "gender": 0,
+      "display_auth_type": 0,
+      "user_growth": {
+        "level_id": 8
+      }
+    },
+    {
+      "gender": 0,
+      "is_videobiggie": 0,
+      "baijiahao_info": {
+        "avatar": "",
+        "auth_id": 0,
+        "auth_desc": ""
+      },
+      "level_name": "秀才",
+      "is_mem": 0,
+      "fans_num": 0,
+      "fans_nickname": "",
+      "seal_prefix": "",
+      "is_default_avatar": 0,
+      "level_id": 3,
+      "ala_live_info": {
+        "live_id": 0,
+        "live_status": 0
+      },
+      "user_growth": {
+        "level_id": 4
+      },
+      "name_show": "贴吧用户_GQbQeQe",
+      "name": "银河舰队企鹅人",
+      "portrait": "tb.1.30c3a16.FXP46oM2Jw8sZLY6ji--Gw",
+      "type": 1,
+      "is_bawu": 0,
+      "bawu_type": "",
+      "sex": 0,
+      "ala_info": {
+        "live_status": 0,
+        "live_id": 0
+      },
+      "id": 5422242871,
+      "display_auth_type": 0
+    },
+    {
+      "baijiahao_info": {
+        "avatar": "",
+        "auth_id": 0,
+        "auth_desc": ""
+      },
+      "name_show": "疯狂炒酸奶一斤",
+      "level_id": 2,
+      "sex": 0,
+      "ala_info": {
+        "live_status": 0,
+        "live_id": 0
+      },
+      "seal_prefix": "",
+      "ala_live_info": {
+        "live_id": 0,
+        "live_status": 0
+      },
+      "is_default_avatar": 0,
+      "display_auth_type": 0,
+      "name": "疯狂炒酸奶一斤",
+      "priv_sets": {
+        "like": 3,
+        "follow": 3
+      },
+      "fans_nickname": "",
+      "level_name": "童生",
+      "is_bawu": 0,
+      "bawu_type": "",
+      "is_mem": 0,
+      "user_growth": {
+        "level_id": 3
+      },
+      "portrait": "tb.1.8a88fbd4._wPHimGEE2-Df95luryCTg",
+      "type": 1,
+      "iconinfo": [
+        {
+          "position": {
+            "frs": 1,
+            "pb": 1,
+            "home": 1,
+            "card": 1
+          },
+          "sprite_info": [
+            "1798498808,111"
+          ],
+          "name": "yongyue",
+          "weight": 1,
+          "icon": "http://tb1.bdstatic.com/tb/cms/com/icon/file_1599020928087.png",
+          "value": 1,
+          "terminal": {
+            "pc": 1,
+            "wap": 1,
+            "client": 1
+          }
+        }
+      ],
+      "is_videobiggie": 0,
+      "id": 7078064315,
+      "fans_num": 0,
+      "gender": 0
+    },
+    {
+      "portrait": "tb.1.140bf65f.U8coz2BeMynVzxZvzPZsMQ?t=1684378773",
+      "priv_sets": {
+        "like": 3
+      },
+      "ala_info": {
+        "live_id": 0,
+        "location": "",
+        "enter_live": 0,
+        "live_status": 0
+      },
+      "ala_live_info": {
+        "live_status": 0,
+        "live_id": 0
+      },
+      "name": "",
+      "gender": 2,
+      "is_videobiggie": 0,
+      "display_auth_type": 0,
+      "level_name": "举人",
+      "user_growth": {
+        "level_id": 7
+      },
+      "sex": 2,
+      "fans_nickname": "",
+      "baijiahao_info": {
+        "avatar": "",
+        "auth_id": 0,
+        "auth_desc": ""
+      },
+      "is_mem": 0,
+      "name_show": "bads",
+      "type": 1,
+      "level_id": 4,
+      "is_bawu": 0,
+      "bawu_type": "",
+      "fans_num": 0,
+      "seal_prefix": "",
+      "id": 4681251208,
+      "is_default_avatar": 0
+    },
+    {
+      "seal_prefix": "",
+      "ala_live_info": {
+        "live_status": 0,
+        "live_id": 0
+      },
+      "is_videobiggie": 0,
+      "user_growth": {
+        "level_id": 3
+      },
+      "id": 6081434568,
+      "name_show": "短短=",
+      "level_id": 4,
+      "fans_num": 0,
+      "ala_info": {
+        "live_id": 0,
+        "live_status": 0
+      },
+      "bawu_type": "",
+      "sex": 2,
+      "is_mem": 0,
+      "gender": 2,
+      "priv_sets": {
+        "like": 3,
+        "follow": 3
+      },
+      "fans_nickname": "",
+      "display_auth_type": 0,
+      "name": "",
+      "portrait": "tb.1.137b7421.4ukfBa5y76D6oPvbGn0oIQ?t=1796360847",
+      "type": 1,
+      "is_bawu": 0,
+      "baijiahao_info": {
+        "auth_id": 0,
+        "auth_desc": "",
+        "avatar": ""
+      },
+      "is_default_avatar": 0,
+      "level_name": "举人"
+    },
+    {
+      "is_videobiggie": 0,
+      "is_default_avatar": 1,
+      "name": "良友贝宁",
+      "level_id": 5,
+      "is_bawu": 0,
+      "gender": 0,
+      "fans_nickname": "",
+      "id": 827965967,
+      "bawu_type": "",
+      "is_mem": 0,
+      "baijiahao_info": {
+        "auth_desc": "",
+        "avatar": "",
+        "auth_id": 0
+      },
+      "display_auth_type": 0,
+      "ala_info": {
+        "live_status": 0,
+        "live_id": 0,
+        "location": "",
+        "enter_live": 0
+      },
+      "level_name": "举人",
+      "user_growth": {
+        "level_id": 8
+      },
+      "name_show": "良友贝宁",
+      "portrait": "tb.1.b3111f25.39iUjHZJONurDqx6NGmuyA",
+      "fans_num": 0,
+      "sex": 0,
+      "priv_sets": {
+        "like": 3,
+        "live": 3
+      },
+      "type": 1,
+      "seal_prefix": "",
+      "ala_live_info": {
+        "live_id": 0,
+        "live_status": 0
+      }
+    },
+    {
+      "sex": 0,
+      "is_mem": 0,
+      "ala_live_info": {
+        "live_id": 0,
+        "live_status": 0
+      },
+      "baijiahao_info": {
+        "auth_id": 0,
+        "auth_desc": "",
+        "avatar": ""
+      },
+      "is_default_avatar": 0,
+      "id": 17596406302953,
+      "bawu_type": "",
+      "gender": 0,
+      "seal_prefix": "",
+      "user_growth": {
+        "level_id": 1
+      },
+      "name_show": "狙击镜87",
+      "level_id": 2,
+      "display_auth_type": 0,
+      "name": "狙击镜87",
+      "fans_nickname": "",
+      "is_bawu": 0,
+      "fans_num": 0,
+      "ala_info": {
+        "live_status": 0,
+        "live_id": 0
+      },
+      "is_videobiggie": 0,
+      "level_name": "童生",
+      "portrait": "tb.1.2a5945ee.lsCnFmUAoJuA8l3qTTGisA",
+      "type": 1
+    }
+  ],
+  "ad_show_select": -1,
+  "is_new_url": 1,
+  "frs_tab_default": 1,
+  "asp_shown_info": "",
+  "is_need_live_ununiq": 1,
+  "frs_main_tab_list": [
+    {
+      "is_general_tab": 0,
+      "net_tab_type": 2,
+      "tab_id": 1,
+      "tab_type": 13,
+      "tab_name": "热门",
+      "tab_url": ""
+    },
+    {
+      "tab_id": 503,
+      "tab_type": 14,
+      "tab_name": "最新",
+      "tab_url": "",
+      "is_general_tab": 0,
+      "net_tab_type": 1,
+      "sort_menu": [
+        {
+          "source_id": 0,
+          "text": "回复"
+        },
+        {
+          "text": "发布",
+          "source_id": 1
+        }
+      ]
+    },
+    {
+      "sort_menu": [
+        {
+          "text": "回复",
+          "source_id": 0
+        },
+        {
+          "text": "发布",
+          "source_id": 1
+        }
+      ],
+      "tab_id": 463439,
+      "tab_type": 100,
+      "tab_name": "视频",
+      "tab_url": "",
+      "is_general_tab": 1,
+      "net_tab_type": 3
+    },
+    {
+      "tab_url": "",
+      "is_general_tab": 0,
+      "net_tab_type": 1,
+      "tab_id": 301,
+      "tab_type": 12,
+      "tab_name": "吧主推荐"
+    },
+    {
+      "tab_name": "吧友互助",
+      "tab_url": "",
+      "is_general_tab": 1,
+      "net_tab_type": 3,
+      "sort_menu": [
+        {
+          "text": "回复",
+          "source_id": 0
+        },
+        {
+          "text": "发布",
+          "source_id": 1
+        }
+      ],
+      "tab_id": 2117910,
+      "tab_type": 15
+    },
+    {
+      "tab_id": 273313,
+      "tab_type": 3,
+      "tab_name": "吧友好物",
+      "tab_url": "",
+      "is_general_tab": 1,
+      "net_tab_type": 3,
+      "sort_menu": [
+        {
+          "text": "回复",
+          "source_id": 0
+        },
+        {
+          "text": "发布",
+          "source_id": 1
+        }
+      ]
+    }
+  ],
+  "thread_list": [
+    {
+      "title": "视为广告帖以及交易帖的一些机制",
+      "is_activity": 0,
+      "is_notice": 0,
+      "author_id": 575446390,
+      "is_novel_thank": 0,
+      "is_highlight": 0,
+      "is_protal": 0,
+      "is_voice_thread": 0,
+      "comment_num": 0,
+      "fid": 155829,
+      "forum_info": {
+        "theme_color": {
+          "day": {
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "272D3A",
+            "common_color": "272D3A",
+            "dark_color": "262B38"
+          },
+          "night": {
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3",
+            "common_color": "272D3A"
+          },
+          "dark": {
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "EAEAEA",
+            "common_color": "272D3A",
+            "dark_color": "262B38"
+          }
+        },
+        "slogan": "python学习交流基地。",
+        "id": 155829,
+        "name": "python",
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg",
+        "is_liked": 0,
+        "member_num": 487947,
+        "post_num": 1994056
+      },
+      "author": {
+        "show_icon_list": [
+          {
+            "comment": "manager",
+            "img_src": "https://tieba-ares.cdn.bcebos.com/mis/2025-11/1763370879739/0944f85b5113.png",
+            "link_url": "",
+            "height": 45,
+            "width": 78,
+            "ext_attr": [
+              {
+                "key": "is_svip",
+                "value": "2"
+              }
+            ],
+            "type": "forum_manager",
+            "sub_type": "manager"
+          }
+        ]
+      },
+      "meizhi_pic": "",
+      "is_ntitle": 0,
+      "is_membertop": 0,
+      "is_tiebaplus_ad": "0",
+      "last_time": "11-05",
+      "is_xiuxiu_thread": 0,
+      "is_excellent_thread": 0,
+      "log_param": [
+        {
+          "value": "155829",
+          "key": "fid"
+        },
+        {
+          "key": "tid",
+          "value": "8641225222"
+        },
+        {
+          "key": "card_type",
+          "value": "normal"
+        }
+      ],
+      "thread_types": 1026,
+      "is_novel_reward": 0,
+      "recom_weight": "",
+      "nid": "11487019393399698260",
+      "is_vote": 0,
+      "first_post_id": 148759958127,
+      "is_god": 0,
+      "robot_thread_type": 0,
+      "cheak_repeat": 1,
+      "agree": {
+        "agree_num": 33,
+        "has_agree": 0,
+        "agree_type": 0,
+        "disagree_num": 0,
+        "diff_agree_num": 33
+      },
+      "tiebaplus_cant_delete": 0,
+      "is_bakan": 0,
+      "abstract": [
+        {
+          "type": 0,
+          "text": "一、分享资源的 正确做法是：给出有效链接，并注明有没有密码限制。 二、代写作业的 贴吧本是交流的地方，不应作为造假的平台，实在有需要可以去一些有第三方担保的平台以避免被骗。 三、接单、招人等等 这没什么说的。"
+        }
+      ],
+      "ab_tag": "",
+      "reply_num": 4,
+      "thread_type": 0,
+      "is_novel": 0,
+      "is_book_chapter": 0,
+      "recom_reason": "",
+      "is_partial_visible": 0,
+      "thread_share_link": "https://tieba.baidu.com/p/8641225222",
+      "is_good": 0,
+      "create_time": 1696833831,
+      "recom_source": "ontop",
+      "share_num": 0,
+      "tid": 8641225222,
+      "is_top": 1,
+      "top_thread_set_time": 1745229024,
+      "view_num": 23166,
+      "last_read_pid": 0,
+      "rich_abstract": [
+        {
+          "type": 0,
+          "text": "一、分享资源的\n正确做法是：给出有效链接，并注明有没有密码限制。\n二、代写作业的\n贴吧本是交流的地方，不应作为造假的平台，实在有需要可以去一些有第三方担保的平台以避免被骗。\n三、接单、招人等等\n这没什么说的。"
+        }
+      ],
+      "last_time_int": 1793833058,
+      "is_bub": 0,
+      "first_post_content": [
+        {
+          "type": 0,
+          "text": "一、分享资源的\n正确做法是：给出有效链接，并注明有没有密码限制。\n二、代写作业的\n贴吧本是交流的地方，不应作为造假的平台，实在有需要可以去一些有第三方担保的平台以避免被骗。\n三、接单、招人等等\n这没什么说的。"
+        }
+      ],
+      "id": 8641225222,
+      "is_meizhi": 0,
+      "agree_num": 33,
+      "feed_nid": ""
+    },
+    {
+      "recom_weight": "",
+      "nid": "11778401064374436912",
+      "is_activity": 0,
+      "comment_num": 0,
+      "is_xiuxiu_thread": 0,
+      "is_ntitle": 0,
+      "recom_reason": "",
+      "last_time": "12-18",
+      "is_good": 0,
+      "is_protal": 0,
+      "share_num": 15,
+      "is_bub": 0,
+      "is_membertop": 0,
+      "author_id": 575446390,
+      "last_read_pid": 0,
+      "rich_abstract": [
+        {
+          "text": "方便懒人和网络不好的\nwin平台最新版安装包，链接: ",
+          "type": 0
+        },
+        {
+          "type": 1,
+          "text": "https://pan.baidu.com/s/1kdLYG7ePhaFI3NUKQ2FQ4Q?pwd=f93x",
+          "link": "https://tieba.baidu.com/mo/q/checkurl?url=https%3A%2F%2Fpan.baidu.com%2Fs%2F1kdLYG7ePhaFI3NUKQ2FQ4Q%3Fpwd%3Df93x&urlrefer=ffc300b191a3937b08ada510ef2e700b"
+        },
+        {
+          "type": 0,
+          "text": " 提取码: f93x"
+        }
+      ],
+      "agree": {
+        "agree_num": 67,
+        "has_agree": 0,
+        "agree_type": 0,
+        "disagree_num": 0,
+        "diff_agree_num": 67
+      },
+      "thread_types": 1026,
+      "is_notice": 0,
+      "is_god": 0,
+      "top_thread_set_time": 1697291831,
+      "log_param": [
+        {
+          "value": "155829",
+          "key": "fid"
+        },
+        {
+          "key": "tid",
+          "value": "8651017931"
+        },
+        {
+          "key": "card_type",
+          "value": "normal"
+        }
+      ],
+      "create_time": 1697291522,
+      "robot_thread_type": 0,
+      "is_excellent_thread": 0,
+      "is_bakan": 0,
+      "author": {
+        "show_icon_list": [
+          {
+            "height": 45,
+            "width": 78,
+            "ext_attr": [
+              {
+                "key": "is_svip",
+                "value": "2"
+              }
+            ],
+            "type": "forum_manager",
+            "sub_type": "manager",
+            "comment": "manager",
+            "img_src": "https://tieba-ares.cdn.bcebos.com/mis/2025-11/1763370879739/0944f85b5113.png",
+            "link_url": ""
+          }
+        ]
+      },
+      "feed_nid": "",
+      "title": "资源导航",
+      "is_vote": 0,
+      "fid": 155829,
+      "agree_num": 67,
+      "is_highlight": 0,
+      "reply_num": 13,
+      "view_num": 28695,
+      "ab_tag": "",
+      "t_share_img": "https://tiebapic.baidu.com/forum/pic/item/5fdf8db1cb13495463782d50104e9258d1094aa4.jpg?tbpicau=2027-01-11-05_f46ce7bd5a7e18b5132510f044b880c9",
+      "abstract": [
+        {
+          "type": 0,
+          "text": "方便懒人和网络不好的 win平台最新版安装包，链接: https://pan.baidu.com/s/1kdLYG7ePhaFI3NUKQ2FQ4Q?pwd=f93x 提取码: f93x"
+        }
+      ],
+      "recom_source": "ontop",
+      "is_book_chapter": 0,
+      "first_post_content": [
+        {
+          "type": 0,
+          "text": "方便懒人和网络不好的\nwin平台最新版安装包，链接: "
+        },
+        {
+          "type": 1,
+          "text": "https://pan.baidu.com/s/1kdLYG7ePhaFI3NUKQ2FQ4Q?pwd=f93x",
+          "link": "https://tieba.baidu.com/mo/q/checkurl?url=https%3A%2F%2Fpan.baidu.com%2Fs%2F1kdLYG7ePhaFI3NUKQ2FQ4Q%3Fpwd%3Df93x&urlrefer=ffc300b191a3937b08ada510ef2e700b"
+        },
+        {
+          "type": 0,
+          "text": " 提取码: f93x"
+        }
+      ],
+      "tid": 8651017931,
+      "meizhi_pic": "",
+      "is_novel_thank": 0,
+      "cheak_repeat": 1,
+      "is_tiebaplus_ad": "0",
+      "is_voice_thread": 0,
+      "first_post_id": 148798483787,
+      "is_partial_visible": 0,
+      "is_top": 1,
+      "is_novel_reward": 0,
+      "is_novel": 0,
+      "id": 8651017931,
+      "last_time_int": 1797564378,
+      "tiebaplus_cant_delete": 0,
+      "forum_info": {
+        "is_liked": 0,
+        "member_num": 487947,
+        "post_num": 1994056,
+        "theme_color": {
+          "dark": {
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "EAEAEA",
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342"
+          },
+          "day": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "272D3A"
+          },
+          "night": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3"
+          }
+        },
+        "slogan": "python学习交流基地。",
+        "id": 155829,
+        "name": "python",
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg"
+      },
+      "thread_share_link": "https://tieba.baidu.com/p/8651017931",
+      "is_meizhi": 0,
+      "thread_type": 0
+    },
+    {
+      "is_bakan": 0,
+      "is_activity": 0,
+      "recom_weight": "2.856179233251",
+      "rich_abstract": [
+        {
+          "text": "方便懒人和网络不好的\nwin平台最新版安装包，链接: ",
+          "type": 0
+        },
+        {
+          "link": "https://tieba.baidu.com/mo/q/checkurl?url=https%3A%2F%2Fpan.baidu.com%2Fs%2F1kdLYG7ePhaFI3NUKQ2FQ4Q%3Fpwd%3Df93x&urlrefer=ffc300b191a3937b08ada510ef2e700b",
+          "type": 1,
+          "text": "https://pan.baidu.com/s/1kdLYG7ePhaFI3NUKQ2FQ4Q?pwd=f93x"
+        },
+        {
+          "type": 0,
+          "text": " 提取码: f93x"
+        }
+      ],
+      "agree_num": 67,
+      "id": 8651017931,
+      "is_ntitle": 0,
+      "is_membertop": 0,
+      "recom_reason": "",
+      "is_partial_visible": 0,
+      "first_post_content": [
+        {
+          "type": 0,
+          "text": "方便懒人和网络不好的\nwin平台最新版安装包，链接: "
+        },
+        {
+          "type": 1,
+          "text": "https://pan.baidu.com/s/1kdLYG7ePhaFI3NUKQ2FQ4Q?pwd=f93x",
+          "link": "https://tieba.baidu.com/mo/q/checkurl?url=https%3A%2F%2Fpan.baidu.com%2Fs%2F1kdLYG7ePhaFI3NUKQ2FQ4Q%3Fpwd%3Df93x&urlrefer=ffc300b191a3937b08ada510ef2e700b"
+        },
+        {
+          "type": 0,
+          "text": " 提取码: f93x"
+        }
+      ],
+      "last_time": "12-18",
+      "is_meizhi": 0,
+      "is_notice": 0,
+      "author": {
+        "show_icon_list": [
+          {
+            "ext_attr": [
+              {
+                "key": "is_svip",
+                "value": "2"
+              }
+            ],
+            "type": "forum_manager",
+            "sub_type": "manager",
+            "comment": "manager",
+            "img_src": "https://tieba-ares.cdn.bcebos.com/mis/2025-11/1763370879739/0944f85b5113.png",
+            "link_url": "",
+            "height": 45,
+            "width": 78
+          }
+        ]
+      },
+      "comment_num": 0,
+      "meizhi_pic": "",
+      "cheak_repeat": 1,
+      "nid": "11778401064374436912",
+      "thread_type": 0,
+      "author_id": 575446390,
+      "tiebaplus_cant_delete": 0,
+      "top_thread_set_time": 0,
+      "log_param": [
+        {
+          "key": "fid",
+          "value": "155829"
+        },
+        {
+          "key": "tid",
+          "value": "8651017931"
+        },
+        {
+          "value": "normal",
+          "key": "card_type"
+        }
+      ],
+      "first_post_id": 148798483787,
+      "robot_thread_type": 0,
+      "feed_nid": "",
+      "view_num": 28695,
+      "ab_tag": "normal",
+      "share_num": 15,
+      "title": "资源导航",
+      "is_tiebaplus_ad": "0",
+      "is_excellent_thread": 0,
+      "last_time_int": 1797564378,
+      "is_good": 0,
+      "is_vote": 0,
+      "is_protal": 0,
+      "is_novel_thank": 0,
+      "is_voice_thread": 0,
+      "abstract": [
+        {
+          "type": 0,
+          "text": "方便懒人和网络不好的 win平台最新版安装包，链接: https://pan.baidu.com/s/1kdLYG7ePhaFI3NUKQ2FQ4Q?pwd=f93x 提取码: f93x"
+        }
+      ],
+      "fid": 155829,
+      "is_book_chapter": 0,
+      "last_read_pid": 0,
+      "agree": {
+        "agree_num": 67,
+        "has_agree": 0,
+        "agree_type": 0,
+        "disagree_num": 0,
+        "diff_agree_num": 67
+      },
+      "thread_types": 1026,
+      "is_god": 0,
+      "is_xiuxiu_thread": 0,
+      "is_novel_reward": 0,
+      "forum_info": {
+        "member_num": 487947,
+        "post_num": 1994056,
+        "theme_color": {
+          "day": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "272D3A"
+          },
+          "night": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3"
+          },
+          "dark": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "EAEAEA"
+          }
+        },
+        "slogan": "python学习交流基地。",
+        "id": 155829,
+        "name": "python",
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg",
+        "is_liked": 0
+      },
+      "t_share_img": "https://tiebapic.baidu.com/forum/pic/item/5fdf8db1cb13495463782d50104e9258d1094aa4.jpg?tbpicau=2027-01-11-05_f46ce7bd5a7e18b5132510f044b880c9",
+      "is_highlight": 0,
+      "reply_num": 13,
+      "is_top": 1,
+      "is_bub": 0,
+      "is_novel": 0,
+      "dislike_info": [
+        {
+          "dislike_id": 110,
+          "dislike_reason": "质量不佳"
+        },
+        {
+          "dislike_id": 111,
+          "dislike_reason": "过时了"
+        },
+        {
+          "dislike_reason": "不感兴趣",
+          "dislike_id": 112
+        }
+      ],
+      "thread_share_link": "https://tieba.baidu.com/p/8651017931",
+      "tid": 8651017931,
+      "create_time": 1697291522,
+      "recom_source": "200101"
+    },
+    {
+      "is_top": 0,
+      "first_post_content": [
+        {
+          "type": 0,
+          "text": "各位大佬们，Python积木里面的列表的初始化怎么搞啊(T^T)"
+        },
+        {
+          "type": 3,
+          "cdn_src": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60%3Bg%3D0/sign=50a6e362632dd42a5f0903a933002a88/0c614890f603738d2efbba29f51bb051f919eced.jpg?tbpicau=2027-01-11-05_c654863565a74e61a0603e2b74c8db53",
+          "is_long_pic": 0,
+          "show_original_btn": 1,
+          "bsize": "560,995",
+          "big_cdn_src": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D60/sign=9c592e559bc451daf6f600ed86c6235b/0c614890f603738d2efbba29f51bb051f919eced.jpg?tbpicau=2027-01-11-05_9294f1db913fc560ab9393631c3a3f4b",
+          "origin_src": "https://tiebapic.baidu.com/forum/pic/item/0c614890f603738d2efbba29f51bb051f919eced.jpg?tbpicau=2027-01-11-05_54888623ee67cf4ba2139758771bc65a",
+          "origin_size": 112843,
+          "cdn_src_active": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=55978dcf5dd5ad6eaaf966e8b1f048e6/0c614890f603738d2efbba29f51bb051f919eced.jpg?tbpicau=2027-01-11-05_9ca49dc231cbb2083f36a907fde60320"
+        }
+      ],
+      "is_membertop": 0,
+      "recom_source": "100002",
+      "is_god": 0,
+      "nid": "12800081244872510216",
+      "last_time": "12-31",
+      "cheak_repeat": 1,
+      "rich_abstract": [
+        {
+          "type": 0,
+          "text": "各位大佬们，Python积木里面的列表的初始化怎么搞啊(T^T)"
+        },
+        {
+          "cdn_src": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60%3Bg%3D0/sign=50a6e362632dd42a5f0903a933002a88/0c614890f603738d2efbba29f51bb051f919eced.jpg?tbpicau=2027-01-11-05_c654863565a74e61a0603e2b74c8db53",
+          "origin_src": "https://tiebapic.baidu.com/forum/pic/item/0c614890f603738d2efbba29f51bb051f919eced.jpg?tbpicau=2027-01-11-05_54888623ee67cf4ba2139758771bc65a",
+          "origin_size": 112843,
+          "show_original_btn": 1,
+          "type": 3,
+          "bsize": "560,995",
+          "big_cdn_src": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D60/sign=9c592e559bc451daf6f600ed86c6235b/0c614890f603738d2efbba29f51bb051f919eced.jpg?tbpicau=2027-01-11-05_9294f1db913fc560ab9393631c3a3f4b",
+          "is_long_pic": 0,
+          "cdn_src_active": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=55978dcf5dd5ad6eaaf966e8b1f048e6/0c614890f603738d2efbba29f51bb051f919eced.jpg?tbpicau=2027-01-11-05_9ca49dc231cbb2083f36a907fde60320"
+        }
+      ],
+      "agree": {
+        "agree_num": 3,
+        "has_agree": 0,
+        "agree_type": 0,
+        "disagree_num": 0,
+        "diff_agree_num": 3
+      },
+      "is_notice": 0,
+      "is_partial_visible": 0,
+      "media": [
+        {
+          "height": 995,
+          "jump_url": "",
+          "dynamic_pic": "https://tiebapic.baidu.com/forum/w%3D320%3Bq%3D80%3Bg%3D0/sign=d6835ac2912a60595210e718180f45a6/0c614890f603738d2efbba29f51bb051f919eced.jpg?tbpicau=2027-01-11-05_5e390aebb19cba673f64a123412386d6",
+          "type": 3,
+          "width": 560,
+          "origin_pic": "https://tiebapic.baidu.com/forum/pic/item/0c614890f603738d2efbba29f51bb051f919eced.jpg?tbpicau=2027-01-11-05_54888623ee67cf4ba2139758771bc65a",
+          "origin_size": 112843,
+          "big_pic": "https://tiebapic.baidu.com/forum/w%3D320%3Bq%3D80%3Bg%3D0/sign=d6835ac2912a60595210e718180f45a6/0c614890f603738d2efbba29f51bb051f919eced.jpg?tbpicau=2027-01-11-05_5e390aebb19cba673f64a123412386d6",
+          "show_original_btn": 1,
+          "wth_mid_loc": 0.5,
+          "lottie_type": 0,
+          "guide_text": "",
+          "src_pic": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D100/sign=999b09b9ff014a90813e4abb994c482f/0c614890f603738d2efbba29f51bb051f919eced.jpg?tbpicau=2027-01-11-05_4338c20e5aaf13ddd850c37c2a0fc085",
+          "post_id": 154302510425,
+          "is_long_pic": 0,
+          "hth_mid_loc": 0.49
+        }
+      ],
+      "is_book_chapter": 0,
+      "tiebaplus_cant_delete": 0,
+      "is_excellent_thread": 0,
+      "title": "救救",
+      "is_activity": 0,
+      "author_id": 6827909779,
+      "forum_info": {
+        "member_num": 487947,
+        "post_num": 1994056,
+        "theme_color": {
+          "day": {
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "272D3A",
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342"
+          },
+          "night": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3"
+          },
+          "dark": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "EAEAEA"
+          }
+        },
+        "slogan": "python学习交流基地。",
+        "id": 155829,
+        "name": "python",
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg",
+        "is_liked": 0
+      },
+      "author": {},
+      "is_novel_thank": 0,
+      "dislike_info": [
+        {
+          "dislike_id": 110,
+          "dislike_reason": "质量不佳"
+        },
+        {
+          "dislike_reason": "过时了",
+          "dislike_id": 111
+        },
+        {
+          "dislike_reason": "不感兴趣",
+          "dislike_id": 112
+        }
+      ],
+      "agree_num": 3,
+      "is_novel_reward": 0,
+      "share_num": 0,
+      "robot_thread_type": 0,
+      "is_bakan": 0,
+      "abstract": [
+        {
+          "type": 0,
+          "text": "各位大佬们，Python积木里面的列表的初始化怎么搞啊(T^T) "
+        }
+      ],
+      "thread_type": 71,
+      "fid": 155829,
+      "last_time_int": 1798692096,
+      "last_read_pid": 0,
+      "wonderful_post_info": "1条热评",
+      "is_tiebaplus_ad": "0",
+      "is_highlight": 0,
+      "is_xiuxiu_thread": 0,
+      "view_num": 96,
+      "is_bub": 0,
+      "ab_tag": "normal",
+      "recom_reason": "",
+      "is_ntitle": 0,
+      "first_post_id": 154302510425,
+      "id": 11341236985,
+      "tid": 11341236985,
+      "thread_types": 1040,
+      "recom_weight": "1.8657559350879",
+      "is_meizhi": 0,
+      "comment_num": 0,
+      "media_num": [
+        {
+          "pic": 1
+        }
+      ],
+      "create_time": 1798374145,
+      "is_novel": 0,
+      "log_param": [
+        {
+          "key": "fid",
+          "value": "155829"
+        },
+        {
+          "key": "tid",
+          "value": "11341236985"
+        },
+        {
+          "key": "card_type",
+          "value": "normal"
+        },
+        {
+          "key": "params",
+          "value": "{\"pic_num\":\"1\"}"
+        }
+      ],
+      "reply_num": 4,
+      "is_vote": 0,
+      "is_protal": 0,
+      "feed_nid": "3588675575781479240",
+      "top_thread_set_time": 0,
+      "is_good": 0,
+      "is_voice_thread": 0,
+      "meizhi_pic": "",
+      "thread_share_link": "https://tieba.baidu.com/p/11341236985"
+    },
+    {
+      "nid": "13351587756212235709",
+      "recom_reason": "",
+      "thread_types": 1040,
+      "author": {},
+      "is_ntitle": 0,
+      "tiebaplus_cant_delete": 0,
+      "reply_num": 14,
+      "first_post_content": [
+        {
+          "type": 0,
+          "text": "逛 Python 吧和 AI 吧十来年了，最近隔三差五就能在首页刷到吧友求助：自己笔记本上跑 yt-dlp 和 youtube-transcript-api 稳如老狗，一打包扔到阿里云、腾讯云或者海外 VPS 上挂定时任务，立马满屏 HTTP Error 403、429，字幕库更是直接糊脸 IpBlocked 或 RequestBlocked。\n前阵子我自己给团队自有授权视频搭 AI 字幕检索和音视频归档管线，结结实实踩了一遍这波坑。先把底线划清楚：所有自动化拉字幕、读元数据或转存音视频，都只适用于自己拥有合法内容权利、且遵守平台条款与授权协议的素材；把文件写进自有云桶，本身绝不等于拿到著作权或模型训练授权。\n当时我也是先在笔记本上写了不到五十行 Python 跑得飞起，一搬上云服务器当晚全线飘红。后面索性把「继续留本地」「VPS 租住宅代理硬扛」「上海外老牌大平台」「切专用云桶直传加严格 422 字幕接口」四条路线挨个实测了一圈。今天把真实踩坑记录码出来，不画大饼，也不列动不动就变的价目表，纯从工程实操聊聊哪条路卡在哪，方便老哥们按需求对号入座。\n【一、为啥本地笔记本好好的，一上云服务器就 403/429/IpBlocked？】\n说白了就两件事变了：出口 IP 属性和媒体链路形态。\n你在家宽笔记本上跑，出口是普通住宅 IP，并发又低，yt-dlp 拉流和 youtube-transcript-api 拉字幕大多畅通无阻。一挪到公有云 VPS，数据中心 ASN 段早就在重点限流名单里，哪怕一分钟只发两三次请求，youtube-transcript-api 照样甩你一脸 IpBlocked 或 RequestBlocked，yt-dlp 动不动 403/429，赶上上游播放器签名或封装格式变动，还得追着升版本修脚本。\n媒体下载还有个更隐蔽的坑：不少人图省事，拿台 2C4G、40G 系统盘的便宜 VPS 跑拉流，视频先落 VPS 本地盘，FFmpeg 混流转码吃满 CPU，再写脚本传回阿里云 OSS、腾讯云 COS 或 Cloudflare R2。同一条几百 MB 的视频在公网上跑整整两跳（双跳带宽），并发稍微一上，临时目录直接爆盘，节点跟着卡死。\n省得楼下有新入坑的老哥问“直接接官方 YouTube Data API v3 不就稳了？”——先帮你排个雷，v3 真救不了这事。v3 的 search.list 是独立配额桶（默认每天仅 100 次，每次 1 unit），videos.insert 也单算桶，其余常规只读接口共享每天 10,000 units；最要命的是 captions.download 要求你对目标视频拥有 OAuth 字幕编辑权限，非自家频道的授权公开视频直接吃 403，而且 v3 压根不提供视频或音频文件下载接口。\n【二、四条路线的真实踩坑横评】\n【路线一：继续留本地电脑跑 yt-dlp + youtube-transcript-api】\n先把大实话撂这儿：如果你手里就几十条、一两百条素材，或者需要逐帧精确抽帧、自定义复杂 FFmpeg 滤镜，别瞎折腾云端接口，留在本地家宽跑开源库最省心。它的硬伤只是没法 24 小时挂云端无人值守，电脑一休眠或换网就断；一旦量级涨起来要接云端 RAG、知识库或定时管线，本地脚本很快就不顶用了。\n【路线二：云服务器租住宅代理池硬扛开源库】\n这是我踩得最痛的坑。一开始想着在 youtube-transcript-api 里配个 GenericProxyConfig、给 yt-dlp 挂上代理地址，业务代码几乎零改动。跑了三天直接劝退：第一，别听卖代理的吹稳定，住宅出口断流、超时、掉速轮着来，拉几百 MB 视频中途断了重传，流量按原始字节照算，遇上 429 或视频压根没字幕，请求流量也白烧；第二，双跳带宽和爆盘一个没解决，VPS 照样要扛落盘、混流和二次回传国内桶；第三，断点续传、MD5 校验、状态机和清理残片全得自己手搓，最后修脚本的精力比写主业务还重。"
+        },
+        {
+          "type": 3,
+          "bsize": "560,315",
+          "cdn_src": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60%3Bg%3D0/sign=6d540467563853438ccf8523a328c143/3261a38b87d6277fc651c5336e381f30e824fcdf.jpg?tbpicau=2027-01-11-05_430618d9535b7f094d2571beb1e0c33a",
+          "big_cdn_src": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D60/sign=c62fcd88492442a7ae0ef1a3e178dc76/3261a38b87d6277fc651c5336e381f30e824fcdf.jpg?tbpicau=2027-01-11-05_5c2a80fb82018680ac5df8b5d79b2601",
+          "origin_size": 126484,
+          "cdn_src_active": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=beb3b9b2d8510fb378197595e908b9a8/3261a38b87d6277fc651c5336e381f30e824fcdf.jpg?tbpicau=2027-01-11-05_c47ed3d70fe726045f4f22947b108af7",
+          "origin_src": "https://tiebapic.baidu.com/forum/pic/item/3261a38b87d6277fc651c5336e381f30e824fcdf.jpg?tbpicau=2027-01-11-05_649d7d3d1019d1a5923f0102c8c5f77b",
+          "is_long_pic": 0,
+          "show_original_btn": 1
+        }
+      ],
+      "thread_share_link": "https://tieba.baidu.com/p/11351779381",
+      "id": 11351779381,
+      "is_bakan": 0,
+      "is_meizhi": 0,
+      "last_read_pid": 0,
+      "agree_num": 2,
+      "is_xiuxiu_thread": 0,
+      "last_time_int": 1798615840,
+      "is_novel_thank": 0,
+      "is_novel": 0,
+      "is_top": 0,
+      "is_membertop": 0,
+      "is_activity": 0,
+      "last_time": "12-30",
+      "is_vote": 0,
+      "is_protal": 0,
+      "is_voice_thread": 0,
+      "is_bub": 0,
+      "share_num": 0,
+      "title": "云服务器上跑yt-dlp和字幕脚本老报错？踩坑后的真实对比",
+      "ab_tag": "normal",
+      "abstract": [
+        {
+          "type": 0,
+          "text": "逛 Python 吧和 AI 吧十来年了，最近隔三差五就能在首页刷到吧友求助：自己笔记本上跑 yt-dlp 和 youtube-transcript-api 稳如老狗，一打包扔到阿里云、腾讯云或者海外 VPS 上挂定时任务，立马满屏 HTTP Error 403、429，字幕库更是直接糊脸 IpBlocked 或 RequestBlocked。 前阵子我自己给团队自有授权视频搭 AI 字幕检索和音视频归档管线，结结实实踩了一遍这波坑。先把底线划清楚：所有自动化拉字幕、读元数据或转存音视频，都只适用于自己拥有合法内容权利、且遵"
+        }
+      ],
+      "cheak_repeat": 1,
+      "forum_info": {
+        "name": "python",
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg",
+        "is_liked": 0,
+        "member_num": 487947,
+        "post_num": 1994056,
+        "theme_color": {
+          "day": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "272D3A"
+          },
+          "night": {
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3",
+            "common_color": "272D3A",
+            "dark_color": "262B38"
+          },
+          "dark": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "EAEAEA"
+          }
+        },
+        "slogan": "python学习交流基地。",
+        "id": 155829
+      },
+      "top_thread_set_time": 0,
+      "is_notice": 0,
+      "media_num": [
+        {
+          "pic": 1
+        }
+      ],
+      "author_id": 1055683095,
+      "recom_weight": "1.3511653232554",
+      "rich_abstract": [
+        {
+          "type": 0,
+          "text": "逛 Python 吧和 AI 吧十来年了，最近隔三差五就能在首页刷到吧友求助：自己笔记本上跑 yt-dlp 和 youtube-transcript-api 稳如老狗，一打包扔到阿里云、腾讯云或者海外 VPS 上挂定时任务，立马满屏 HTTP Error 403、429，字幕库更是直接糊脸 IpBlocked 或 RequestBlocked。\n前阵子我自己给团队自有授权视频搭 AI 字幕检索和音视频归档管线，结结实实踩了一遍这波坑。先把底线划清楚：所有自动化拉字幕、读元数据或转存音视频，都只适用于自己拥有合法内容权利、且遵守平台条款与授权协议的素材；把文件写进自有云桶，本身绝不等于拿到著作权或模型训练授权。\n当时我也是先在笔记本上写了不到五十行 Python 跑得飞起，一搬上云服务器当晚全线飘红。后面索性把「继续留本地」「VPS 租住宅代理硬扛」「上海外老牌大平台」「切专用云桶直传加严格 422 字幕接口」四条路线挨个实测了一圈。今天把真实踩坑记录码出来，不画大饼，也不列动不动就变的价目表，纯从工程实操聊聊哪条路卡在哪，方便老哥们按需求对号入座。\n【一、为啥本地笔记本好好的，一上云服务器就 403/429/IpBlocked？】\n说白了就两件事变了：出口 IP 属性和媒体链路形态。\n你在家宽笔记本上跑，出口是普通住宅 IP，并发又低，yt-dlp 拉流和 youtube-transcript-api 拉字幕大多畅通无阻。一挪到公有云 VPS，数据中心 ASN 段早就在重点限流名单里，哪怕一分钟只发两三次请求，youtube-transcript-api 照样甩你一脸 IpBlocked 或 RequestBlocked，yt-dlp 动不动 403/429，赶上上游播放器签名或封装格式变动，还得追着升版本修脚本。\n媒体下载还有个更隐蔽的坑：不少人图省事，拿台 2C4G、40G 系统盘的便宜 VPS 跑拉流，视频先落 VPS 本地盘，FFmpeg 混流转码吃满 CPU，再写脚本传回阿里云 OSS、腾讯云 COS 或 Cloudflare R2。同一条几百 MB 的视频在公网上跑整整两跳（双跳带宽），并发稍微一上，临时目录直接爆盘，节点跟着卡死。\n省得楼下有新入坑的老哥问“直接接官方 YouTube Data API v3 不就稳了？”——先帮你排个雷，v3 真救不了这事。v3 的 search.list 是独立配额桶（默认每天仅 100 次，每次 1 unit），videos.insert 也单算桶，其余常规只读接口共享每天 10,000 units；最要命的是 captions.download 要求你对目标视频拥有 OAuth 字幕编辑权限，非自家频道的授权公开视频直接吃 403，而且 v3 压根不提供视频或音频文件下载接口。\n【二、四条路线的真实踩坑横评】\n【路线一：继续留本地电脑跑 yt-dlp + youtube-transcript-api】\n先把大实话撂这儿：如果你手里就几十条、一两百条素材，或者需要逐帧精确抽帧、自定义复杂 FFmpeg 滤镜，别瞎折腾云端接口，留在本地家宽跑开源库最省心。它的硬伤只是没法 24 小时挂云端无人值守，电脑一休眠或换网就断；一旦量级涨起来要接云端 RAG、知识库或定时管线，本地脚本很快就不顶用了。\n【路线二：云服务器租住宅代理池硬扛开源库】\n这是我踩得最痛的坑。一开始想着在 youtube-transcript-api 里配个 GenericProxyConfig、给 yt-dlp 挂上代理地址，业务代码几乎零改动。跑了三天直接劝退：第一，别听卖代理的吹稳定，住宅出口断流、超时、掉速轮着来，拉几百 MB 视频中途断了重传，流量按原始字节照算，遇上 429 或视频压根没字幕，请求流量也白烧；第二，双跳带宽和爆盘一个没解决，VPS 照样要扛落盘、混流和二次回传国内桶；第三，断点续传、MD5 校验、状态机和清理残片全得自己手搓，最后修脚本的精力比写主业务还重。"
+        },
+        {
+          "big_cdn_src": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D60/sign=c62fcd88492442a7ae0ef1a3e178dc76/3261a38b87d6277fc651c5336e381f30e824fcdf.jpg?tbpicau=2027-01-11-05_5c2a80fb82018680ac5df8b5d79b2601",
+          "is_long_pic": 0,
+          "type": 3,
+          "bsize": "560,315",
+          "origin_size": 126484,
+          "show_original_btn": 1,
+          "cdn_src_active": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=beb3b9b2d8510fb378197595e908b9a8/3261a38b87d6277fc651c5336e381f30e824fcdf.jpg?tbpicau=2027-01-11-05_c47ed3d70fe726045f4f22947b108af7",
+          "cdn_src": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60%3Bg%3D0/sign=6d540467563853438ccf8523a328c143/3261a38b87d6277fc651c5336e381f30e824fcdf.jpg?tbpicau=2027-01-11-05_430618d9535b7f094d2571beb1e0c33a",
+          "origin_src": "https://tiebapic.baidu.com/forum/pic/item/3261a38b87d6277fc651c5336e381f30e824fcdf.jpg?tbpicau=2027-01-11-05_649d7d3d1019d1a5923f0102c8c5f77b"
+        }
+      ],
+      "is_excellent_thread": 0,
+      "comment_num": 0,
+      "recom_source": "200101",
+      "is_tiebaplus_ad": "0",
+      "meizhi_pic": "",
+      "media": [
+        {
+          "type": 3,
+          "origin_pic": "https://tiebapic.baidu.com/forum/pic/item/3261a38b87d6277fc651c5336e381f30e824fcdf.jpg?tbpicau=2027-01-11-05_649d7d3d1019d1a5923f0102c8c5f77b",
+          "big_pic": "https://tiebapic.baidu.com/forum/wh%3D960%2C180%3Bq%3D80%3Bg%3D0/sign=f31ac1743ef0f736d8ab44083c659f28/3261a38b87d6277fc651c5336e381f30e824fcdf.jpg?tbpicau=2027-01-11-05_a430a3c42b9dc80547c30747aaffef7f",
+          "show_original_btn": 1,
+          "guide_text": "",
+          "src_pic": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D100/sign=d3aa7127c101a18bf0eb1e49ae147635/3261a38b87d6277fc651c5336e381f30e824fcdf.jpg?tbpicau=2027-01-11-05_61400147fd4cb6133d3a67f17fb8c347",
+          "height": 315,
+          "origin_size": 126484,
+          "wth_mid_loc": 0.28125,
+          "jump_url": "",
+          "lottie_type": 0,
+          "width": 560,
+          "post_id": 154313493344,
+          "dynamic_pic": "https://tiebapic.baidu.com/forum/wh%3D960%2C180%3Bq%3D80%3Bg%3D0/sign=f31ac1743ef0f736d8ab44083c659f28/3261a38b87d6277fc651c5336e381f30e824fcdf.jpg?tbpicau=2027-01-11-05_a430a3c42b9dc80547c30747aaffef7f",
+          "is_long_pic": 0,
+          "hth_mid_loc": 0.5
+        }
+      ],
+      "thread_type": 0,
+      "fid": 155829,
+      "first_post_id": 154313493344,
+      "create_time": 1798602870,
+      "is_book_chapter": 0,
+      "is_partial_visible": 0,
+      "is_good": 0,
+      "log_param": [
+        {
+          "key": "fid",
+          "value": "155829"
+        },
+        {
+          "key": "tid",
+          "value": "11351779381"
+        },
+        {
+          "key": "card_type",
+          "value": "normal"
+        },
+        {
+          "key": "params",
+          "value": "{\"pic_num\":\"1\"}"
+        }
+      ],
+      "agree": {
+        "agree_num": 2,
+        "has_agree": 0,
+        "agree_type": 0,
+        "disagree_num": 0,
+        "diff_agree_num": 2
+      },
+      "is_highlight": 0,
+      "robot_thread_type": 0,
+      "tid": 11351779381,
+      "is_novel_reward": 0,
+      "dislike_info": [
+        {
+          "dislike_reason": "质量不佳",
+          "dislike_id": 110
+        },
+        {
+          "dislike_id": 111,
+          "dislike_reason": "过时了"
+        },
+        {
+          "dislike_reason": "不感兴趣",
+          "dislike_id": 112
+        }
+      ],
+      "is_god": 0,
+      "feed_nid": "4871886047228675398",
+      "view_num": 160
+    },
+    {
+      "agree": {
+        "agree_num": 0,
+        "has_agree": 0,
+        "agree_type": 0,
+        "disagree_num": 0,
+        "diff_agree_num": 0
+      },
+      "view_num": 98,
+      "abstract": [
+        {
+          "type": 0,
+          "text": "很多人用GPT只是为了向百度一样询问问题，其实完全可以把它当成私人编程老师。让它逐行讲解代码、分析报错原因、优化编程思路，还能根据你的专业定制实战项目。配合Codex，甚至可以直接在电脑上编写、运行和调试程序，特别适合理工科学生学习编程和辅助科研。 "
+        }
+      ],
+      "is_protal": 0,
+      "is_bub": 0,
+      "is_partial_visible": 0,
+      "is_meizhi": 0,
+      "media": [
+        {
+          "guide_text": "",
+          "lottie_type": 0,
+          "height": 315,
+          "dynamic_pic": "https://tiebapic.baidu.com/forum/wh%3D960%2C106%3Bq%3D80%3Bg%3D0/sign=a799412b47e93901565785374ddc78d6/fc340b23dd54564e49181d32f5de9c82d1584f19.jpg?tbpicau=2027-01-11-05_9f02e3cebf919c06afd4e9e2f0452ff5",
+          "is_long_pic": 0,
+          "type": 3,
+          "width": 560,
+          "origin_pic": "https://tiebapic.baidu.com/forum/pic/item/fc340b23dd54564e49181d32f5de9c82d1584f19.jpg?tbpicau=2027-01-11-05_81b07921355c365f637607f66e13367d",
+          "wth_mid_loc": 0.28125,
+          "hth_mid_loc": 0.5,
+          "big_pic": "https://tiebapic.baidu.com/forum/wh%3D960%2C106%3Bq%3D80%3Bg%3D0/sign=a799412b47e93901565785374ddc78d6/fc340b23dd54564e49181d32f5de9c82d1584f19.jpg?tbpicau=2027-01-11-05_9f02e3cebf919c06afd4e9e2f0452ff5",
+          "origin_size": 230678,
+          "post_id": 154315262226,
+          "show_original_btn": 1,
+          "jump_url": "",
+          "src_pic": "https://tiebapic.baidu.com/forum/w%3D1920%3Bq%3D100/sign=69f71c994af431adbcd24730790697de/fc340b23dd54564e49181d32f5de9c82d1584f19.jpg?tbpicau=2027-01-11-05_2f74fd38a1f15ce6cd6687c31365dfd4"
+        },
+        {
+          "type": 3,
+          "is_long_pic": 0,
+          "wth_mid_loc": 0.28125,
+          "jump_url": "",
+          "guide_text": "",
+          "big_pic": "https://tiebapic.baidu.com/forum/wh%3D960%2C106%3Bq%3D80%3Bg%3D0/sign=e741ed04fe0e7bec238f0be8191e9509/e32e9058d109b3de42c21d638abf6c81800a4c19.jpg?tbpicau=2027-01-11-05_04fd608936c525b94857fff5d81829d4",
+          "src_pic": "https://tiebapic.baidu.com/forum/w%3D1920%3Bq%3D100/sign=efed07d430094b36db921fe491fc47a8/e32e9058d109b3de42c21d638abf6c81800a4c19.jpg?tbpicau=2027-01-11-05_c130b87ec5fc8e7a0e5a0b3d701f0903",
+          "origin_pic": "https://tiebapic.baidu.com/forum/pic/item/e32e9058d109b3de42c21d638abf6c81800a4c19.jpg?tbpicau=2027-01-11-05_701cc985fc63b396d0086d1025b724ff",
+          "origin_size": 133358,
+          "lottie_type": 0,
+          "show_original_btn": 1,
+          "hth_mid_loc": 0.5,
+          "width": 560,
+          "height": 315,
+          "post_id": 154315262226,
+          "dynamic_pic": "https://tiebapic.baidu.com/forum/wh%3D960%2C106%3Bq%3D80%3Bg%3D0/sign=e741ed04fe0e7bec238f0be8191e9509/e32e9058d109b3de42c21d638abf6c81800a4c19.jpg?tbpicau=2027-01-11-05_04fd608936c525b94857fff5d81829d4"
+        }
+      ],
+      "meizhi_pic": "",
+      "last_read_pid": 0,
+      "share_num": 0,
+      "nid": "12471610194667790167",
+      "thread_types": 1040,
+      "agree_num": 0,
+      "first_post_content": [
+        {
+          "type": 0,
+          "text": "很多人用GPT只是为了向百度一样询问问题，其实完全可以把它当成私人编程老师。让它逐行讲解代码、分析报错原因、优化编程思路，还能根据你的专业定制实战项目。配合Codex，甚至可以直接在电脑上编写、运行和调试程序，特别适合理工科学生学习编程和辅助科研。"
+        },
+        {
+          "cdn_src": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60%3Bg%3D0/sign=760b1d2835f082022d92933d7bc08ad0/fc340b23dd54564e49181d32f5de9c82d1584f19.jpg?tbpicau=2027-01-11-05_225c1bc5520f23f1ae34fa8a4d6c621c",
+          "origin_src": "https://tiebapic.baidu.com/forum/pic/item/fc340b23dd54564e49181d32f5de9c82d1584f19.jpg?tbpicau=2027-01-11-05_81b07921355c365f637607f66e13367d",
+          "is_long_pic": 0,
+          "type": 3,
+          "bsize": "560,315",
+          "big_cdn_src": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D60/sign=eaed07d430094b36db9217eb93f70de4/fc340b23dd54564e49181d32f5de9c82d1584f19.jpg?tbpicau=2027-01-11-05_687ad6ffb1c43f017f76c8e0855286c3",
+          "origin_size": 230678,
+          "show_original_btn": 1,
+          "cdn_src_active": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=0be2c0cf77adcbef01347c049c945fe0/fc340b23dd54564e49181d32f5de9c82d1584f19.jpg?tbpicau=2027-01-11-05_f777aed5386c2f1590217cc6afccdf96"
+        },
+        {
+          "origin_size": 133358,
+          "is_long_pic": 0,
+          "cdn_src_active": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=15afba320d36acaf59e094fe4ce2fc2d/e32e9058d109b3de42c21d638abf6c81800a4c19.jpg?tbpicau=2027-01-11-05_2f1fca8005a3e8f330f48db24afc5041",
+          "type": 3,
+          "big_cdn_src": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D60/sign=9576609468dda3cc0be4b42631d2483c/e32e9058d109b3de42c21d638abf6c81800a4c19.jpg?tbpicau=2027-01-11-05_4cb167ecd0357f3fdc240ba1804c9936",
+          "origin_src": "https://tiebapic.baidu.com/forum/pic/item/e32e9058d109b3de42c21d638abf6c81800a4c19.jpg?tbpicau=2027-01-11-05_701cc985fc63b396d0086d1025b724ff",
+          "show_original_btn": 1,
+          "bsize": "560,315",
+          "cdn_src": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60%3Bg%3D0/sign=5c429694e20f4bfb8cd09c56337409cd/e32e9058d109b3de42c21d638abf6c81800a4c19.jpg?tbpicau=2027-01-11-05_658e464b5e902a646f892c2f8015e8d4"
+        }
+      ],
+      "is_tiebaplus_ad": "0",
+      "is_notice": 0,
+      "thread_type": 0,
+      "first_post_id": 154315262226,
+      "recom_source": "200101",
+      "is_excellent_thread": 0,
+      "last_time_int": 1798633117,
+      "is_top": 0,
+      "author": {},
+      "create_time": 1798633117,
+      "is_novel_thank": 0,
+      "title": "如何利用GPT快速提高Python编程水平",
+      "is_bakan": 0,
+      "is_voice_thread": 0,
+      "is_membertop": 0,
+      "is_novel_reward": 0,
+      "recom_reason": "",
+      "top_thread_set_time": 0,
+      "reply_num": 0,
+      "last_time": "12-30",
+      "is_god": 0,
+      "tiebaplus_cant_delete": 0,
+      "fid": 155829,
+      "dislike_info": [
+        {
+          "dislike_reason": "质量不佳",
+          "dislike_id": 110
+        },
+        {
+          "dislike_reason": "过时了",
+          "dislike_id": 111
+        },
+        {
+          "dislike_reason": "不感兴趣",
+          "dislike_id": 112
+        }
+      ],
+      "rich_abstract": [
+        {
+          "type": 0,
+          "text": "很多人用GPT只是为了向百度一样询问问题，其实完全可以把它当成私人编程老师。让它逐行讲解代码、分析报错原因、优化编程思路，还能根据你的专业定制实战项目。配合Codex，甚至可以直接在电脑上编写、运行和调试程序，特别适合理工科学生学习编程和辅助科研。"
+        },
+        {
+          "cdn_src_active": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=0be2c0cf77adcbef01347c049c945fe0/fc340b23dd54564e49181d32f5de9c82d1584f19.jpg?tbpicau=2027-01-11-05_f777aed5386c2f1590217cc6afccdf96",
+          "cdn_src": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60%3Bg%3D0/sign=760b1d2835f082022d92933d7bc08ad0/fc340b23dd54564e49181d32f5de9c82d1584f19.jpg?tbpicau=2027-01-11-05_225c1bc5520f23f1ae34fa8a4d6c621c",
+          "big_cdn_src": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D60/sign=eaed07d430094b36db9217eb93f70de4/fc340b23dd54564e49181d32f5de9c82d1584f19.jpg?tbpicau=2027-01-11-05_687ad6ffb1c43f017f76c8e0855286c3",
+          "is_long_pic": 0,
+          "show_original_btn": 1,
+          "type": 3,
+          "bsize": "560,315",
+          "origin_src": "https://tiebapic.baidu.com/forum/pic/item/fc340b23dd54564e49181d32f5de9c82d1584f19.jpg?tbpicau=2027-01-11-05_81b07921355c365f637607f66e13367d",
+          "origin_size": 230678
+        },
+        {
+          "cdn_src": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60%3Bg%3D0/sign=5c429694e20f4bfb8cd09c56337409cd/e32e9058d109b3de42c21d638abf6c81800a4c19.jpg?tbpicau=2027-01-11-05_658e464b5e902a646f892c2f8015e8d4",
+          "origin_size": 133358,
+          "is_long_pic": 0,
+          "cdn_src_active": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=15afba320d36acaf59e094fe4ce2fc2d/e32e9058d109b3de42c21d638abf6c81800a4c19.jpg?tbpicau=2027-01-11-05_2f1fca8005a3e8f330f48db24afc5041",
+          "bsize": "560,315",
+          "big_cdn_src": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D60/sign=9576609468dda3cc0be4b42631d2483c/e32e9058d109b3de42c21d638abf6c81800a4c19.jpg?tbpicau=2027-01-11-05_4cb167ecd0357f3fdc240ba1804c9936",
+          "origin_src": "https://tiebapic.baidu.com/forum/pic/item/e32e9058d109b3de42c21d638abf6c81800a4c19.jpg?tbpicau=2027-01-11-05_701cc985fc63b396d0086d1025b724ff",
+          "show_original_btn": 1,
+          "type": 3
+        }
+      ],
+      "id": 11353403038,
+      "recom_weight": "0.86678411288084",
+      "forum_info": {
+        "is_liked": 0,
+        "member_num": 487947,
+        "post_num": 1994056,
+        "theme_color": {
+          "day": {
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "272D3A",
+            "common_color": "272D3A"
+          },
+          "night": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3"
+          },
+          "dark": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "EAEAEA"
+          }
+        },
+        "slogan": "python学习交流基地。",
+        "id": 155829,
+        "name": "python",
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg"
+      },
+      "robot_thread_type": 0,
+      "log_param": [
+        {
+          "value": "155829",
+          "key": "fid"
+        },
+        {
+          "key": "tid",
+          "value": "11353403038"
+        },
+        {
+          "key": "card_type",
+          "value": "normal"
+        },
+        {
+          "key": "params",
+          "value": "{\"pic_num\":\"2\"}"
+        }
+      ],
+      "media_num": [
+        {
+          "pic": 2
+        }
+      ],
+      "is_ntitle": 0,
+      "author_id": 1711717325,
+      "is_xiuxiu_thread": 0,
+      "tid": 11353403038,
+      "is_activity": 0,
+      "is_highlight": 0,
+      "is_vote": 0,
+      "is_book_chapter": 0,
+      "is_novel": 0,
+      "cheak_repeat": 1,
+      "ab_tag": "normal",
+      "thread_share_link": "https://tieba.baidu.com/p/11353403038",
+      "feed_nid": "4637913129877622975",
+      "is_good": 0,
+      "comment_num": 0
+    },
+    {
+      "comment_num": 0,
+      "is_book_chapter": 0,
+      "recom_source": "200101",
+      "dislike_info": [
+        {
+          "dislike_reason": "质量不佳",
+          "dislike_id": 110
+        },
+        {
+          "dislike_reason": "过时了",
+          "dislike_id": 111
+        },
+        {
+          "dislike_reason": "不感兴趣",
+          "dislike_id": 112
+        }
+      ],
+      "agree_num": 400,
+      "feed_nid": "4554909085576599335",
+      "is_activity": 0,
+      "meizhi_pic": "",
+      "fid": 155829,
+      "recom_reason": "",
+      "tid": 10172369060,
+      "rich_abstract": [
+        {
+          "type": 0,
+          "text": "我说的小白，是指非计算机科班的python初学者，因为我也是不是科班的，所以对小白的经历非常感同身受，以下是我的衷告：\n1，学习python不用花钱报课甚至不用看视频，随便找本书看就是了，搞不懂的地方问ai，运行出错了直接把报错丢给ai。因为python本身很简单，所以没必要报课被割韭菜，如果书看不懂说明不适合学这个。\n2，学习的时候不需要手动敲代码，效率太低了，直接在网上搜索教学用的代码示例粘贴进去就好了，初学者可能在敲代码的时候就会丧失兴趣，虽然每一本教科书都会建议你手动敲代码，但我真的不太认同。当然有人会反驳我说不敲代码怎么学会缩进和符号，我感觉就算粘贴够多自然也会了。\n3，不要对python抱有太大期望，举个例子，有人看了python的广告，觉得可以用python处理excel，从而提高工作效率。我可以明确告诉你，python压根做不到灵活处理excel，不论你把相关的库玩的多六，与其逼自己学python不如让老板升级信息管理系统，如果每天需要处理大量的excel，只能说明公司的信息管理系统太垃圾了，没必要卷自己。\n4，python太简单了没必要深入学习，我相信对于计算机科班的人来说，一天的时间他就能学会python。对于小白来说学到类和对象似乎就没必要学下去了，有兴趣的话可以转学c或者java了。我真的感觉python不适合作为小白学的第一门编程语言，python对于科班出身的人来说不用学，但是对于小白来说要想真正理解是很难的，学完了估计也是一个脚本小子，小白还不如直接学c语言算了"
+        },
+        {
+          "type": 2,
+          "text": "image_emoticon86",
+          "c": "吃瓜"
+        }
+      ],
+      "share_num": 5,
+      "nid": "12790783675705540452",
+      "last_time": "12-24",
+      "thread_types": 1024,
+      "author": {},
+      "is_partial_visible": 0,
+      "is_protal": 0,
+      "thread_type": 0,
+      "recom_weight": "0.76897969477999",
+      "top_thread_set_time": 0,
+      "id": 10172369060,
+      "is_ntitle": 0,
+      "tiebaplus_cant_delete": 0,
+      "log_param": [
+        {
+          "key": "fid",
+          "value": "155829"
+        },
+        {
+          "key": "tid",
+          "value": "10172369060"
+        },
+        {
+          "key": "card_type",
+          "value": "normal"
+        }
+      ],
+      "is_voice_thread": 0,
+      "is_novel_reward": 0,
+      "first_post_content": [
+        {
+          "type": 0,
+          "text": "我说的小白，是指非计算机科班的python初学者，因为我也是不是科班的，所以对小白的经历非常感同身受，以下是我的衷告：\n1，学习python不用花钱报课甚至不用看视频，随便找本书看就是了，搞不懂的地方问ai，运行出错了直接把报错丢给ai。因为python本身很简单，所以没必要报课被割韭菜，如果书看不懂说明不适合学这个。\n2，学习的时候不需要手动敲代码，效率太低了，直接在网上搜索教学用的代码示例粘贴进去就好了，初学者可能在敲代码的时候就会丧失兴趣，虽然每一本教科书都会建议你手动敲代码，但我真的不太认同。当然有人会反驳我说不敲代码怎么学会缩进和符号，我感觉就算粘贴够多自然也会了。\n3，不要对python抱有太大期望，举个例子，有人看了python的广告，觉得可以用python处理excel，从而提高工作效率。我可以明确告诉你，python压根做不到灵活处理excel，不论你把相关的库玩的多六，与其逼自己学python不如让老板升级信息管理系统，如果每天需要处理大量的excel，只能说明公司的信息管理系统太垃圾了，没必要卷自己。\n4，python太简单了没必要深入学习，我相信对于计算机科班的人来说，一天的时间他就能学会python。对于小白来说学到类和对象似乎就没必要学下去了，有兴趣的话可以转学c或者java了。我真的感觉python不适合作为小白学的第一门编程语言，python对于科班出身的人来说不用学，但是对于小白来说要想真正理解是很难的，学完了估计也是一个脚本小子，小白还不如直接学c语言算了"
+        },
+        {
+          "type": 2,
+          "text": "image_emoticon86",
+          "c": "吃瓜"
+        }
+      ],
+      "thread_share_link": "https://tieba.baidu.com/p/10172369060",
+      "forum_info": {
+        "slogan": "python学习交流基地。",
+        "id": 155829,
+        "name": "python",
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg",
+        "is_liked": 0,
+        "member_num": 487947,
+        "post_num": 1994056,
+        "theme_color": {
+          "day": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "272D3A"
+          },
+          "night": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3"
+          },
+          "dark": {
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "EAEAEA",
+            "common_color": "272D3A"
+          }
+        }
+      },
+      "is_highlight": 0,
+      "view_num": 141312,
+      "create_time": 1761840403,
+      "author_id": 3171734344,
+      "ab_tag": "normal",
+      "is_excellent_thread": 0,
+      "title": "对小白的衷告",
+      "last_time_int": 1798115532,
+      "agree": {
+        "has_agree": 0,
+        "agree_type": 0,
+        "disagree_num": 3,
+        "diff_agree_num": 397,
+        "agree_num": 400
+      },
+      "is_top": 0,
+      "is_good": 0,
+      "is_notice": 0,
+      "is_god": 0,
+      "is_bakan": 0,
+      "abstract": [
+        {
+          "type": 0,
+          "text": "我说的小白，是指非计算机科班的python初学者，因为我也是不是科班的，所以对小白的经历非常感同身受，以下是我的衷告： 1，学习python不用花钱报课甚至不用看视频，随便找本书看就是了，搞不懂的地方问ai，运行出错了直接把报错丢给ai。因为python本身很简单，所以没必要报课被割韭菜，如果书看不懂说明不适合学这个。 2，学习的时候不需要手动敲代码，效率太低了，直接在网上搜索教学用的代码示例粘贴进去就好了，初学者可能在敲代码的时"
+        }
+      ],
+      "is_bub": 0,
+      "first_post_id": 152799994410,
+      "is_membertop": 0,
+      "is_novel_thank": 0,
+      "robot_thread_type": 0,
+      "reply_num": 135,
+      "is_meizhi": 0,
+      "cheak_repeat": 1,
+      "is_xiuxiu_thread": 0,
+      "last_read_pid": 0,
+      "is_tiebaplus_ad": "0",
+      "is_vote": 0,
+      "is_novel": 0,
+      "t_share_img": "https://tiebapic.baidu.com/forum/pic/item/2f738bd4b31c8701317ebafe617f9e2f0608ffda.jpg?tbpicau=2027-01-11-05_85cf4a8cdcd28fb68915ece51bb62a78"
+    },
+    {
+      "tid": 11085110384,
+      "title": "有没有和我一样零基础学Python的 认识下",
+      "is_membertop": 0,
+      "is_partial_visible": 0,
+      "is_god": 0,
+      "dislike_info": [
+        {
+          "dislike_reason": "质量不佳",
+          "dislike_id": 110
+        },
+        {
+          "dislike_id": 111,
+          "dislike_reason": "过时了"
+        },
+        {
+          "dislike_reason": "不感兴趣",
+          "dislike_id": 112
+        }
+      ],
+      "is_excellent_thread": 0,
+      "is_good": 0,
+      "meizhi_pic": "",
+      "ab_tag": "normal",
+      "is_tiebaplus_ad": "0",
+      "last_time_int": 1798632807,
+      "is_notice": 0,
+      "top_thread_set_time": 0,
+      "is_ntitle": 0,
+      "feed_nid": "4989355649197454881",
+      "id": 11085110384,
+      "is_activity": 0,
+      "recom_weight": "0.69762609176047",
+      "thread_share_link": "https://tieba.baidu.com/p/11085110384",
+      "last_read_pid": 0,
+      "is_xiuxiu_thread": 0,
+      "last_time": "12-30",
+      "thread_types": 1024,
+      "is_voice_thread": 0,
+      "comment_num": 0,
+      "is_novel_thank": 0,
+      "forum_info": {
+        "theme_color": {
+          "day": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "272D3A"
+          },
+          "night": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3"
+          },
+          "dark": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "EAEAEA"
+          }
+        },
+        "slogan": "python学习交流基地。",
+        "id": 155829,
+        "name": "python",
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg",
+        "is_liked": 0,
+        "member_num": 487947,
+        "post_num": 1994056
+      },
+      "nid": "12351933671264230369",
+      "is_highlight": 0,
+      "reply_num": 43,
+      "is_meizhi": 0,
+      "cheak_repeat": 1,
+      "view_num": 994,
+      "author": {},
+      "fid": 155829,
+      "is_bub": 0,
+      "first_post_id": 154008415739,
+      "is_top": 0,
+      "is_protal": 0,
+      "abstract": [
+        {
+          "type": 0,
+          "text": ""
+        }
+      ],
+      "is_bakan": 0,
+      "is_novel": 0,
+      "is_vote": 0,
+      "thread_type": 71,
+      "create_time": 1791381301,
+      "is_book_chapter": 0,
+      "agree_num": 28,
+      "author_id": 6972402007,
+      "is_novel_reward": 0,
+      "recom_reason": "",
+      "agree": {
+        "diff_agree_num": 28,
+        "agree_num": 28,
+        "has_agree": 0,
+        "agree_type": 0,
+        "disagree_num": 0
+      },
+      "share_num": 0,
+      "robot_thread_type": 0,
+      "log_param": [
+        {
+          "key": "fid",
+          "value": "155829"
+        },
+        {
+          "key": "tid",
+          "value": "11085110384"
+        },
+        {
+          "key": "card_type",
+          "value": "normal"
+        }
+      ],
+      "recom_source": "200101",
+      "wonderful_post_info": "11条热评",
+      "tiebaplus_cant_delete": 0
+    },
+    {
+      "create_time": 1793372122,
+      "is_membertop": 0,
+      "thread_types": 1040,
+      "media": [
+        {
+          "jump_url": "",
+          "height": 746,
+          "origin_size": 5134475,
+          "origin_pic": "https://tiebapic.baidu.com/forum/pic/item/ba4440a7d933c895c29a767c971373f0830200b5.jpg?tbpicau=2027-01-11-05_6dd6f17aa9aaaf8657ddef0bd19f887f",
+          "is_long_pic": 0,
+          "hth_mid_loc": 0.56421568627451,
+          "src_pic": "https://tiebapic.baidu.com/forum/w%3D1920%3Bq%3D100/sign=2397fe28d3cad1c8d0bbf82e4d0e5c78/ba4440a7d933c895c29a767c971373f0830200b5.jpg?tbpicau=2027-01-11-05_0b26d4a714d060f585af8fa32af930ae",
+          "width": 560,
+          "wth_mid_loc": 0.5,
+          "guide_text": "",
+          "post_id": 154089049528,
+          "dynamic_pic": "https://tiebapic.baidu.com/forum/w%3D320%3Bq%3D80%3Bg%3D0/sign=42e4fda01fee3d6d22c681c9732d1c1f/ba4440a7d933c895c29a767c971373f0830200b5.jpg?tbpicau=2027-01-11-05_53c461f71ca9f9e4d480a67b74023f7c",
+          "show_original_btn": 1,
+          "lottie_type": 0,
+          "type": 3,
+          "big_pic": "https://tiebapic.baidu.com/forum/w%3D320%3Bq%3D80%3Bg%3D0/sign=42e4fda01fee3d6d22c681c9732d1c1f/ba4440a7d933c895c29a767c971373f0830200b5.jpg?tbpicau=2027-01-11-05_53c461f71ca9f9e4d480a67b74023f7c"
+        }
+      ],
+      "media_num": [
+        {
+          "pic": 1
+        }
+      ],
+      "tid": 11151994489,
+      "is_bakan": 0,
+      "rich_abstract": [
+        {
+          "type": 0,
+          "text": "以前我还不懂什么叫if、else嵌套多层的屎山代码，知道今天自己动手尝试了之后我才明白这是什么意思，我自己都看晕了"
+        },
+        {
+          "text": "image_emoticon30",
+          "c": "惊哭",
+          "type": 2
+        },
+        {
+          "type": 3,
+          "show_original_btn": 1,
+          "origin_size": 5134475,
+          "is_long_pic": 0,
+          "cdn_src_active": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=36c64efd97c8a786be2a480c5732b800/ba4440a7d933c895c29a767c971373f0830200b5.jpg?tbpicau=2027-01-11-05_9622d020838fa06f087f533bbd327050",
+          "bsize": "560,746",
+          "cdn_src": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60%3Bg%3D0/sign=4a37e65a13fbb2fb342b5a107f715199/ba4440a7d933c895c29a767c971373f0830200b5.jpg?tbpicau=2027-01-11-05_94404865ca6a40130694d750f47ea49a",
+          "big_cdn_src": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D60/sign=c2117cb18f177f3e1034f00b40f44afa/ba4440a7d933c895c29a767c971373f0830200b5.jpg?tbpicau=2027-01-11-05_6b5ba790c0678a9f2c668f3ee8e5a7b1",
+          "origin_src": "https://tiebapic.baidu.com/forum/pic/item/ba4440a7d933c895c29a767c971373f0830200b5.jpg?tbpicau=2027-01-11-05_6dd6f17aa9aaaf8657ddef0bd19f887f"
+        }
+      ],
+      "is_ntitle": 0,
+      "agree_num": 100,
+      "is_tiebaplus_ad": "0",
+      "top_thread_set_time": 0,
+      "id": 11151994489,
+      "is_protal": 0,
+      "is_notice": 0,
+      "title": "学习编程之后我才明白什么叫屎山",
+      "last_time": "12-28",
+      "agree": {
+        "has_agree": 0,
+        "agree_type": 0,
+        "disagree_num": 2,
+        "diff_agree_num": 98,
+        "agree_num": 100
+      },
+      "first_post_id": 154089049528,
+      "author_id": 6662212379,
+      "is_novel": 0,
+      "is_xiuxiu_thread": 0,
+      "is_activity": 0,
+      "abstract": [
+        {
+          "type": 0,
+          "text": "以前我还不懂什么叫if、else嵌套多层的屎山代码，知道今天自己动手尝试了之后我才明白这是什么意思，我自己都看晕了 "
+        }
+      ],
+      "meizhi_pic": "",
+      "view_num": 5056,
+      "recom_reason": "",
+      "robot_thread_type": 0,
+      "recom_weight": "0.48786965211126",
+      "is_partial_visible": 0,
+      "thread_share_link": "https://tieba.baidu.com/p/11151994489",
+      "log_param": [
+        {
+          "key": "fid",
+          "value": "155829"
+        },
+        {
+          "key": "tid",
+          "value": "11151994489"
+        },
+        {
+          "key": "card_type",
+          "value": "normal"
+        },
+        {
+          "key": "params",
+          "value": "{\"pic_num\":\"1\"}"
+        }
+      ],
+      "feed_nid": "4891799474114036885",
+      "author": {},
+      "recom_source": "200101",
+      "forum_info": {
+        "post_num": 1994056,
+        "theme_color": {
+          "day": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "272D3A"
+          },
+          "night": {
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3",
+            "common_color": "272D3A"
+          },
+          "dark": {
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "EAEAEA",
+            "common_color": "272D3A"
+          }
+        },
+        "slogan": "python学习交流基地。",
+        "id": 155829,
+        "name": "python",
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg",
+        "is_liked": 0,
+        "member_num": 487947
+      },
+      "is_novel_reward": 0,
+      "fid": 155829,
+      "tiebaplus_cant_delete": 0,
+      "thread_type": 0,
+      "ab_tag": "normal",
+      "dislike_info": [
+        {
+          "dislike_reason": "质量不佳",
+          "dislike_id": 110
+        },
+        {
+          "dislike_reason": "过时了",
+          "dislike_id": 111
+        },
+        {
+          "dislike_id": 112,
+          "dislike_reason": "不感兴趣"
+        }
+      ],
+      "is_excellent_thread": 0,
+      "is_top": 0,
+      "is_vote": 0,
+      "nid": "13566554099249911240",
+      "reply_num": 33,
+      "cheak_repeat": 1,
+      "is_god": 0,
+      "is_bub": 0,
+      "share_num": 1,
+      "is_highlight": 0,
+      "first_post_content": [
+        {
+          "type": 0,
+          "text": "以前我还不懂什么叫if、else嵌套多层的屎山代码，知道今天自己动手尝试了之后我才明白这是什么意思，我自己都看晕了"
+        },
+        {
+          "type": 2,
+          "text": "image_emoticon30",
+          "c": "惊哭"
+        },
+        {
+          "type": 3,
+          "bsize": "560,746",
+          "cdn_src": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60%3Bg%3D0/sign=4a37e65a13fbb2fb342b5a107f715199/ba4440a7d933c895c29a767c971373f0830200b5.jpg?tbpicau=2027-01-11-05_94404865ca6a40130694d750f47ea49a",
+          "is_long_pic": 0,
+          "cdn_src_active": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=36c64efd97c8a786be2a480c5732b800/ba4440a7d933c895c29a767c971373f0830200b5.jpg?tbpicau=2027-01-11-05_9622d020838fa06f087f533bbd327050",
+          "big_cdn_src": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D60/sign=c2117cb18f177f3e1034f00b40f44afa/ba4440a7d933c895c29a767c971373f0830200b5.jpg?tbpicau=2027-01-11-05_6b5ba790c0678a9f2c668f3ee8e5a7b1",
+          "origin_src": "https://tiebapic.baidu.com/forum/pic/item/ba4440a7d933c895c29a767c971373f0830200b5.jpg?tbpicau=2027-01-11-05_6dd6f17aa9aaaf8657ddef0bd19f887f",
+          "origin_size": 5134475,
+          "show_original_btn": 1
+        }
+      ],
+      "is_good": 0,
+      "is_novel_thank": 0,
+      "last_read_pid": 0,
+      "comment_num": 0,
+      "is_book_chapter": 0,
+      "last_time_int": 1798463045,
+      "is_meizhi": 0,
+      "is_voice_thread": 0
+    },
+    {
+      "is_voice_thread": 0,
+      "author_id": 5422242871,
+      "title": "迷茫贴，希望有人能帮助解答",
+      "is_notice": 0,
+      "first_post_content": [
+        {
+          "type": 0,
+          "text": "本人目前研二，学了python和sql的基础语法，最近在学习机器学习，这段时间越来越感觉这些东西靠着ai许愿就可以完成，不知道是否学这些东西有用，以及后面如果要精通python，是直接一边问ai让他给我出题，还是直接开始做项目"
+        }
+      ],
+      "reply_num": 22,
+      "last_time_int": 1798570662,
+      "is_bakan": 0,
+      "recom_source": "200101",
+      "recom_reason": "",
+      "dislike_info": [
+        {
+          "dislike_reason": "质量不佳",
+          "dislike_id": 110
+        },
+        {
+          "dislike_id": 111,
+          "dislike_reason": "过时了"
+        },
+        {
+          "dislike_reason": "不感兴趣",
+          "dislike_id": 112
+        }
+      ],
+      "robot_thread_type": 0,
+      "is_top": 0,
+      "is_protal": 0,
+      "agree_num": 2,
+      "is_partial_visible": 0,
+      "forum_info": {
+        "is_liked": 0,
+        "member_num": 487947,
+        "post_num": 1994056,
+        "theme_color": {
+          "night": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3"
+          },
+          "dark": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "EAEAEA"
+          },
+          "day": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "272D3A"
+          }
+        },
+        "slogan": "python学习交流基地。",
+        "id": 155829,
+        "name": "python",
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg"
+      },
+      "last_time": "12-30",
+      "comment_num": 0,
+      "is_tiebaplus_ad": "0",
+      "tiebaplus_cant_delete": 0,
+      "feed_nid": "4969646568205500874",
+      "is_meizhi": 0,
+      "first_post_id": 154305898260,
+      "last_read_pid": 0,
+      "ab_tag": "normal",
+      "id": 11344264462,
+      "is_activity": 0,
+      "is_novel": 0,
+      "is_novel_reward": 0,
+      "agree": {
+        "agree_num": 2,
+        "has_agree": 0,
+        "agree_type": 0,
+        "disagree_num": 0,
+        "diff_agree_num": 2
+      },
+      "thread_types": 1024,
+      "is_book_chapter": 0,
+      "thread_share_link": "https://tieba.baidu.com/p/11344264462",
+      "is_excellent_thread": 0,
+      "abstract": [
+        {
+          "type": 0,
+          "text": "本人目前研二，学了python和sql的基础语法，最近在学习机器学习，这段时间越来越感觉这些东西靠着ai许愿就可以完成，不知道是否学这些东西有用，以及后面如果要精通python，是直接一边问ai让他给我出题，还是直接开始做项目"
+        }
+      ],
+      "fid": 155829,
+      "is_novel_thank": 0,
+      "tid": 11344264462,
+      "is_good": 0,
+      "recom_weight": "0.41346931047192",
+      "cheak_repeat": 1,
+      "nid": "12783794028745987072",
+      "log_param": [
+        {
+          "key": "fid",
+          "value": "155829"
+        },
+        {
+          "value": "11344264462",
+          "key": "tid"
+        },
+        {
+          "key": "card_type",
+          "value": "normal"
+        }
+      ],
+      "is_vote": 0,
+      "rich_abstract": [
+        {
+          "type": 0,
+          "text": "本人目前研二，学了python和sql的基础语法，最近在学习机器学习，这段时间越来越感觉这些东西靠着ai许愿就可以完成，不知道是否学这些东西有用，以及后面如果要精通python，是直接一边问ai让他给我出题，还是直接开始做项目"
+        }
+      ],
+      "share_num": 0,
+      "is_xiuxiu_thread": 0,
+      "author": {},
+      "thread_type": 0,
+      "create_time": 1798446988,
+      "top_thread_set_time": 0,
+      "is_ntitle": 0,
+      "is_membertop": 0,
+      "meizhi_pic": "",
+      "is_bub": 0,
+      "view_num": 223,
+      "is_god": 0,
+      "is_highlight": 0
+    },
+    {
+      "share_num": 0,
+      "robot_thread_type": 0,
+      "is_vote": 0,
+      "fid": 155829,
+      "first_post_id": 154257909870,
+      "is_book_chapter": 0,
+      "rich_abstract": [
+        {
+          "type": 0,
+          "text": "0基础，想自学python 有没有大神指点一下呀"
+        },
+        {
+          "type": 2,
+          "text": "image_emoticon134",
+          "c": "文字啊"
+        }
+      ],
+      "is_highlight": 0,
+      "is_excellent_thread": 0,
+      "last_time_int": 1798522114,
+      "abstract": [
+        {
+          "type": 0,
+          "text": "0基础，想自学python 有没有大神指点一下呀"
+        }
+      ],
+      "is_bub": 0,
+      "is_novel_reward": 0,
+      "last_read_pid": 0,
+      "agree_num": 5,
+      "is_xiuxiu_thread": 0,
+      "top_thread_set_time": 0,
+      "is_protal": 0,
+      "is_voice_thread": 0,
+      "is_notice": 0,
+      "author_id": 7078064315,
+      "cheak_repeat": 1,
+      "author": {},
+      "comment_num": 0,
+      "recom_reason": "",
+      "dislike_info": [
+        {
+          "dislike_reason": "质量不佳",
+          "dislike_id": 110
+        },
+        {
+          "dislike_reason": "过时了",
+          "dislike_id": 111
+        },
+        {
+          "dislike_reason": "不感兴趣",
+          "dislike_id": 112
+        }
+      ],
+      "is_meizhi": 0,
+      "thread_type": 0,
+      "ab_tag": "normal",
+      "is_god": 0,
+      "thread_share_link": "https://tieba.baidu.com/p/11298813711",
+      "log_param": [
+        {
+          "key": "fid",
+          "value": "155829"
+        },
+        {
+          "key": "tid",
+          "value": "11298813711"
+        },
+        {
+          "key": "card_type",
+          "value": "normal"
+        }
+      ],
+      "is_top": 0,
+      "is_bakan": 0,
+      "is_novel_thank": 0,
+      "first_post_content": [
+        {
+          "type": 0,
+          "text": "0基础，想自学python 有没有大神指点一下呀"
+        },
+        {
+          "type": 2,
+          "text": "image_emoticon134",
+          "c": "文字啊"
+        }
+      ],
+      "thread_types": 1024,
+      "recom_source": "200101",
+      "reply_num": 14,
+      "is_ntitle": 0,
+      "is_novel": 0,
+      "agree": {
+        "disagree_num": 0,
+        "diff_agree_num": 5,
+        "agree_num": 5,
+        "has_agree": 0,
+        "agree_type": 0
+      },
+      "nid": "12564025457119637831",
+      "is_activity": 0,
+      "is_membertop": 0,
+      "view_num": 350,
+      "last_time": "12-29",
+      "meizhi_pic": "",
+      "tiebaplus_cant_delete": 0,
+      "tid": 11298813711,
+      "is_good": 0,
+      "forum_info": {
+        "slogan": "python学习交流基地。",
+        "id": 155829,
+        "name": "python",
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg",
+        "is_liked": 0,
+        "member_num": 487947,
+        "post_num": 1994056,
+        "theme_color": {
+          "dark": {
+            "font_color": "EAEAEA",
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg"
+          },
+          "day": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "272D3A"
+          },
+          "night": {
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3",
+            "common_color": "272D3A"
+          }
+        }
+      },
+      "is_tiebaplus_ad": "0",
+      "feed_nid": "5192685903520814573",
+      "id": 11298813711,
+      "is_partial_visible": 0,
+      "title": "小白一个",
+      "create_time": 1797389106,
+      "recom_weight": "0.39463319419901"
+    },
+    {
+      "title": "感觉自己要完蛋了，怎么办",
+      "reply_num": 73,
+      "view_num": 11580,
+      "is_voice_thread": 0,
+      "is_ntitle": 0,
+      "is_partial_visible": 0,
+      "tiebaplus_cant_delete": 0,
+      "is_bakan": 0,
+      "recom_source": "200101",
+      "feed_nid": "5352148916842573065",
+      "tid": 11157781816,
+      "is_meizhi": 0,
+      "last_read_pid": 0,
+      "log_param": [
+        {
+          "key": "fid",
+          "value": "155829"
+        },
+        {
+          "key": "tid",
+          "value": "11157781816"
+        },
+        {
+          "key": "card_type",
+          "value": "normal"
+        }
+      ],
+      "is_vote": 0,
+      "share_num": 1,
+      "wonderful_post_info": "38条热评",
+      "is_xiuxiu_thread": 0,
+      "robot_thread_type": 0,
+      "is_protal": 0,
+      "comment_num": 0,
+      "is_membertop": 0,
+      "rich_abstract": [
+        {
+          "type": 0,
+          "text": "我是本科土木专业的，是这样，我自己其实就会点python语法、sql语法，会刷力扣100题。什么框架架构、linux我完全没概念。\n然后两周前我通过面试时坑蒙拐骗，进入了一家，银行外包公司，做python开发。\n本来我是觉得只要有ai在手，codex在手，我工作应该能应付，我一开始真的这么想。但是我没想到，真正的开发，比我想的好像要复杂很多？\n因为各大银行全是内网私密环境，所以我远程人家的部署代码里，完全用不了agent，是隔离外网的。\n刚入职进来，就交接老员工留下的工作，没人带，没人培训，没人教，我感觉没人把我当成是今年刚毕业的大学生。刚来一周就已经被领导骂过不知道几次：“我怎么感觉跟你说话很费劲呢？”、“这是很简单的事情啊？”……\n然后下周我要去外地的银行，部署项目。但是，有一个很简单的问题我不会，那就是，啥是部署项目？好像不是写写脚本就行？我听说要搭框架，什么@app.route这样的，用的flask框架。银行那边说到时候先在数据库测试，这都啥跟啥啊，项目怎么跟人家的数据库搞一块？还是只是导入excel就行了？\n然后反正就脑子很乱，我不知道到时候上了人家银行那，会闹出什么样的笑话。我感觉我可能要两周内离职了，这个项目约定的是11月中旬搞定，我要是搞不定，感觉就完蛋了"
+        }
+      ],
+      "agree": {
+        "disagree_num": 0,
+        "diff_agree_num": 460,
+        "agree_num": 460,
+        "has_agree": 0,
+        "agree_type": 0
+      },
+      "is_god": 0,
+      "is_excellent_thread": 0,
+      "top_thread_set_time": 0,
+      "id": 11157781816,
+      "create_time": 1793546945,
+      "is_book_chapter": 0,
+      "first_post_content": [
+        {
+          "type": 0,
+          "text": "我是本科土木专业的，是这样，我自己其实就会点python语法、sql语法，会刷力扣100题。什么框架架构、linux我完全没概念。\n然后两周前我通过面试时坑蒙拐骗，进入了一家，银行外包公司，做python开发。\n本来我是觉得只要有ai在手，codex在手，我工作应该能应付，我一开始真的这么想。但是我没想到，真正的开发，比我想的好像要复杂很多？\n因为各大银行全是内网私密环境，所以我远程人家的部署代码里，完全用不了agent，是隔离外网的。\n刚入职进来，就交接老员工留下的工作，没人带，没人培训，没人教，我感觉没人把我当成是今年刚毕业的大学生。刚来一周就已经被领导骂过不知道几次：“我怎么感觉跟你说话很费劲呢？”、“这是很简单的事情啊？”……\n然后下周我要去外地的银行，部署项目。但是，有一个很简单的问题我不会，那就是，啥是部署项目？好像不是写写脚本就行？我听说要搭框架，什么@app.route这样的，用的flask框架。银行那边说到时候先在数据库测试，这都啥跟啥啊，项目怎么跟人家的数据库搞一块？还是只是导入excel就行了？\n然后反正就脑子很乱，我不知道到时候上了人家银行那，会闹出什么样的笑话。我感觉我可能要两周内离职了，这个项目约定的是11月中旬搞定，我要是搞不定，感觉就完蛋了"
+        }
+      ],
+      "is_highlight": 0,
+      "thread_types": 1024,
+      "author": {},
+      "is_tiebaplus_ad": "0",
+      "thread_type": 71,
+      "is_novel_thank": 0,
+      "agree_num": 460,
+      "first_post_id": 154096186329,
+      "dislike_info": [
+        {
+          "dislike_reason": "质量不佳",
+          "dislike_id": 110
+        },
+        {
+          "dislike_reason": "过时了",
+          "dislike_id": 111
+        },
+        {
+          "dislike_reason": "不感兴趣",
+          "dislike_id": 112
+        }
+      ],
+      "last_time": "12-17",
+      "is_top": 0,
+      "forum_info": {
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg",
+        "is_liked": 0,
+        "member_num": 487947,
+        "post_num": 1994056,
+        "theme_color": {
+          "day": {
+            "font_color": "272D3A",
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg"
+          },
+          "night": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3"
+          },
+          "dark": {
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "EAEAEA",
+            "common_color": "272D3A"
+          }
+        },
+        "slogan": "python学习交流基地。",
+        "id": 155829,
+        "name": "python"
+      },
+      "last_time_int": 1797519086,
+      "is_activity": 0,
+      "is_notice": 0,
+      "abstract": [
+        {
+          "type": 0,
+          "text": "我是本科土木专业的，是这样，我自己其实就会点python语法、sql语法，会刷力扣100题。什么框架架构、linux我完全没概念。 然后两周前我通过面试时坑蒙拐骗，进入了一家，银行外包公司，做python开发。 本来我是觉得只要有ai在手，codex在手，我工作应该能应付，我一开始真的这么想。但是我没想到，真正的开发，比我想的好像要复杂很多？ 因为各大银行全是内网私密环境，所以我远程人家的部署代码里，完全用不了agent，是隔离外网的。 刚入职进来"
+        }
+      ],
+      "is_novel_reward": 0,
+      "cheak_repeat": 1,
+      "is_good": 0,
+      "recom_reason": "",
+      "fid": 155829,
+      "is_novel": 0,
+      "ab_tag": "normal",
+      "nid": "12902379166779468977",
+      "meizhi_pic": "",
+      "is_bub": 0,
+      "author_id": 4681251208,
+      "recom_weight": "0.3735211736359",
+      "thread_share_link": "https://tieba.baidu.com/p/11157781816"
+    },
+    {
+      "last_time_int": 1797942303,
+      "is_vote": 0,
+      "is_protal": 0,
+      "thread_type": 0,
+      "nid": "12243867896001489626",
+      "reply_num": 3,
+      "agree": {
+        "agree_num": 2,
+        "has_agree": 0,
+        "agree_type": 0,
+        "disagree_num": 0,
+        "diff_agree_num": 2
+      },
+      "recom_reason": "",
+      "is_tiebaplus_ad": "0",
+      "feed_nid": "4395018246461698702",
+      "author_id": 6081434568,
+      "is_novel": 0,
+      "log_param": [
+        {
+          "value": "155829",
+          "key": "fid"
+        },
+        {
+          "key": "tid",
+          "value": "11311121771"
+        },
+        {
+          "key": "card_type",
+          "value": "normal"
+        },
+        {
+          "key": "params",
+          "value": "{\"pic_num\":\"2\"}"
+        }
+      ],
+      "last_time": "12-22",
+      "is_partial_visible": 0,
+      "is_voice_thread": 0,
+      "is_novel_thank": 0,
+      "recom_weight": "0.36310878838513",
+      "dislike_info": [
+        {
+          "dislike_reason": "质量不佳",
+          "dislike_id": 110
+        },
+        {
+          "dislike_reason": "过时了",
+          "dislike_id": 111
+        },
+        {
+          "dislike_reason": "不感兴趣",
+          "dislike_id": 112
+        }
+      ],
+      "is_ntitle": 0,
+      "share_num": 0,
+      "is_highlight": 0,
+      "view_num": 186,
+      "meizhi_pic": "",
+      "is_xiuxiu_thread": 0,
+      "thread_types": 1040,
+      "is_membertop": 0,
+      "cheak_repeat": 1,
+      "media": [
+        {
+          "is_long_pic": 0,
+          "show_original_btn": 1,
+          "wth_mid_loc": 0.5,
+          "width": 560,
+          "origin_pic": "https://tiebapic.baidu.com/forum/pic/item/6c99d52a6059252dad96f40e729b033b5ab5b99c.jpg?tbpicau=2027-01-11-05_ee7e05afa066afdddb9f199c6240750c",
+          "origin_size": 84325,
+          "post_id": 154270410783,
+          "type": 3,
+          "src_pic": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D100/sign=63f08d359ff9d72a17641c1be4115909/6c99d52a6059252dad96f40e729b033b5ab5b99c.jpg?tbpicau=2027-01-11-05_08ea3c7699d6ba8b9b9c971c25c66137",
+          "jump_url": "",
+          "guide_text": "",
+          "lottie_type": 0,
+          "big_pic": "https://tiebapic.baidu.com/forum/w%3D106%3Bq%3D80%3Bg%3D0/sign=4d1482e5cbb1cb133e693813eb6f2773/6c99d52a6059252dad96f40e729b033b5ab5b99c.jpg?tbpicau=2027-01-11-05_cc5068b29357c42bdc6387ef846e5444",
+          "height": 594,
+          "dynamic_pic": "https://tiebapic.baidu.com/forum/w%3D106%3Bq%3D80%3Bg%3D0/sign=4d1482e5cbb1cb133e693813eb6f2773/6c99d52a6059252dad96f40e729b033b5ab5b99c.jpg?tbpicau=2027-01-11-05_cc5068b29357c42bdc6387ef846e5444",
+          "hth_mid_loc": 0.50779816513761
+        },
+        {
+          "height": 496,
+          "show_original_btn": 1,
+          "guide_text": "",
+          "big_pic": "https://tiebapic.baidu.com/forum/wh%3D960%2C106%3Bq%3D80%3Bg%3D0/sign=6b6375d6cc13632715b8ca3aa7bf8cdd/624a6259252dd42a5288e8a1453b5bb5c8eab89c.jpg?tbpicau=2027-01-11-05_4c221f25671c99e322f196f9e302912d",
+          "src_pic": "https://tiebapic.baidu.com/forum/w%3D1920%3Bq%3D100/sign=36b4b23c5b950a7b75354acd38e159a8/624a6259252dd42a5288e8a1453b5bb5c8eab89c.jpg?tbpicau=2027-01-11-05_4075676cdc19531d520bba5aaa66e8f3",
+          "width": 560,
+          "origin_pic": "https://tiebapic.baidu.com/forum/pic/item/624a6259252dd42a5288e8a1453b5bb5c8eab89c.jpg?tbpicau=2027-01-11-05_8482bc3a9f830e5d1b1eec86539b1e3a",
+          "post_id": 154270410783,
+          "hth_mid_loc": 0.5,
+          "is_long_pic": 0,
+          "jump_url": "",
+          "type": 3,
+          "origin_size": 77558,
+          "dynamic_pic": "https://tiebapic.baidu.com/forum/wh%3D960%2C106%3Bq%3D80%3Bg%3D0/sign=6b6375d6cc13632715b8ca3aa7bf8cdd/624a6259252dd42a5288e8a1453b5bb5c8eab89c.jpg?tbpicau=2027-01-11-05_4c221f25671c99e322f196f9e302912d",
+          "wth_mid_loc": 0.44948377581121,
+          "lottie_type": 0
+        }
+      ],
+      "is_bub": 0,
+      "first_post_id": 154270410783,
+      "is_god": 0,
+      "abstract": [
+        {
+          "type": 0,
+          "text": "舅舅孩子吧 "
+        }
+      ],
+      "fid": 155829,
+      "ab_tag": "normal",
+      "top_thread_set_time": 0,
+      "is_notice": 0,
+      "is_book_chapter": 0,
+      "first_post_content": [
+        {
+          "type": 0,
+          "text": "舅舅孩子吧"
+        },
+        {
+          "type": 3,
+          "big_cdn_src": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D60/sign=6429d64144087bf47dec5befc2e82611/6c99d52a6059252dad96f40e729b033b5ab5b99c.jpg?tbpicau=2027-01-11-05_920b9f0076a18dec48b43884d0757fc0",
+          "origin_src": "https://tiebapic.baidu.com/forum/pic/item/6c99d52a6059252dad96f40e729b033b5ab5b99c.jpg?tbpicau=2027-01-11-05_ee7e05afa066afdddb9f199c6240750c",
+          "origin_size": 84325,
+          "bsize": "560,594",
+          "cdn_src": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60%3Bg%3D0/sign=c58d805a72a85edffa8cfc21796f781e/6c99d52a6059252dad96f40e729b033b5ab5b99c.jpg?tbpicau=2027-01-11-05_b1951b980d571ca4c3cf57598c99507d",
+          "is_long_pic": 0,
+          "show_original_btn": 1,
+          "cdn_src_active": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=35b4b23c5b950a7b75354cc63aea13e4/6c99d52a6059252dad96f40e729b033b5ab5b99c.jpg?tbpicau=2027-01-11-05_3c183708f1178b56fed3b846c675d6e0"
+        },
+        {
+          "type": 3,
+          "origin_size": 77558,
+          "is_long_pic": 0,
+          "bsize": "560,496",
+          "cdn_src": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60%3Bg%3D0/sign=26dce89218df8db1bc2e7e663918ac69/624a6259252dd42a5288e8a1453b5bb5c8eab89c.jpg?tbpicau=2027-01-11-05_6167870e28337a6d1eaaf4bcc43e4809",
+          "big_cdn_src": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D60/sign=70c7de323df40ad115e4cbe5671760e2/624a6259252dd42a5288e8a1453b5bb5c8eab89c.jpg?tbpicau=2027-01-11-05_23c9fc6dce6abf8d503f49e6b19d2ba3",
+          "origin_src": "https://tiebapic.baidu.com/forum/pic/item/624a6259252dd42a5288e8a1453b5bb5c8eab89c.jpg?tbpicau=2027-01-11-05_8482bc3a9f830e5d1b1eec86539b1e3a",
+          "show_original_btn": 1,
+          "cdn_src_active": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=14bac1af4c7b02080cc93de352e283ee/624a6259252dd42a5288e8a1453b5bb5c8eab89c.jpg?tbpicau=2027-01-11-05_0f7e45d65010b7085681b9724261fd25"
+        }
+      ],
+      "rich_abstract": [
+        {
+          "type": 0,
+          "text": "舅舅孩子吧"
+        },
+        {
+          "cdn_src": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60%3Bg%3D0/sign=c58d805a72a85edffa8cfc21796f781e/6c99d52a6059252dad96f40e729b033b5ab5b99c.jpg?tbpicau=2027-01-11-05_b1951b980d571ca4c3cf57598c99507d",
+          "big_cdn_src": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D60/sign=6429d64144087bf47dec5befc2e82611/6c99d52a6059252dad96f40e729b033b5ab5b99c.jpg?tbpicau=2027-01-11-05_920b9f0076a18dec48b43884d0757fc0",
+          "origin_size": 84325,
+          "show_original_btn": 1,
+          "type": 3,
+          "bsize": "560,594",
+          "origin_src": "https://tiebapic.baidu.com/forum/pic/item/6c99d52a6059252dad96f40e729b033b5ab5b99c.jpg?tbpicau=2027-01-11-05_ee7e05afa066afdddb9f199c6240750c",
+          "is_long_pic": 0,
+          "cdn_src_active": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=35b4b23c5b950a7b75354cc63aea13e4/6c99d52a6059252dad96f40e729b033b5ab5b99c.jpg?tbpicau=2027-01-11-05_3c183708f1178b56fed3b846c675d6e0"
+        },
+        {
+          "is_long_pic": 0,
+          "show_original_btn": 1,
+          "cdn_src_active": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60/sign=14bac1af4c7b02080cc93de352e283ee/624a6259252dd42a5288e8a1453b5bb5c8eab89c.jpg?tbpicau=2027-01-11-05_0f7e45d65010b7085681b9724261fd25",
+          "bsize": "560,496",
+          "origin_src": "https://tiebapic.baidu.com/forum/pic/item/624a6259252dd42a5288e8a1453b5bb5c8eab89c.jpg?tbpicau=2027-01-11-05_8482bc3a9f830e5d1b1eec86539b1e3a",
+          "big_cdn_src": "https://tiebapic.baidu.com/forum/w%3D960%3Bq%3D60/sign=70c7de323df40ad115e4cbe5671760e2/624a6259252dd42a5288e8a1453b5bb5c8eab89c.jpg?tbpicau=2027-01-11-05_23c9fc6dce6abf8d503f49e6b19d2ba3",
+          "origin_size": 77558,
+          "type": 3,
+          "cdn_src": "https://tiebapic.baidu.com/forum/w%3D720%3Bq%3D60%3Bg%3D0/sign=26dce89218df8db1bc2e7e663918ac69/624a6259252dd42a5288e8a1453b5bb5c8eab89c.jpg?tbpicau=2027-01-11-05_6167870e28337a6d1eaaf4bcc43e4809"
+        }
+      ],
+      "tid": 11311121771,
+      "is_good": 0,
+      "is_activity": 0,
+      "media_num": [
+        {
+          "pic": 2
+        }
+      ],
+      "create_time": 1797666846,
+      "last_read_pid": 0,
+      "agree_num": 2,
+      "forum_info": {
+        "id": 155829,
+        "name": "python",
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg",
+        "is_liked": 0,
+        "member_num": 487947,
+        "post_num": 1994056,
+        "theme_color": {
+          "night": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3"
+          },
+          "dark": {
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "EAEAEA",
+            "common_color": "272D3A"
+          },
+          "day": {
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "272D3A",
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342"
+          }
+        },
+        "slogan": "python学习交流基地。"
+      },
+      "id": 11311121771,
+      "is_top": 0,
+      "author": {},
+      "comment_num": 0,
+      "recom_source": "200101",
+      "tiebaplus_cant_delete": 0,
+      "is_excellent_thread": 0,
+      "robot_thread_type": 0,
+      "title": "大佬们这个怎么办呀",
+      "is_bakan": 0,
+      "is_meizhi": 0,
+      "is_novel_reward": 0,
+      "thread_share_link": "https://tieba.baidu.com/p/11311121771"
+    },
+    {
+      "is_membertop": 0,
+      "is_novel": 0,
+      "is_highlight": 0,
+      "log_param": [
+        {
+          "key": "fid",
+          "value": "155829"
+        },
+        {
+          "key": "tid",
+          "value": "11269931354"
+        },
+        {
+          "key": "card_type",
+          "value": "normal"
+        }
+      ],
+      "thread_type": 0,
+      "is_novel_thank": 0,
+      "is_tiebaplus_ad": "0",
+      "is_xiuxiu_thread": 0,
+      "recom_source": "200101",
+      "recom_reason": "",
+      "last_time": "12-27",
+      "is_vote": 0,
+      "is_activity": 0,
+      "author": {},
+      "meizhi_pic": "",
+      "is_book_chapter": 0,
+      "feed_nid": "4734911190740747774",
+      "comment_num": 0,
+      "first_post_id": 154227052272,
+      "agree": {
+        "disagree_num": 0,
+        "diff_agree_num": 3,
+        "agree_num": 3,
+        "has_agree": 0,
+        "agree_type": 0
+      },
+      "top_thread_set_time": 0,
+      "forum_info": {
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg",
+        "is_liked": 0,
+        "member_num": 487947,
+        "post_num": 1994056,
+        "theme_color": {
+          "day": {
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "272D3A"
+          },
+          "night": {
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3",
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342"
+          },
+          "dark": {
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "EAEAEA",
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342"
+          }
+        },
+        "slogan": "python学习交流基地。",
+        "id": 155829,
+        "name": "python"
+      },
+      "is_top": 0,
+      "is_ntitle": 0,
+      "author_id": 827965967,
+      "ab_tag": "normal",
+      "is_good": 0,
+      "is_partial_visible": 0,
+      "share_num": 0,
+      "reply_num": 41,
+      "nid": "12934570187181810641",
+      "is_bakan": 0,
+      "is_novel_reward": 0,
+      "robot_thread_type": 0,
+      "is_meizhi": 0,
+      "fid": 155829,
+      "last_read_pid": 0,
+      "tiebaplus_cant_delete": 0,
+      "id": 11269931354,
+      "cheak_repeat": 1,
+      "is_god": 0,
+      "rich_abstract": [
+        {
+          "type": 0,
+          "text": "我大学不是学这个的 但是我很喜欢也在自学 想要搞副业赚点钱 可以吗"
+        }
+      ],
+      "thread_share_link": "https://tieba.baidu.com/p/11269931354",
+      "view_num": 654,
+      "is_voice_thread": 0,
+      "is_notice": 0,
+      "create_time": 1796704274,
+      "tid": 11269931354,
+      "thread_types": 1024,
+      "is_bub": 0,
+      "dislike_info": [
+        {
+          "dislike_reason": "质量不佳",
+          "dislike_id": 110
+        },
+        {
+          "dislike_id": 111,
+          "dislike_reason": "过时了"
+        },
+        {
+          "dislike_reason": "不感兴趣",
+          "dislike_id": 112
+        }
+      ],
+      "title": "自学py想做点副业赚钱可以吗",
+      "abstract": [
+        {
+          "text": "我大学不是学这个的 但是我很喜欢也在自学 想要搞副业赚点钱 可以吗",
+          "type": 0
+        }
+      ],
+      "recom_weight": "0.36058918054926",
+      "first_post_content": [
+        {
+          "type": 0,
+          "text": "我大学不是学这个的 但是我很喜欢也在自学 想要搞副业赚点钱 可以吗"
+        }
+      ],
+      "last_time_int": 1798386254,
+      "is_protal": 0,
+      "agree_num": 3,
+      "is_excellent_thread": 0
+    },
+    {
+      "first_post_id": 153989541132,
+      "thread_share_link": "https://tieba.baidu.com/p/11070012547",
+      "log_param": [
+        {
+          "key": "fid",
+          "value": "155829"
+        },
+        {
+          "key": "tid",
+          "value": "11070012547"
+        },
+        {
+          "key": "card_type",
+          "value": "normal"
+        }
+      ],
+      "reply_num": 10,
+      "author": {},
+      "last_read_pid": 0,
+      "cheak_repeat": 1,
+      "is_partial_visible": 0,
+      "is_xiuxiu_thread": 0,
+      "is_protal": 0,
+      "author_id": 17596406302953,
+      "is_book_chapter": 0,
+      "recom_source": "200101",
+      "ab_tag": "normal",
+      "is_novel_thank": 0,
+      "rich_abstract": [
+        {
+          "type": 0,
+          "text": "我是一个大一在校的大学生，我想用课余时间学python，可是网上的教程眼花缭乱，我不知道该怎么选择。\n大一新生想趁课余学Python，网上教程太多挑花眼了，蹲蹲大家亲测有用的入门资源✨，感谢各位大佬带飞🥹"
+        }
+      ],
+      "forum_info": {
+        "post_num": 1994056,
+        "theme_color": {
+          "night": {
+            "dark_color": "262B38",
+            "light_color": "2D3342",
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "D3D3D3",
+            "common_color": "272D3A"
+          },
+          "dark": {
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "EAEAEA",
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342"
+          },
+          "day": {
+            "pattern_image": "https://imgsrc.baidu.com/forum/pic/item/00a8540828381f3028c4e2d1a6014c086f06f075.jpg",
+            "font_color": "272D3A",
+            "common_color": "272D3A",
+            "dark_color": "262B38",
+            "light_color": "2D3342"
+          }
+        },
+        "slogan": "python学习交流基地。",
+        "id": 155829,
+        "name": "python",
+        "avatar": "https://imgsrc.baidu.com/forum/pic/item/9c16fdfaaf51f3deb83af6a99feef01f3b297976.jpg",
+        "is_liked": 0,
+        "member_num": 487947
+      },
+      "view_num": 673,
+      "abstract": [
+        {
+          "type": 0,
+          "text": "我是一个大一在校的大学生，我想用课余时间学python，可是网上的教程眼花缭乱，我不知道该怎么选择。 大一新生想趁课余学Python，网上教程太多挑花眼了，蹲蹲大家亲测有用的入门资源✨，感谢各位大佬带飞🥹"
+        }
+      ],
+      "create_time": 1790873918,
+      "is_highlight": 0,
+      "share_num": 0,
+      "is_novel": 0,
+      "recom_reason": "",
+      "is_god": 0,
+      "feed_nid": "4762277507051983844",
+      "id": 11070012547,
+      "is_voice_thread": 0,
+      "meizhi_pic": "",
+      "fid": 155829,
+      "is_ntitle": 0,
+      "first_post_content": [
+        {
+          "type": 0,
+          "text": "我是一个大一在校的大学生，我想用课余时间学python，可是网上的教程眼花缭乱，我不知道该怎么选择。\n大一新生想趁课余学Python，网上教程太多挑花眼了，蹲蹲大家亲测有用的入门资源✨，感谢各位大佬带飞🥹"
+        }
+      ],
+      "robot_thread_type": 0,
+      "title": "求靠谱Python入门教程推荐",
+      "thread_types": 1024,
+      "is_vote": 0,
+      "is_notice": 0,
+      "is_tiebaplus_ad": "0",
+      "tiebaplus_cant_delete": 0,
+      "last_time": "12-29",
+      "is_bakan": 0,
+      "is_meizhi": 0,
+      "recom_weight": "0.35488755640554",
+      "is_bub": 0,
+      "agree_num": 16,
+      "is_good": 0,
+      "is_membertop": 0,
+      "dislike_info": [
+        {
+          "dislike_id": 110,
+          "dislike_reason": "质量不佳"
+        },
+        {
+          "dislike_id": 111,
+          "dislike_reason": "过时了"
+        },
+        {
+          "dislike_reason": "不感兴趣",
+          "dislike_id": 112
+        }
+      ],
+      "top_thread_set_time": 0,
+      "is_excellent_thread": 0,
+      "tid": 11070012547,
+      "last_time_int": 1798521824,
+      "is_top": 0,
+      "is_activity": 0,
+      "thread_type": 0,
+      "is_novel_reward": 0,
+      "comment_num": 0,
+      "agree": {
+        "has_agree": 0,
+        "agree_type": 0,
+        "disagree_num": 0,
+        "diff_agree_num": 16,
+        "agree_num": 16
+      },
+      "nid": "12134223118989230625"
+    }
+  ],
+  "smart_frs_type": 2,
+  "game_default_tab_id": 1,
+  "video_auto_play": 0,
+  "show_adsense": 2,
+  "voice_room_config": 0,
+  "is_member_broadcast_forum": 0,
+  "nav_tab_info": {
+    "tab": [
+      {
+        "tab_name": "热门",
+        "tab_url": "",
+        "is_general_tab": 0,
+        "net_tab_type": 2,
+        "tab_id": 1,
+        "tab_type": 13
+      },
+      {
+        "tab_id": 503,
+        "tab_type": 14,
+        "tab_name": "最新",
+        "tab_url": "",
+        "is_general_tab": 0,
+        "net_tab_type": 1,
+        "sort_menu": [
+          {
+            "text": "回复",
+            "source_id": 0
+          },
+          {
+            "text": "发布",
+            "source_id": 1
+          }
+        ]
+      },
+      {
+        "sort_menu": [
+          {
+            "text": "回复",
+            "source_id": 0
+          },
+          {
+            "text": "发布",
+            "source_id": 1
+          }
+        ],
+        "tab_id": 463439,
+        "tab_type": 100,
+        "tab_name": "视频",
+        "tab_url": "",
+        "is_general_tab": 1,
+        "net_tab_type": 3
+      },
+      {
+        "net_tab_type": 1,
+        "tab_id": 301,
+        "tab_type": 12,
+        "tab_name": "吧主推荐",
+        "tab_url": "",
+        "is_general_tab": 0
+      },
+      {
+        "tab_name": "吧友互助",
+        "tab_url": "",
+        "is_general_tab": 1,
+        "net_tab_type": 3,
+        "sort_menu": [
+          {
+            "source_id": 0,
+            "text": "回复"
+          },
+          {
+            "text": "发布",
+            "source_id": 1
+          }
+        ],
+        "tab_id": 2117910,
+        "tab_type": 15
+      },
+      {
+        "tab_name": "吧友好物",
+        "tab_url": "",
+        "is_general_tab": 1,
+        "net_tab_type": 3,
+        "sort_menu": [
+          {
+            "text": "回复",
+            "source_id": 0
+          },
+          {
+            "text": "发布",
+            "source_id": 1
+          }
+        ],
+        "tab_id": 273313,
+        "tab_type": 3
+      }
+    ],
+    "menu": [
+      {
+        "tab_id": 7,
+        "tab_type": 13,
+        "tab_name": "智能排序",
+        "tab_url": ""
+      },
+      {
+        "tab_type": 14,
+        "tab_name": "回复时间排序",
+        "tab_url": "",
+        "tab_id": 2
+      },
+      {
+        "tab_name": "发布时间排序",
+        "tab_url": "",
+        "tab_id": 3,
+        "tab_type": 14
+      }
+    ]
+  },
+  "frs_star": {
+    "has_frs_star": 0
+  },
+  "page": {
+    "cur_good_id": 0,
+    "page_size": 30,
+    "offset": 0,
+    "current_page": 1,
+    "total_count": 84811,
+    "total_page": 2828,
+    "has_more": 1,
+    "has_prev": 0
+  },
+  "anti": {
+    "ifpost": 0,
+    "forbid_info": "登录后才能发贴哦~",
+    "vcode_stat": 0,
+    "multi_delthread": 1,
+    "block_stat": 0,
+    "hide_stat": 0,
+    "voice_message": "哎呀，三级以上才能发语音，速速升级吧",
+    "poll_message": "",
+    "tbs": "02151cb9da301b5b1798694280",
+    "ifposta": 0,
+    "del_thread_text": [
+      {
+        "text_id": 1,
+        "text_info": "恶意刷屏"
+      },
+      {
+        "text_id": 2,
+        "text_info": "不友善言论"
+      },
+      {
+        "text_info": "色情低俗",
+        "text_id": 3
+      },
+      {
+        "text_id": 4,
+        "text_info": "违法信息"
+      },
+      {
+        "text_id": 5,
+        "text_info": "散布广告"
+      },
+      {
+        "text_info": "违反自设吧规",
+        "text_id": 6
+      }
+    ],
+    "poll_level": 0,
+    "block_pop_info": {
+      "ok_info": "我知道了",
+      "ahead_type": 1,
+      "appeal_status": 0,
+      "appeal_msg": "",
+      "can_post": 0,
+      "block_info": "抱歉，您暂时无发贴权限。",
+      "ahead_info": "",
+      "ahead_url": ""
+    },
+    "forbid_flag": 1,
+    "days_tofree": 0,
+    "has_chance": 1,
+    "ifvoice": 1,
+    "ifxiaoying": ""
+  },
+  "activityhead": {},
+  "sort_type": 3,
+  "need_log": 0,
+  "error_code": 0,
+  "user": {
+    "no_un": 0,
+    "type": 0,
+    "userhide": 0,
+    "appeal_thread_popover": "",
+    "is_login": 0,
+    "id": 0,
+    "name": "",
+    "name_show": "",
+    "balv": {
+      "is_black": 0,
+      "is_block": 0,
+      "days_tofree": 0
+    },
+    "is_manager": 0
+  }
+}
