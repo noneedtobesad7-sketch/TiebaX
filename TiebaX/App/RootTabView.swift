@@ -27,6 +27,9 @@ enum AppTab: Hashable {
 struct RootTabView: View {
     @EnvironmentObject private var account: AccountStore
     @StateObject private var tabBar = TabBarChrome()
+    @StateObject private var homeFeed = HomeFeedModel()
+    @StateObject private var forumSessions = ForumSessionStore()
+    @StateObject private var threadSessions = ThreadSessionStore()
     @State private var tab: AppTab = {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-snapshotSearch") { return .search }
@@ -47,6 +50,9 @@ struct RootTabView: View {
             }
         }
         .environment(\.tabBarChrome, tabBar)
+        .environmentObject(homeFeed)
+        .environmentObject(forumSessions)
+        .environmentObject(threadSessions)
         .transaction { transaction in
             if ProcessInfo.processInfo.arguments.contains("-disableAnimations") {
                 transaction.disablesAnimations = true
@@ -95,18 +101,24 @@ struct RootTabView: View {
 
     private var legacyTabs: some View {
         ZStack(alignment: .bottom) {
-            Group {
-                switch tab {
-                case .home:
-                    NavigationStack { HomeView(drawerOpen: $drawerOpen, forumToOpen: $drawerForum) }
-                case .hot:
-                    NavigationStack { HotListView() }
-                case .search:
-                    NavigationStack { SearchView() }
-                case .favorites:
-                    NavigationStack { FavoritesView() }
-                case .me:
-                    NavigationStack { AccountHomeView() }
+            ZStack {
+                NavigationStack { HomeView(drawerOpen: $drawerOpen, forumToOpen: $drawerForum) }
+                    .opacity(tab == .home ? 1 : 0)
+                    .allowsHitTesting(tab == .home)
+                    .accessibilityHidden(tab != .home)
+                if tab != .home {
+                    switch tab {
+                    case .home:
+                        EmptyView()
+                    case .hot:
+                        NavigationStack { HotListView() }
+                    case .search:
+                        NavigationStack { SearchView() }
+                    case .favorites:
+                        NavigationStack { FavoritesView() }
+                    case .me:
+                        NavigationStack { AccountHomeView() }
+                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
