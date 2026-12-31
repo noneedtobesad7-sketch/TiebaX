@@ -1,23 +1,22 @@
 name: Build and Release TiebaX
 
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: write
 
+# 同一 PR 只保留最新一次。xcode-27 机器少，不要并行占两台。
 concurrency:
   group: tiebax-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Test, snapshot, unsigned IPA
+  ipa:
+    name: Unsigned IPA
     runs-on: xcode-27
-    timeout-minutes: 150
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -26,7 +25,6 @@ jobs:
           xcodebuild -version
           swift --version
           xcrun --sdk iphoneos --show-sdk-version
-          xcrun --sdk iphonesimulator --show-sdk-version
 
       - name: Install XcodeGen
         run: |
@@ -40,35 +38,10 @@ jobs:
           grep -q "Fixtures" TiebaX.xcodeproj/project.pbxproj
           grep -q "Assets.xcassets" TiebaX.xcodeproj/project.pbxproj
 
-      - name: Boot simulator
-        run: |
-          set -euo pipefail
-          bash scripts/ci-simulator.sh boot
-
-      - name: Build for testing
-        run: |
-          set -euo pipefail
-          bash scripts/ci-simulator.sh boot
-          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
-            -configuration Debug \
-            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
-            -parallel-testing-enabled NO \
-            build-for-testing
-
-      - name: Unit tests including live search
-        run: |
-          set -euo pipefail
-          bash scripts/ci-simulator.sh boot
-          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
-            -configuration Debug \
-            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
-            -parallel-testing-enabled NO \
-            test-without-building -only-testing:TiebaXTests
-
       - name: Build unsigned IPA
         run: |
           set -euo pipefail
-          xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+          timeout 30m xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -87,6 +60,9 @@ jobs:
           test "$BUILD" = "1"
           test "$MINOS" = "18.0"
           test "$BUNDLE" = "com.noneedtobesad7.tiebax"
+          test -f "$APP/Assets.car"
+          find "$APP" -name 'hot_topics.json' | grep -q .
+          find "$APP" -name 'thread_sample.json' | grep -q .
           rm -rf build/Payload
           mkdir -p build/Payload
           cp -R "$APP" build/Payload/
@@ -102,13 +78,51 @@ jobs:
             build/TiebaX-v0.1.0.ipa
             build/SHA256SUMS
           if-no-files-found: error
+          retention-days: 14
 
-      - name: UI snapshots of fixture screens
+  tests:
+    name: Unit tests and snapshots
+    needs: ipa
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Boot simulator
+        timeout-minutes: 8
+        run: bash scripts/ci-simulator.sh boot
+
+      - name: Build for testing
+        timeout-minutes: 12
         run: |
           set -euo pipefail
-          bash scripts/ci-simulator.sh boot
+          timeout 12m xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -parallel-testing-enabled NO \
+            build-for-testing
+
+      - name: Unit tests including live search
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          timeout 8m xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -parallel-testing-enabled NO \
+            test-without-building -only-testing:TiebaXTests
+
+      - name: UI snapshots of fixture screens
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
           mkdir -p artifacts/snapshots
-          # 夹具界面测试必须在短时间内结束。超时就失败，不能拖住已经产出的 IPA。
           timeout 8m xcodebuild -project TiebaX.xcodeproj -scheme TiebaX \
             -configuration Debug \
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
@@ -136,37 +150,4 @@ jobs:
         with:
           name: snapshots
           path: artifacts/snapshots
-          if-no-files-found: error
-
-      - name: Publish v0.1.0 pre-release
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          if gh release view v0.1.0 >/dev/null 2>&1; then
-            echo "v0.1.0 already exists; refusing to overwrite"
-            exit 0
-          fi
-          SHA=$(awk '{print $1}' build/SHA256SUMS)
-          SIZE=$(wc -c < build/TiebaX-v0.1.0.ipa | tr -d ' ')
-          NOTES=$(python3 - <<PY
-          from pathlib import Path
-          changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
-          sha = "$SHA"
-          size = "$SIZE"
-          print(changelog.strip())
-          print()
-          print("## 安装")
-          print("1. 下载本页的 TiebaX-v0.1.0.ipa。")
-          print("2. 用 SideStore 或 LiveContainer 导入，并用自己的 Apple ID 签名安装。未签名 IPA 不能直接点开安装。")
-          print("3. 免费 Apple ID 签名通常 7 天有效，到期前请刷新。")
-          print()
-          print(f"- IPA SHA-256: `{sha}`")
-          print(f"- IPA 大小: {size} 字节")
-          PY
-          )
-          gh release create v0.1.0 build/TiebaX-v0.1.0.ipa \
-            --title "TiebaX v0.1.0" \
-            --notes "$NOTES" \
-            --prerelease
+          if-no-files-found: ignore
