@@ -93,7 +93,8 @@ enum TiebaMapper {
             shareCount: JSONValue.int(raw["share_num"] ?? raw["repost_num"]),
             viewCount: JSONValue.int(raw["view_num"] ?? raw["freq_num"]),
             postID: JSONValue.firstString(raw, ["first_post_id", "post_id", "pid"]),
-            hasAgreed: JSONValue.bool(JSONValue.object(raw["agree"])["has_agree"])
+            hasAgreed: JSONValue.bool(JSONValue.object(raw["agree"])["has_agree"]),
+            isTop: JSONValue.bool(raw["is_top"]) || JSONValue.int(raw["is_top"]) == 1
         )
     }
 

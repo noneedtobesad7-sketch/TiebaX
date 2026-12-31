@@ -42,6 +42,7 @@ struct UserView: View {
             }
         }
         .navigationTitle("用户")
+        .tracksTabBarScroll()
         .task { await load() }
     }
 

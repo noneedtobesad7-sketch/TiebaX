@@ -63,6 +63,7 @@ struct ThreadView: View {
             }
             .padding(.bottom, 72)
         }
+        .tracksTabBarScroll()
         .accessibilityIdentifier("threadScreen")
         .navigationTitle("帖子")
         .navigationBarTitleDisplayMode(.inline)
@@ -121,7 +122,7 @@ struct ThreadView: View {
                                 .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
                             OPBadge()
                         }
-                        ForumNameLink(name: thread?.forumName ?? "", font: .system(size: 14))
+                        ForumNameLink(name: thread?.forumName ?? "", font: .system(size: 13, weight: .semibold), pill: true)
                     }
                 }
                 Spacer()

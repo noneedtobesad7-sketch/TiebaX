@@ -69,6 +69,7 @@ struct ThreadSummary: Hashable, Identifiable, Codable {
     var viewCount: Int = 0
     var postID: String = ""
     var hasAgreed: Bool = false
+    var isTop: Bool = false
 
     var previewText: String {
         let text = abstract.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -77,7 +78,7 @@ struct ThreadSummary: Hashable, Identifiable, Codable {
 
     enum CodingKeys: String, CodingKey {
         case id, title, abstract, forumID, forumName, author, replyCount, likeCount, createdAt, media, isVideo
-        case shareCount, viewCount, postID, hasAgreed
+        case shareCount, viewCount, postID, hasAgreed, isTop
     }
 
     init(
@@ -95,7 +96,8 @@ struct ThreadSummary: Hashable, Identifiable, Codable {
         shareCount: Int = 0,
         viewCount: Int = 0,
         postID: String = "",
-        hasAgreed: Bool = false
+        hasAgreed: Bool = false,
+        isTop: Bool = false
     ) {
         self.id = id
         self.title = title
@@ -112,6 +114,7 @@ struct ThreadSummary: Hashable, Identifiable, Codable {
         self.viewCount = viewCount
         self.postID = postID
         self.hasAgreed = hasAgreed
+        self.isTop = isTop
     }
 
     init(from decoder: Decoder) throws {
@@ -131,6 +134,7 @@ struct ThreadSummary: Hashable, Identifiable, Codable {
         viewCount = try container.decodeIfPresent(Int.self, forKey: .viewCount) ?? 0
         postID = try container.decodeIfPresent(String.self, forKey: .postID) ?? ""
         hasAgreed = try container.decodeIfPresent(Bool.self, forKey: .hasAgreed) ?? false
+        isTop = try container.decodeIfPresent(Bool.self, forKey: .isTop) ?? false
     }
 
     func encode(to encoder: Encoder) throws {
@@ -150,6 +154,7 @@ struct ThreadSummary: Hashable, Identifiable, Codable {
         try container.encode(viewCount, forKey: .viewCount)
         try container.encode(postID, forKey: .postID)
         try container.encode(hasAgreed, forKey: .hasAgreed)
+        try container.encode(isTop, forKey: .isTop)
     }
 }
 

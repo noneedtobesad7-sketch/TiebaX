@@ -35,6 +35,7 @@ struct ForumView: View {
     @State private var mediaSession: MediaSession?
     @State private var tab = 0
     @State private var signMessage = ""
+    @State private var pinsExpanded = true
 
     var body: some View {
         ScrollView {
@@ -64,7 +65,36 @@ struct ForumView: View {
                 if let errorMessage, threads.isEmpty {
                     InlineErrorView(message: errorMessage) { Task { await load(reset: true) } }
                 }
-                ForEach(threads.filter { !blocks.blocks(thread: $0) && !settings.hides($0) }) { thread in
+                if tab == 0, !pinnedThreads.isEmpty {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) { pinsExpanded.toggle() }
+                    } label: {
+                        HStack {
+                            Text("置顶帖")
+                                .font(.system(size: 14, weight: .semibold))
+                            Text("\(pinnedThreads.count)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Image(systemName: pinsExpanded ? "chevron.up" : "chevron.down")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("pinnedToggle")
+                    if pinsExpanded {
+                        ForEach(pinnedThreads) { thread in
+                            TimelineRow(thread: thread) { items, index in
+                                mediaSession = MediaSession(items: items, index: index)
+                            }
+                            Divider()
+                        }
+                    }
+                }
+                ForEach(regularThreads) { thread in
                     TimelineRow(thread: thread) { items, index in
                         mediaSession = MediaSession(items: items, index: index)
                     }
@@ -78,6 +108,7 @@ struct ForumView: View {
             }
             .padding(.bottom, 72)
         }
+        .tracksTabBarScroll()
         .navigationTitle(name + "吧")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -147,6 +178,20 @@ struct ForumView: View {
             .padding(.horizontal, 16)
         }
         .padding(.bottom, 8)
+    }
+
+    private var visibleThreads: [ThreadSummary] {
+        threads.filter { !blocks.blocks(thread: $0) && !settings.hides($0) }
+    }
+
+    private var pinnedThreads: [ThreadSummary] {
+        var seen = Set<String>()
+        return visibleThreads.filter { $0.isTop && seen.insert($0.id).inserted }
+    }
+
+    private var regularThreads: [ThreadSummary] {
+        let pinned = Set(pinnedThreads.map(\.id))
+        return visibleThreads.filter { !pinned.contains($0.id) }
     }
 
     private func toggleFollow() async {

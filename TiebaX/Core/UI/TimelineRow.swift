@@ -23,19 +23,24 @@ struct TimelineRow: View {
                     openThread = true
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(thread.title)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(.primary)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            if thread.isTop {
+                                Text("置顶")
+                                    .font(.caption2.weight(.bold))
+                                    .padding(.horizontal, 5)
+                                    .padding(.vertical, 1)
+                                    .background(Color.orange.opacity(0.16))
+                                    .foregroundStyle(.orange)
+                                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                            }
+                            Text(thread.title)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(.primary)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         if !thread.previewText.isEmpty, thread.previewText != thread.title {
                             EmoticonText(text: thread.previewText, font: .system(size: 15), pointSize: 15, lineLimit: 4)
-                        }
-                        if !thread.media.isEmpty {
-                            MediaGrid(items: thread.media, opensOnTap: false) { index in
-                                onOpenMedia?(thread.media, index)
-                            }
-                            .padding(.vertical, 8)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -43,6 +48,14 @@ struct TimelineRow: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("threadLink-\(thread.id)")
+
+                if !thread.media.isEmpty {
+                    MediaGrid(items: thread.media, opensOnTap: true) { index in
+                        onOpenMedia?(thread.media, index)
+                    }
+                    .padding(.top, 10)
+                    .padding(.bottom, 4)
+                }
 
                 ThreadActionRow(thread: thread) {
                     openThread = true
@@ -58,7 +71,6 @@ struct TimelineRow: View {
                 .contentShape(Rectangle())
                 .onTapGesture { openThread = true }
         }
-        .contentShape(Rectangle())
         .navigationDestination(isPresented: $openThread) {
             ThreadView(threadID: thread.id, preview: thread)
         }

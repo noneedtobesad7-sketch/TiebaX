@@ -66,6 +66,7 @@ struct FavoritesView: View {
             }
         }
         .listStyle(.plain)
+        .tracksTabBarScroll()
     }
 
     private var historyList: some View {
@@ -91,6 +92,7 @@ struct FavoritesView: View {
             }
         }
         .listStyle(.plain)
+        .tracksTabBarScroll()
     }
 
     private var filteredArchives: [ArchiveRecord] {

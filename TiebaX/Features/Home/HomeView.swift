@@ -13,9 +13,13 @@ struct HomeView: View {
     @State private var page = 1
     @State private var hasMore = true
     @State private var isLoading = false
-    @State private var isRefreshing = false
+    @State private var pullDistance: CGFloat = 0
+    @State private var peakPull: CGFloat = 0
+    @State private var refreshLoading = false
     @State private var errorMessage: String?
     @State private var mediaSession: MediaSession?
+
+    private let refreshThreshold: CGFloat = 78
 
     enum HomeFeed: String, CaseIterable {
         case recommend = "推荐"
@@ -25,10 +29,10 @@ struct HomeView: View {
     var body: some View {
         VStack(spacing: 0) {
             topBar
-            feedTabs
-            Divider()
             ScrollView {
                 LazyVStack(spacing: 0) {
+                    feedTabs
+                    Divider()
                     if let errorMessage, threads.isEmpty {
                         InlineErrorView(message: errorMessage) { Task { await reload() } }
                     } else if threads.isEmpty && isLoading {
@@ -52,10 +56,33 @@ struct HomeView: View {
                         }
                     }
                 }
+                .padding(.top, refreshLoading ? 54 : 0)
                 .padding(.bottom, 72)
             }
-            .refreshable { await reload() }
+            .scrollIndicators(.hidden)
+            .tracksTabBarScroll()
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top
+            } action: { _, offset in
+                guard !refreshLoading else { return }
+                pullDistance = max(0, -offset)
+                peakPull = max(peakPull, pullDistance)
+            }
+            .onScrollPhaseChange { oldPhase, phase in
+                guard !refreshLoading else { return }
+                let released = oldPhase == .interacting && (phase == .decelerating || phase == .idle)
+                if released, pullDistance >= refreshThreshold {
+                    peakPull = 0
+                    Task { await beginPullRefresh() }
+                } else if phase == .idle {
+                    peakPull = 0
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                        pullDistance = 0
+                    }
+                }
+            }
         }
+        .safeAreaPadding(.top, 2)
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(item: $forumToOpen) { name in
             ForumView(name: name)
@@ -85,12 +112,13 @@ struct HomeView: View {
             }
             .accessibilityLabel("打开侧栏")
             Spacer()
-            RefreshingTitle(refreshing: isRefreshing)
+            RefreshingTitle(progress: min(pullDistance / refreshThreshold, 1), loading: refreshLoading)
             Spacer()
             Color.clear.frame(width: 36, height: 36)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.vertical, 8)
+        .background(Color(.systemBackground))
     }
 
     private var feedTabs: some View {
@@ -120,12 +148,20 @@ struct HomeView: View {
         threads.filter { !blocks.blocks(thread: $0) && !settings.hides($0) }
     }
 
+    private func beginPullRefresh() async {
+        refreshLoading = true
+        pullDistance = refreshThreshold
+        await reload()
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.68)) {
+            refreshLoading = false
+            pullDistance = 0
+        }
+    }
+
     private func reload() async {
         page = 1
         hasMore = true
-        isRefreshing = true
         await load(reset: true)
-        isRefreshing = false
     }
 
     private func loadMore() async {

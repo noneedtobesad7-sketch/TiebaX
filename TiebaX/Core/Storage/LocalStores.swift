@@ -160,6 +160,21 @@ final class BlocklistStore: ObservableObject {
         persist()
     }
 
+    func renameForum(_ old: String, to name: String) {
+        removeForum(old)
+        addForum(name)
+    }
+
+    func renameKeyword(_ old: String, to keyword: String) {
+        removeKeyword(old)
+        addKeyword(keyword)
+    }
+
+    func updateUser(_ user: BlockedUser, id: String, name: String) {
+        removeUser(user)
+        addUser(id: id, name: name)
+    }
+
     func blocks(thread: ThreadSummary) -> Bool {
         if blocks(forum: thread.forumName) { return true }
         if blocks(user: thread.author) { return true }

@@ -232,6 +232,7 @@ struct SearchView: View {
                 }
                 .padding(.bottom, 72)
             }
+            .tracksTabBarScroll()
             .refreshable { await runSearch(reset: true) }
             .overlay { if isLoading && threads.isEmpty && forums.isEmpty { ProgressView() } }
         }

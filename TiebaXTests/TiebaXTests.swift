@@ -245,6 +245,28 @@ final class TiebaXTests: XCTestCase {
         XCTAssertTrue(store.blocks(thread: blockedUser))
     }
 
+    func testForumFixtureMapsPinnedThreads() throws {
+        let root = try loadFixture("forum_python")
+        let threads = JSONValue.dictionaries(root["thread_list"]).compactMap { TiebaMapper.thread(from: $0, forumName: "python") }
+        XCTAssertTrue(threads.contains { $0.isTop }, "吧页夹具里应有置顶帖")
+        XCTAssertTrue(threads.contains { !$0.isTop }, "吧页夹具里应有普通帖")
+    }
+
+    func testBlockingRulesCanBeRenamed() {
+        let defaults = UserDefaults(suiteName: "tiebax.tests.blocks.rename")!
+        defaults.removePersistentDomain(forName: "tiebax.tests.blocks.rename")
+        let store = BlocklistStore(defaults: defaults)
+        store.addForum("python")
+        store.addKeyword("广告")
+        store.addUser(id: "42", name: "路人")
+        store.renameForum("python", to: "swift")
+        store.renameKeyword("广告", to: "推广")
+        store.updateUser(store.rules.users[0], id: "42", name: "新人")
+        XCTAssertEqual(store.rules.forums, ["swift"])
+        XCTAssertEqual(store.rules.keywords, ["推广"])
+        XCTAssertEqual(store.rules.users.first?.name, "新人")
+    }
+
     func testLiveForumAndPostSearchDoesNotCrash() async throws {
         let api = TiebaAPI.live
         let forums = try await api.searchForums(keyword: "python")

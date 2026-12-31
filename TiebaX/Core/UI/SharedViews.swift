@@ -223,17 +223,16 @@ struct MediaThumb: View {
     var cropTop: Bool
     var opensOnTap: Bool = true
     var onOpen: () -> Void
+
     var body: some View {
-        Group {
-            if opensOnTap {
-                Button(action: onOpen) { thumb }
-                    .buttonStyle(.plain)
-            } else {
-                thumb
-                    .onLongPressGesture { onOpen() }
+        thumb
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .onTapGesture {
+                if opensOnTap { onOpen() }
             }
-        }
-        .accessibilityIdentifier(opensOnTap ? "mediaThumb" : "timelineMedia")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier(opensOnTap ? "mediaThumb" : "timelineMedia")
+            .accessibilityAction { if opensOnTap { onOpen() } }
     }
 
     private var thumb: some View {
@@ -295,6 +294,7 @@ struct MediaThumb: View {
 struct ForumNameLink: View {
     let name: String
     var font: Font = .system(size: 14)
+    var pill: Bool = false
 
     var body: some View {
         if !name.isEmpty {
@@ -303,8 +303,15 @@ struct ForumNameLink: View {
             } label: {
                 Text(name.hasSuffix("吧") ? name : name + "吧")
                     .font(font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(pill ? Color.primary : Color.secondary)
                     .lineLimit(1)
+                    .padding(.horizontal, pill ? 10 : 0)
+                    .padding(.vertical, pill ? 4 : 0)
+                    .background {
+                        if pill {
+                            Capsule().fill(Color.primary.opacity(0.08))
+                        }
+                    }
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("forumLink")
@@ -508,7 +515,7 @@ struct ThreadCard: View {
                     EmoticonText(text: thread.previewText, font: .subheadline, pointSize: 15, color: .secondary, lineLimit: 4)
                 }
                 if !thread.media.isEmpty {
-                    MediaGrid(items: thread.media, opensOnTap: false) { index in
+                    MediaGrid(items: thread.media, opensOnTap: true) { index in
                         onOpenMedia?(thread.media, index)
                     }
                     .padding(.vertical, 8)
