@@ -6,6 +6,7 @@ struct ForumView: View {
     @EnvironmentObject private var blocks: BlocklistStore
     @EnvironmentObject private var follows: FollowStore
     @EnvironmentObject private var account: AccountStore
+    @EnvironmentObject private var history: SearchHistoryStore
     @State private var forum: ForumInfo?
     @State private var threads: [ThreadSummary] = []
     @State private var page = 1
@@ -155,6 +156,7 @@ struct ForumView: View {
         do {
             let result = try await model.api.forum(name: name, page: page, goodOnly: tab == 1)
             forum = result.forum
+            history.rememberForum(name: result.forum.name, avatar: result.forum.avatar, memberCount: result.forum.memberCount)
             if reset { threads = result.threads } else {
                 let seen = Set(threads.map(\.id))
                 threads.append(contentsOf: result.threads.filter { !seen.contains($0.id) })

@@ -23,7 +23,12 @@ final class TiebaXUITests: XCTestCase {
         require(homeThread, "首页没有帖子")
         attach(app, name: "home-timeline")
 
-        homeThread.tap()
+        let titleLink = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'threadLink-'")).firstMatch
+        if titleLink.waitForExistence(timeout: 4) {
+            titleLink.tap()
+        } else {
+            homeThread.tap()
+        }
         require(app.descendants(matching: .any)["threadScreen"], "帖子页没有出现")
         require(app.staticTexts["楼主"], "帖子页没有楼主标记")
         attach(app, name: "thread-op")
@@ -52,13 +57,17 @@ final class TiebaXUITests: XCTestCase {
         }
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
+        tapLabeled(app, "热榜")
+        require(app.navigationBars["热榜"], "热榜页没有出现")
+        attach(app, name: "hot-list")
+
         tapLabeled(app, "搜索")
         require(app.textFields["searchField"], "搜索框没有出现")
         app.textFields["searchField"].tap()
         XCTAssertTrue(
-            app.staticTexts["搜索历史"].waitForExistence(timeout: screenTimeout)
+            app.staticTexts["最近搜索"].waitForExistence(timeout: screenTimeout)
                 || app.staticTexts["python"].waitForExistence(timeout: 2),
-            "搜索历史没有显示"
+            "最近搜索没有显示"
         )
         attach(app, name: "search-history")
         app.textFields["searchField"].typeText("python")

@@ -22,6 +22,46 @@ final class TiebaXTests: XCTestCase {
         XCTAssertFalse(reloaded.isFollowing("python"))
     }
 
+    func testRecentForumHistoryDedupesAndKeepsMetadata() {
+        let defaults = UserDefaults(suiteName: "tiebax.tests.forums")!
+        defaults.removePersistentDomain(forName: "tiebax.tests.forums")
+        let store = SearchHistoryStore(defaults: defaults)
+        store.rememberForum(name: "python吧", avatar: "https://example.com/a.png", memberCount: 12)
+        store.rememberForum(name: "swift", avatar: "", memberCount: 3)
+        store.rememberForum(name: "python", avatar: "", memberCount: 0)
+        XCTAssertEqual(store.forums.map(\.name), ["python", "swift"])
+        XCTAssertEqual(store.forums.first?.avatar, "https://example.com/a.png")
+        XCTAssertEqual(store.forums.first?.memberCount, 12)
+        store.clear()
+        XCTAssertTrue(store.forums.isEmpty)
+        XCTAssertTrue(store.items.isEmpty)
+    }
+
+    func testNestedReplyExtractsTargetName() {
+        let content: [[String: Any]] = [
+            ["type": 0, "text": "回复 "],
+            ["type": 0, "text": "墨禾", "uid": 42],
+            ["type": 0, "text": " :你好"]
+        ]
+        let parsed = TiebaMapper.nestedReplyTarget(from: content)
+        XCTAssertEqual(parsed.target, "墨禾")
+        XCTAssertEqual(parsed.body, "你好")
+    }
+
+    func testThreadDetailUsesForumObjectName() async throws {
+        let thread = try loadFixture("thread_sample")
+        let api = TiebaAPI(fixtures: FixtureStore(
+            hotTopics: [:],
+            searchThreads: [:],
+            searchForums: [:],
+            forum: [:],
+            thread: thread,
+            personalized: []
+        ))
+        let detail = try await api.thread(id: "1", page: 1)
+        XCTAssertEqual(detail.thread.forumName, "咒术回战")
+    }
+
     func testSearchHistoryDedupesAndOrdersMostRecentFirst() {
         let defaults = UserDefaults(suiteName: "tiebax.tests.history")!
         defaults.removePersistentDomain(forName: "tiebax.tests.history")

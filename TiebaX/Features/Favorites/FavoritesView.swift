@@ -27,6 +27,13 @@ struct FavoritesView: View {
         }
         .navigationTitle("收藏")
         .searchable(text: $query, prompt: "搜索收藏或历史")
+        .onAppear { archives.repairForumNames() }
+    }
+
+    private func forumLabel(_ name: String) -> String {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return "未知吧" }
+        return trimmed.hasSuffix("吧") ? trimmed : trimmed + "吧"
     }
 
     private var archiveList: some View {
@@ -46,7 +53,7 @@ struct FavoritesView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(record.title).font(.body.weight(.semibold)).lineLimit(2)
-                        Text("\(record.forumName)吧 · \(record.floorCount)楼 · \(ByteFormat.string(record.byteSize))")
+                        Text("\(forumLabel(record.forumName)) · \(record.floorCount)楼 · \(ByteFormat.string(record.byteSize))")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

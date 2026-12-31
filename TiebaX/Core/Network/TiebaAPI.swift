@@ -130,11 +130,16 @@ struct TiebaAPI {
         }
         let users = TiebaMapper.usersByID(root["user_list"])
         let threadObject = JSONValue.object(root["thread"])
-        var summary = TiebaMapper.thread(from: threadObject) ?? ThreadSummary(
-            id: id, title: "帖子", abstract: "", forumID: "", forumName: "",
+        let forumObject = JSONValue.object(root["forum"])
+        let forumName = JSONValue.firstString(forumObject, ["name", "fname", "forum_name"])
+        let forumID = JSONValue.firstString(forumObject, ["id", "fid"])
+        var summary = TiebaMapper.thread(from: threadObject, forumName: forumName) ?? ThreadSummary(
+            id: id, title: "帖子", abstract: "", forumID: forumID, forumName: forumName,
             author: TiebaUser(id: "", name: "", displayName: "", portrait: ""),
             replyCount: 0, likeCount: 0, createdAt: 0, media: [], isVideo: false
         )
+        if summary.forumName.isEmpty { summary.forumName = forumName }
+        if summary.forumID.isEmpty { summary.forumID = forumID }
         if summary.author.portrait.isEmpty {
             let authorID = JSONValue.firstString(threadObject, ["author_id"])
             if let user = users[authorID] { summary.author = user }

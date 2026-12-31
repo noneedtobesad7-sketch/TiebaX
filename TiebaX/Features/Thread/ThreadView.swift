@@ -18,7 +18,6 @@ struct ThreadView: View {
     @State private var isLoading = false
     @State private var mediaSession: MediaSession?
     @State private var onlyOP = false
-    @State private var heartScale = 1.0
 
     var body: some View {
         ScrollView {
@@ -46,7 +45,7 @@ struct ThreadView: View {
                             mediaSession = MediaSession(items: items, index: index, archiveID: archived == nil ? nil : threadID)
                         }
                     )
-                    Divider().padding(.leading, 62)
+                    Divider()
                 }
                 if hasMore && !onlyOP {
                     Button(isLoading ? "加载中…" : "加载更多回复") { Task { await load(reset: false) } }
@@ -61,15 +60,9 @@ struct ThreadView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    Task { await favorite() }
-                } label: {
-                    Image(systemName: archives.isArchived(threadID) ? "heart.fill" : "heart")
-                        .foregroundStyle(archives.isArchived(threadID) ? Color(red: 0.98, green: 0.14, blue: 0.36) : Color.primary)
-                        .scaleEffect(heartScale)
+                if let thread {
+                    FavoriteButton(thread: thread, showsCount: false)
                 }
-                .disabled(archives.isArchived(threadID))
-                .accessibilityLabel(archives.isArchived(threadID) ? "已收藏" : "收藏")
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -103,38 +96,29 @@ struct ThreadView: View {
     }
 
     private var opPost: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 10) {
                 if let author = thread?.author {
                     NavigationLink {
                         UserView(uid: author.id, fallback: author)
                     } label: {
-                        AvatarView(user: author, size: 44)
+                        AvatarView(user: author, size: 48)
                     }
                     .buttonStyle(.plain)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) {
-                            Text(author.shownName).font(.system(size: 16, weight: .bold))
-                            Text("楼主")
-                                .font(.caption2.bold())
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(Color(red: 0.11, green: 0.61, blue: 0.94).opacity(0.15))
+                            Text(author.shownName)
+                                .font(.system(size: 17, weight: .bold))
                                 .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
-                                .clipShape(Capsule())
-                                .accessibilityIdentifier("opBadge")
+                            OPBadge()
                         }
-                        if let forum = thread?.forumName, !forum.isEmpty {
-                            NavigationLink(forum + "吧") { ForumView(name: forum) }
-                                .font(.system(size: 13))
-                                .foregroundStyle(.secondary)
-                        }
+                        ForumNameLink(name: thread?.forumName ?? "", font: .system(size: 14))
                     }
                 }
                 Spacer()
             }
             Text(thread?.title ?? "帖子")
-                .font(.system(size: 20, weight: .bold))
+                .font(.system(size: 22, weight: .bold))
             if let opFloor {
                 ForEach(Array(opFloor.blocks.enumerated()), id: \.offset) { _, block in
                     FloorBlockView(block: block, threadID: threadID) { media in
@@ -142,7 +126,7 @@ struct ThreadView: View {
                     }
                 }
             } else if let preview, !preview.previewText.isEmpty {
-                Text(preview.previewText).font(.system(size: 16))
+                Text(preview.previewText).font(.system(size: 17))
             }
             Text(fullTime(thread?.createdAt ?? opFloor?.createdAt ?? 0))
                 .font(.system(size: 13))
@@ -155,16 +139,7 @@ struct ThreadView: View {
             .foregroundStyle(.secondary)
         }
         .padding(16)
-    }
-
-    private func favorite() async {
-        guard !archives.isArchived(threadID) else { return }
-        if !ProcessInfo.processInfo.arguments.contains("-disableAnimations") {
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.45)) { heartScale = 1.35 }
-            try? await Task.sleep(nanoseconds: 160_000_000)
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) { heartScale = 1 }
-        }
-        await archives.archive(threadID: threadID, api: model.api)
+        .background(Color(.secondarySystemBackground).opacity(0.35))
     }
 
     private func load(reset: Bool) async {
@@ -178,7 +153,10 @@ struct ThreadView: View {
         isLoading = true
         errorMessage = nil
         do {
-            let result = try await model.api.thread(id: threadID, page: page)
+            var result = try await model.api.thread(id: threadID, page: page)
+            if result.thread.forumName.isEmpty, let preview, !preview.forumName.isEmpty {
+                result.thread.forumName = preview.forumName
+            }
             detail = result
             if reset {
                 floors = result.floors
@@ -216,24 +194,23 @@ struct ReplyRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            VStack(spacing: 0) {
-                NavigationLink {
-                    UserView(uid: floor.author.id, fallback: floor.author)
-                } label: {
-                    AvatarView(user: floor.author, size: 36)
-                }
-                .buttonStyle(.plain)
-                Rectangle()
-                    .fill(Color.primary.opacity(0.12))
-                    .frame(width: 2)
-                    .frame(maxHeight: .infinity)
+            NavigationLink {
+                UserView(uid: floor.author.id, fallback: floor.author)
+            } label: {
+                AvatarView(user: floor.author, size: 36)
             }
-            VStack(alignment: .leading, spacing: 6) {
+            .buttonStyle(.plain)
+            VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
-                    Text(floor.author.shownName).font(.system(size: 15, weight: .bold)).lineLimit(1)
+                    Text(floor.author.shownName)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
+                        .lineLimit(1)
                     if isOP(floor.author) { OPBadge() }
                     if floor.floor > 0 {
-                        Text("\(floor.floor)楼").font(.caption2).foregroundStyle(.tertiary)
+                        Text("\(floor.floor)楼")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.secondary)
                     }
                     Spacer()
                     Text(RelativeTime.string(floor.createdAt)).font(.caption).foregroundStyle(.secondary)
@@ -244,38 +221,56 @@ struct ReplyRow: View {
                     }
                 }
                 if floor.nestedCount > 0 || !floor.nested.isEmpty {
-                    Button(expanded ? "收起楼中楼" : "展开楼中楼") {
-                        expanded.toggle()
-                        if expanded { Task { await loadNested() } }
-                    }
-                    .font(.caption.weight(.semibold))
-                    if expanded {
-                        ForEach(nested.isEmpty ? floor.nested : nested) { reply in
-                            HStack(alignment: .top, spacing: 8) {
-                                Rectangle()
-                                    .fill(Color.primary.opacity(0.12))
-                                    .frame(width: 2)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    HStack(spacing: 6) {
-                                        Text(reply.author.shownName).font(.caption.weight(.semibold))
-                                        if isOP(reply.author) { OPBadge() }
-                                    }
-                                    Text(reply.text).font(.system(size: 14))
-                                }
-                            }
-                            .padding(.leading, 8)
-                        }
-                    }
+                    nestedBox
                 }
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
         .contextMenu {
             Button("屏蔽作者", role: .destructive) {
                 blocks.addUser(id: floor.author.id, name: floor.author.shownName)
             }
         }
+    }
+
+    private var nestedBox: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button(expanded ? "收起楼中楼" : "展开楼中楼") {
+                expanded.toggle()
+                if expanded { Task { await loadNested() } }
+            }
+            .font(.caption.weight(.semibold))
+            .padding(.bottom, expanded ? 8 : 0)
+            if expanded {
+                let items = nested.isEmpty ? floor.nested : nested
+                ForEach(Array(items.enumerated()), id: \.element.id) { index, reply in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 6) {
+                            Text(reply.author.shownName)
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
+                            if isOP(reply.author) { OPBadge() }
+                            if !reply.replyToName.isEmpty {
+                                Text("回复 @\(reply.replyToName)")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        Text(reply.text)
+                            .font(.system(size: 14))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.vertical, 8)
+                    if index < items.count - 1 {
+                        Divider()
+                    }
+                }
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func isOP(_ user: TiebaUser) -> Bool {
@@ -312,23 +307,24 @@ struct FloorBlockView: View {
         switch block.kind {
         case "image", "video":
             if let media = block.media {
-                Button {
-                    onOpen(media)
-                } label: {
-                    RemoteImage(url: localOrRemote(media.thumbnailURL.isEmpty ? media.originalURL : media.thumbnailURL))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: media.isLongImage ? 280 : 200)
-                        .clipped()
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.primary.opacity(0.12), lineWidth: 0.5))
-                        .overlay {
-                            if media.kind == .video {
-                                Image(systemName: "play.circle.fill").font(.largeTitle).foregroundStyle(.white)
+                Color.clear
+                    .aspectRatio(1 / displayRatio(media), contentMode: .fit)
+                    .overlay {
+                        GeometryReader { proxy in
+                            MediaThumb(
+                                item: localItem(media),
+                                width: proxy.size.width,
+                                height: proxy.size.height,
+                                cropTop: media.isLongImage
+                            ) {
+                                onOpen(media)
                             }
                         }
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("floorMedia")
+                    }
+                    .frame(maxWidth: .infinity)
+                    .clipped()
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityIdentifier("floorMedia")
             }
         case "link":
             Text(block.text).font(.body).foregroundStyle(.tint)
@@ -337,10 +333,20 @@ struct FloorBlockView: View {
         }
     }
 
-    private func localOrRemote(_ remote: String) -> URL? {
-        if let local = ArchiveStore.shared.localFile(threadID: threadID, remote: remote) {
-            return local
+    private func displayRatio(_ media: MediaItem) -> CGFloat {
+        if media.isLongImage { return 1.2 }
+        let raw = CGFloat(media.heightOverWidth ?? 0.75)
+        return min(max(raw, 0.5), 1.2)
+    }
+
+    private func localItem(_ media: MediaItem) -> MediaItem {
+        var copy = media
+        if let local = ArchiveStore.shared.localFile(threadID: threadID, remote: media.thumbnailURL.isEmpty ? media.originalURL : media.thumbnailURL) {
+            copy.thumbnailURL = local.absoluteString
         }
-        return TiebaURL.make(remote)
+        if let local = ArchiveStore.shared.localFile(threadID: threadID, remote: media.originalURL) {
+            copy.originalURL = local.absoluteString
+        }
+        return copy
     }
 }

@@ -47,10 +47,9 @@ struct SideDrawer: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    Button(account.isLoggedIn ? "账号与登录" : "登录") { showLogin = true }
                     if account.isLoggedIn {
                         Button("退出登录", role: .destructive) { account.logout() }
-                    } else {
-                        Button("登录") { showLogin = true }
                     }
                     if !account.loginMessage.isEmpty {
                         Text(account.loginMessage).font(.caption).foregroundStyle(.secondary)
@@ -58,6 +57,9 @@ struct SideDrawer: View {
                 }
                 Section {
                     NavigationLink("关注的吧") { FollowedForumsView() }
+                    if account.isLoggedIn {
+                        NavigationLink("消息") { NotificationsView() }
+                    }
                     NavigationLink("收藏 / 离线存档") { FavoritesView(initialSegment: 0) }
                     NavigationLink("浏览历史") { FavoritesView(initialSegment: 1) }
                     NavigationLink("屏蔽管理") { SettingsView() }

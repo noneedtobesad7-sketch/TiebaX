@@ -182,13 +182,38 @@ enum TiebaMapper {
                 author = users[uid] ?? TiebaUser(id: uid, name: "", displayName: "", portrait: "")
             }
             guard !id.isEmpty || !parsed.text.isEmpty else { return nil }
+            let reply = nestedReplyTarget(from: item["content"])
             return NestedReply(
                 id: id.isEmpty ? UUID().uuidString : id,
                 author: author,
-                text: parsed.text,
-                createdAt: JSONValue.double(item["time"])
+                text: reply.body.isEmpty ? parsed.text : reply.body,
+                createdAt: JSONValue.double(item["time"]),
+                replyToName: reply.target
             )
         }
+    }
+
+    static func nestedReplyTarget(from content: Any?) -> (target: String, body: String) {
+        let parts = JSONValue.dictionaries(content)
+        guard parts.count >= 2 else { return ("", "") }
+        let first = JSONValue.string(parts[0]["text"]).trimmingCharacters(in: .whitespacesAndNewlines)
+        let second = parts[1]
+        let target = JSONValue.string(second["text"]).trimmingCharacters(in: .whitespacesAndNewlines)
+        let hasUID = !JSONValue.firstString(second, ["uid", "user_id"]).isEmpty
+        guard first == "回复" || first.hasPrefix("回复"), !target.isEmpty, hasUID || parts.count >= 3 else {
+            return ("", "")
+        }
+        let rest = parts.dropFirst(2).compactMap { item -> String? in
+            let type = JSONValue.int(item["type"])
+            if type == 2 {
+                let name = JSONValue.string(item["c"]).ifEmpty(JSONValue.string(item["text"]))
+                return name.isEmpty ? "[表情]" : "[\(name)]"
+            }
+            let text = JSONValue.string(item["text"])
+            return text.isEmpty ? nil : text
+        }.joined()
+        let body = HTMLText.plain(rest).trimmingCharacters(in: CharacterSet(charactersIn: " :："))
+        return (target, body)
     }
 
     static func usersByID(_ raw: Any?) -> [String: TiebaUser] {

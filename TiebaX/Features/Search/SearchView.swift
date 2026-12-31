@@ -24,8 +24,8 @@ struct SearchView: View {
     var body: some View {
         VStack(spacing: 0) {
             searchField
-            if submitted.isEmpty || focused && query != submitted {
-                discoverPanel
+            if showRecentSearches {
+                recentPanel
             } else {
                 results
             }
@@ -67,38 +67,101 @@ struct SearchView: View {
         .padding(.vertical, 8)
     }
 
-    private var discoverPanel: some View {
+    private var showRecentSearches: Bool {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return true }
+        if focused && trimmed != submitted { return submitted.isEmpty }
+        return submitted.isEmpty
+    }
+
+    private var recentPanel: some View {
         List {
-            Section("热议") {
-                NavigationLink("查看热榜") { HotListView() }
+            HStack {
+                Text("最近搜索")
+                    .font(.system(size: 20, weight: .bold))
+                Spacer()
+                if !history.items.isEmpty || !history.forums.isEmpty {
+                    Button {
+                        history.clear()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 28, height: 28)
+                            .background(Color(.tertiarySystemFill), in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("清空最近搜索")
+                    .accessibilityIdentifier("clearRecentSearch")
+                }
             }
-            if history.items.isEmpty {
-                EmptyStateView(title: "没有搜索历史", subtitle: "搜过的贴吧和帖子会保存在本机")
-                    .listRowSeparator(.hidden)
-            } else {
-                Section {
-                    ForEach(history.items, id: \.self) { item in
-                        Button {
-                            query = item
-                            Task { await runSearch(reset: true) }
-                        } label: {
-                            HStack {
-                                Image(systemName: "clock").foregroundStyle(.secondary)
-                                Text(item).foregroundStyle(.primary)
-                                Spacer()
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+
+            if !history.forums.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: 16) {
+                        ForEach(history.forums.filter { !blocks.blocks(forum: $0.name) }) { forum in
+                            NavigationLink {
+                                ForumView(name: forum.name)
+                            } label: {
+                                VStack(spacing: 6) {
+                                    RemoteImage(url: forum.avatarURL)
+                                        .frame(width: 64, height: 64)
+                                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                    Text(forum.displayName)
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
+                                    Text(forum.subtitle)
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                }
+                                .frame(width: 76)
                             }
-                        }
-                        .swipeActions {
-                            Button("删除", role: .destructive) { history.remove(item) }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("recentForum-\(forum.name)")
                         }
                     }
-                } header: {
-                    HStack {
-                        Text("搜索历史")
-                        Spacer()
-                        Button("清空") { history.clear() }
-                            .font(.caption)
+                    .padding(.horizontal, 16)
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+            }
+
+            if history.items.isEmpty && history.forums.isEmpty {
+                EmptyStateView(title: "没有最近搜索", subtitle: "搜过的贴吧和帖子会保存在本机")
+                    .listRowSeparator(.hidden)
+            }
+
+            ForEach(history.items, id: \.self) { item in
+                HStack(spacing: 12) {
+                    Button {
+                        query = item
+                        Task { await runSearch(reset: true) }
+                    } label: {
+                        Text(item)
+                            .font(.system(size: 17))
+                            .foregroundStyle(.primary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .buttonStyle(.plain)
+                    Button {
+                        query = item
+                        submitted = ""
+                        focused = true
+                    } label: {
+                        Image(systemName: "arrow.up.left")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
+                            .frame(width: 32, height: 32)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("填入搜索框")
+                }
+                .swipeActions {
+                    Button("删除", role: .destructive) { history.remove(item) }
                 }
             }
         }
@@ -120,47 +183,53 @@ struct SearchView: View {
                 Task { await runSearch(reset: true) }
             }
 
-            List {
-                if let errorMessage {
-                    InlineErrorView(message: errorMessage) { Task { await runSearch(reset: true) } }
-                        .listRowSeparator(.hidden)
-                }
-                if scope == .forums {
-                    ForEach(forums.filter { !blocks.blocks(forum: $0.name) }) { forum in
-                        NavigationLink {
-                            ForumView(name: forum.name)
-                        } label: {
-                            HStack(spacing: 12) {
-                                RemoteImage(url: TiebaURL.make(forum.avatar))
-                                    .frame(width: 44, height: 44)
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(forum.name + "吧").font(.body.weight(.semibold))
-                                    Text("\(forum.memberCount)关注 · \(forum.threadCount)帖")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    if let errorMessage {
+                        InlineErrorView(message: errorMessage) { Task { await runSearch(reset: true) } }
+                    }
+                    if scope == .forums {
+                        ForEach(forums.filter { !blocks.blocks(forum: $0.name) }) { forum in
+                            NavigationLink {
+                                ForumView(name: forum.name)
+                            } label: {
+                                HStack(spacing: 12) {
+                                    RemoteImage(url: TiebaURL.make(forum.avatar))
+                                        .frame(width: 44, height: 44)
+                                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(forum.name + "吧").font(.body.weight(.semibold)).foregroundStyle(.primary)
+                                        Text("\(forum.memberCount)关注 · \(forum.threadCount)帖")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
                                 }
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 10)
                             }
+                            .buttonStyle(.plain)
+                            Divider()
+                        }
+                    } else {
+                        ForEach(threads.filter { !blocks.blocks(thread: $0) }) { thread in
+                            TimelineRow(thread: thread) { items, index in
+                                mediaSession = MediaSession(items: items, index: index)
+                            }
+                            .accessibilityIdentifier("searchThread-\(thread.id)")
+                            Divider()
+                        }
+                        if hasMore {
+                            Button("加载更多") { Task { await runSearch(reset: false) } }
+                                .padding()
                         }
                     }
-                } else {
-                    ForEach(threads.filter { !blocks.blocks(thread: $0) }) { thread in
-                        TimelineRow(thread: thread) { items, index in
-                            mediaSession = MediaSession(items: items, index: index)
-                        }
-                        .listRowInsets(EdgeInsets())
-                        .accessibilityIdentifier("searchThread-\(thread.id)")
-                    }
-                    if hasMore {
-                        Button("加载更多") { Task { await runSearch(reset: false) } }
+                    if !isLoading && errorMessage == nil && currentEmpty {
+                        EmptyStateView(title: "没有结果", subtitle: "换个关键词试试")
                     }
                 }
-                if !isLoading && errorMessage == nil && currentEmpty {
-                    EmptyStateView(title: "没有结果", subtitle: "换个关键词试试")
-                        .listRowSeparator(.hidden)
-                }
+                .padding(.bottom, 72)
             }
-            .listStyle(.plain)
             .overlay { if isLoading { ProgressView() } }
         }
     }
@@ -175,6 +244,7 @@ struct SearchView: View {
         focused = false
         submitted = keyword
         history.remember(keyword)
+        Task { await rememberMatchingForum(keyword) }
         if reset { page = 1 } else { page += 1 }
         isLoading = true
         errorMessage = nil
@@ -194,5 +264,16 @@ struct SearchView: View {
             errorMessage = error.localizedDescription
         }
         isLoading = false
+    }
+
+    private func rememberMatchingForum(_ keyword: String) async {
+        let normalized = keyword.hasSuffix("吧") ? String(keyword.dropLast()) : keyword
+        guard let hits = try? await model.api.searchForums(keyword: normalized) else { return }
+        if let match = hits.first(where: {
+            $0.name.caseInsensitiveCompare(normalized) == .orderedSame
+                || ($0.name + "吧").caseInsensitiveCompare(keyword) == .orderedSame
+        }) {
+            history.rememberForum(name: match.name, avatar: match.avatar, memberCount: match.memberCount)
+        }
     }
 }

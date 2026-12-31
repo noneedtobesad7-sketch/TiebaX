@@ -34,9 +34,22 @@ struct MediaItem: Hashable, Identifiable, Codable {
     var width: Int = 0
     var height: Int = 0
 
+    var heightOverWidth: Double? {
+        guard width > 0, height > 0 else { return nil }
+        return Double(height) / Double(width)
+    }
+
     var isLongImage: Bool {
-        guard width > 0, height > 0 else { return false }
-        return Double(height) / Double(width) >= 2.2
+        guard let ratio = heightOverWidth else { return false }
+        return ratio >= 2.0
+    }
+
+    /// Display height for a single timeline image, clamped so wide or tall shots stay inside the column.
+    func timelineHeight(forWidth width: CGFloat) -> CGFloat {
+        let ratio = heightOverWidth ?? 0.75
+        let clamped = min(max(ratio, 0.5), isLongImage ? 1.2 : 2.0)
+        let capped = min(clamped, 1.2)
+        return max(width * CGFloat(capped), 96)
     }
 }
 
@@ -120,6 +133,7 @@ struct NestedReply: Hashable, Identifiable, Codable {
     var author: TiebaUser
     var text: String
     var createdAt: TimeInterval
+    var replyToName: String = ""
 }
 
 struct StoredBlock: Hashable, Identifiable, Codable {

@@ -12,6 +12,7 @@ struct HomeView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var mediaSession: MediaSession?
+    @State private var showLogin = false
 
     enum HomeFeed: String, CaseIterable {
         case recommend = "推荐"
@@ -62,33 +63,54 @@ struct HomeView: View {
         .fullScreenCover(item: $mediaSession) { session in
             MediaViewer(session: session)
         }
+        .sheet(isPresented: $showLogin) {
+            LoginView()
+        }
+        .gesture(
+            DragGesture(minimumDistance: 20).onEnded { value in
+                if value.startLocation.x < 24, value.translation.width > 60 {
+                    drawerOpen = true
+                }
+            }
+        )
     }
 
     private var topBar: some View {
         HStack {
             Button {
-                drawerOpen = true
+                if account.isLoggedIn {
+                    drawerOpen = true
+                } else {
+                    showLogin = true
+                }
             } label: {
                 if let portrait = account.session?.portrait, let url = TiebaURL.portrait(portrait) {
                     RemoteImage(url: url)
-                        .frame(width: 32, height: 32)
+                        .frame(width: 36, height: 36)
                         .clipShape(Circle())
                 } else {
                     Circle()
                         .fill(Color(.tertiarySystemFill))
-                        .frame(width: 32, height: 32)
-                        .overlay(Image(systemName: "person.fill").font(.caption).foregroundStyle(.secondary))
+                        .frame(width: 36, height: 36)
+                        .overlay(Image(systemName: "person.fill").font(.system(size: 16)).foregroundStyle(.secondary))
                 }
             }
-            .accessibilityLabel("打开侧栏")
+            .accessibilityLabel(account.isLoggedIn ? "打开侧栏" : "登录")
             Spacer()
             Text("TiebaX")
-                .font(.system(size: 17, weight: .bold))
+                .font(.system(size: 22, weight: .bold))
             Spacer()
-            Color.clear.frame(width: 32, height: 32)
+            Button {
+                drawerOpen = true
+            } label: {
+                Image(systemName: "line.3.horizontal")
+                    .font(.system(size: 18, weight: .semibold))
+                    .frame(width: 36, height: 36)
+            }
+            .accessibilityLabel("打开侧栏")
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.vertical, 10)
     }
 
     private var feedTabs: some View {
