@@ -57,6 +57,11 @@ struct TimelineRow: View {
                     .padding(.bottom, 4)
                 }
 
+                if let quote = thread.quote {
+                    QuoteCard(quote: quote)
+                        .padding(.top, 8)
+                }
+
                 ThreadActionRow(thread: thread) {
                     openThread = true
                 }

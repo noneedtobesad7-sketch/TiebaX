@@ -4,6 +4,9 @@ struct AccountHomeView: View {
     @EnvironmentObject private var account: AccountStore
     @EnvironmentObject private var settings: AppSettings
     @State private var showLogin = false
+    @State private var cacheBytes: Int64 = 0
+    @State private var confirmClearCache = false
+    @State private var clearingCache = false
 
     var body: some View {
         List {
@@ -50,14 +53,28 @@ struct AccountHomeView: View {
             Section {
                 NavigationLink("关注的吧") { FollowedForumsView() }
                 if account.isLoggedIn {
-                    NavigationLink("消息") { NotificationsView() }
+                    NavigationLink("回复消息") { NotificationsView() }
                 }
-                NavigationLink("浏览历史") { FavoritesView(initialSegment: 1) }
+                NavigationLink("我的收藏") { MyFavoritesView() }
+                NavigationLink("我的时间线") { MyTimelineView() }
                 NavigationLink("屏蔽管理") { SettingsView() }
+                Button {
+                    confirmClearCache = true
+                } label: {
+                    HStack {
+                        Text("清理缓存")
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Text(clearingCache ? "正在清理" : ByteFormat.string(cacheBytes))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .disabled(clearingCache)
+                .accessibilityIdentifier("clearCache")
             }
 
             Section("关于") {
-                Text("版本 0.4.2")
+                Text("版本 0.4.3")
                 Text("TiebaX 是第三方贴吧客户端，与百度无关。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -66,6 +83,18 @@ struct AccountHomeView: View {
         .navigationTitle("我的")
         .tracksTabBarScroll()
         .sheet(isPresented: $showLogin) { LoginView() }
+        .task { cacheBytes = AppCache.byteSize() }
+        .confirmationDialog("清理缓存？收藏、阅读历史、设置和登录会保留。", isPresented: $confirmClearCache, titleVisibility: .visible) {
+            Button("清理缓存", role: .destructive) {
+                Task {
+                    clearingCache = true
+                    await AppCache.clear()
+                    cacheBytes = AppCache.byteSize()
+                    clearingCache = false
+                }
+            }
+            Button("取消", role: .cancel) {}
+        }
         .accessibilityIdentifier("accountScreen")
     }
 

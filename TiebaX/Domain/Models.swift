@@ -70,6 +70,7 @@ struct ThreadSummary: Hashable, Identifiable, Codable {
     var postID: String = ""
     var hasAgreed: Bool = false
     var isTop: Bool = false
+    var quote: QuoteOrigin?
 
     var previewText: String {
         let text = abstract.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -78,7 +79,7 @@ struct ThreadSummary: Hashable, Identifiable, Codable {
 
     enum CodingKeys: String, CodingKey {
         case id, title, abstract, forumID, forumName, author, replyCount, likeCount, createdAt, media, isVideo
-        case shareCount, viewCount, postID, hasAgreed, isTop
+        case shareCount, viewCount, postID, hasAgreed, isTop, quote
     }
 
     init(
@@ -97,7 +98,8 @@ struct ThreadSummary: Hashable, Identifiable, Codable {
         viewCount: Int = 0,
         postID: String = "",
         hasAgreed: Bool = false,
-        isTop: Bool = false
+        isTop: Bool = false,
+        quote: QuoteOrigin? = nil
     ) {
         self.id = id
         self.title = title
@@ -115,6 +117,7 @@ struct ThreadSummary: Hashable, Identifiable, Codable {
         self.postID = postID
         self.hasAgreed = hasAgreed
         self.isTop = isTop
+        self.quote = quote
     }
 
     init(from decoder: Decoder) throws {
@@ -135,6 +138,7 @@ struct ThreadSummary: Hashable, Identifiable, Codable {
         postID = try container.decodeIfPresent(String.self, forKey: .postID) ?? ""
         hasAgreed = try container.decodeIfPresent(Bool.self, forKey: .hasAgreed) ?? false
         isTop = try container.decodeIfPresent(Bool.self, forKey: .isTop) ?? false
+        quote = try container.decodeIfPresent(QuoteOrigin.self, forKey: .quote)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -155,7 +159,17 @@ struct ThreadSummary: Hashable, Identifiable, Codable {
         try container.encode(postID, forKey: .postID)
         try container.encode(hasAgreed, forKey: .hasAgreed)
         try container.encode(isTop, forKey: .isTop)
+        try container.encodeIfPresent(quote, forKey: .quote)
     }
+}
+
+struct QuoteOrigin: Hashable, Codable {
+    var tid: String
+    var title: String
+    var forumName: String
+    var authorName: String
+    var excerpt: String
+    var imageURL: String
 }
 
 struct ForumInfo: Hashable, Identifiable, Codable {

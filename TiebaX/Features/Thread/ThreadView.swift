@@ -5,9 +5,12 @@ struct ThreadView: View {
     var preview: ThreadSummary?
     var archived: ArchivedThread?
     @EnvironmentObject private var sessions: ThreadSessionStore
+    @EnvironmentObject private var chrome: AppChrome
 
     var body: some View {
         ThreadScreen(threadID: threadID, preview: preview, archived: archived, session: sessions.session(for: threadID))
+            .onAppear { chrome.enterThread() }
+            .onDisappear { chrome.leaveThread() }
     }
 }
 
@@ -21,8 +24,19 @@ private struct ThreadScreen: View {
     @EnvironmentObject private var blocks: BlocklistStore
     @EnvironmentObject private var archives: ArchiveStore
     @EnvironmentObject private var history: ReadingHistoryStore
+    @EnvironmentObject private var account: AccountStore
+    @Environment(\.tabBarChrome) private var tabBarChrome
 
     @State private var mediaSession: MediaSession?
+    @State private var replyExpanded = false
+    @State private var replyText = ""
+    @State private var replyPlaceholder = "发布你的回复"
+    @State private var replyFloor: FloorPost?
+    @State private var replyQuoteID = ""
+    @State private var replyMessage = ""
+    @State private var sendingReply = false
+    @State private var showLogin = false
+    @FocusState private var replyFocused: Bool
 
     var body: some View {
         ScrollView {
@@ -57,6 +71,9 @@ private struct ThreadScreen: View {
                         opID: opID,
                         onOpenMedia: { items, index in
                             mediaSession = MediaSession(items: items, index: index, archiveID: archived == nil ? nil : threadID)
+                        },
+                        onReply: { floor, quoteID, name in
+                            beginReply(floor: floor, quoteID: quoteID, name: name)
                         }
                     )
                     .id(floor.id)
@@ -68,7 +85,7 @@ private struct ThreadScreen: View {
                     }
                 }
             }
-            .padding(.bottom, 72)
+            .padding(.bottom, 28)
         }
         .scrollPosition(id: $session.scrollID, anchor: .top)
         .tracksTabBarScroll()
@@ -76,19 +93,146 @@ private struct ThreadScreen: View {
         .navigationTitle("帖子")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            if !archives.progressText.isEmpty {
-                Text(archives.progressText)
-                    .font(.caption)
-                    .padding(8)
-                    .frame(maxWidth: .infinity)
-                    .background(.ultraThinMaterial)
+            VStack(spacing: 0) {
+                if !archives.progressText.isEmpty {
+                    Text(archives.progressText)
+                        .font(.caption)
+                        .padding(8)
+                        .frame(maxWidth: .infinity)
+                        .background(.ultraThinMaterial)
+                }
+                replyBar
             }
         }
+        .sheet(isPresented: $showLogin) { LoginView() }
         .task {
             guard !session.didLoad else { return }
             await load(reset: true)
         }
         .fullScreenCover(item: $mediaSession) { MediaViewer(session: $0) }
+    }
+
+    private var replyBar: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if replyExpanded {
+                TextField(replyPlaceholder, text: $replyText, axis: .vertical)
+                    .focused($replyFocused)
+                    .lineLimit(1...5)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                HStack {
+                    if !replyMessage.isEmpty {
+                        Text(replyMessage).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("发送") { Task { await sendReply() } }
+                        .font(.system(size: 15, weight: .semibold))
+                        .disabled(sendingReply || replyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .accessibilityIdentifier("sendReply")
+                }
+                .padding(.horizontal, 14)
+                .padding(.bottom, 8)
+            } else {
+                Button {
+                    beginReply(floor: nil, quoteID: "", name: "")
+                } label: {
+                    Text(replyPlaceholder)
+                        .font(.system(size: 15))
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("replyBar")
+            }
+        }
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(Color.primary.opacity(0.08), lineWidth: 0.5)
+        )
+        .padding(.horizontal, 16)
+        .padding(.top, 6)
+        .padding(.bottom, (tabBarChrome?.collapsed ?? false) ? 64 : 78)
+    }
+
+    private func beginReply(floor: FloorPost?, quoteID: String, name: String) {
+        guard account.isLoggedIn else {
+            showLogin = true
+            return
+        }
+        replyFloor = floor
+        replyQuoteID = quoteID
+        replyPlaceholder = name.isEmpty ? "发布你的回复" : "回复 @\(name)"
+        replyExpanded = true
+        replyFocused = true
+    }
+
+    private func sendReply() async {
+        let text = replyText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        sendingReply = true
+        replyMessage = ""
+        do {
+            let profile = try await model.api.loginProfile()
+            let forumName = thread?.forumName ?? ""
+            let forumID = thread?.forumID ?? ""
+            let pid = try await model.api.addReply(
+                forumName: forumName,
+                forumID: forumID,
+                threadID: threadID,
+                content: text,
+                tbs: profile.tbs,
+                floorNumber: replyFloor?.floor,
+                quoteID: replyQuoteID.isEmpty ? replyFloor?.id : replyQuoteID
+            )
+            insertLocalReply(text: text, pid: pid)
+            replyText = ""
+            replyExpanded = false
+            replyFocused = false
+            replyPlaceholder = "发布你的回复"
+            replyFloor = nil
+            replyQuoteID = ""
+        } catch {
+            replyMessage = error.localizedDescription
+        }
+        sendingReply = false
+    }
+
+    private func insertLocalReply(text: String, pid: String) {
+        let author = TiebaUser(
+            id: account.session?.uid ?? "",
+            name: account.session?.name ?? "",
+            displayName: account.session?.name ?? "",
+            portrait: account.session?.portrait ?? ""
+        )
+        if let floor = replyFloor, let index = session.floors.firstIndex(where: { $0.id == floor.id }) {
+            let nested = NestedReply(
+                id: pid.isEmpty ? UUID().uuidString : pid,
+                author: author,
+                text: text,
+                createdAt: Date().timeIntervalSince1970,
+                replyToName: replyPlaceholder.replacingOccurrences(of: "回复 @", with: "")
+            )
+            session.floors[index].nested.append(nested)
+            session.floors[index].nestedCount += 1
+        } else {
+            let nextFloor = (session.floors.map(\.floor).max() ?? 1) + 1
+            session.floors.append(
+                FloorPost(
+                    id: pid.isEmpty ? UUID().uuidString : pid,
+                    floor: nextFloor,
+                    author: author,
+                    createdAt: Date().timeIntervalSince1970,
+                    text: text,
+                    blocks: [StoredBlock(kind: "text", text: text, media: nil)],
+                    nestedCount: 0,
+                    nested: [],
+                    likeCount: 0
+                )
+            )
+        }
     }
 
     private var thread: ThreadSummary? { session.detail?.thread ?? preview }
@@ -146,6 +290,9 @@ private struct ThreadScreen: View {
                 }
             } else if let preview, !preview.previewText.isEmpty {
                 EmoticonText(text: preview.previewText, font: .system(size: 17), pointSize: 17)
+            }
+            if let quote = thread?.quote ?? preview?.quote {
+                QuoteCard(quote: quote)
             }
             metaLine
             if let thread {
@@ -228,6 +375,7 @@ struct ReplyRow: View {
     let threadID: String
     let opID: String
     var onOpenMedia: ([MediaItem], Int) -> Void
+    var onReply: (FloorPost, String, String) -> Void
     @EnvironmentObject private var blocks: BlocklistStore
     @EnvironmentObject private var model: AppModel
     @State private var nested: [NestedReply] = []
@@ -259,7 +407,10 @@ struct ReplyRow: View {
                 FloorContentView(blocks: floor.blocks, threadID: threadID, fontSize: 16) { media in
                     onOpenMedia([media], 0)
                 }
-                if floor.nestedCount > 0 || !floor.nested.isEmpty {
+                .contentShape(Rectangle())
+                .onTapGesture { toggleNested() }
+                floorActions
+                if expanded, floor.nestedCount > 0 || !floor.nested.isEmpty {
                     nestedBox
                 }
             }
@@ -273,36 +424,74 @@ struct ReplyRow: View {
         }
     }
 
+    private var floorActions: some View {
+        HStack(spacing: 0) {
+            Button {
+                onReply(floor, floor.id, floor.author.shownName)
+            } label: {
+                floorAction(systemImage: "bubble.left", text: CountFormat.short(max(floor.nestedCount, floor.nested.count)))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("楼中楼 \(max(floor.nestedCount, floor.nested.count))")
+            .accessibilityIdentifier("floorReplyCount")
+            Spacer(minLength: 0)
+            floorAction(systemImage: "heart", text: CountFormat.short(floor.likeCount ?? 0))
+                .accessibilityLabel("点赞 \(floor.likeCount ?? 0)")
+                .accessibilityIdentifier("floorLike")
+            Spacer(minLength: 0)
+            ShareLink(item: URL(string: "https://tieba.baidu.com/p/\(threadID)")!) {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: 14))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 28, height: 28)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("分享")
+        }
+        .padding(.top, 2)
+    }
+
+    private func floorAction(systemImage: String, text: String) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: systemImage)
+            Text(text)
+        }
+        .font(.system(size: 13))
+        .foregroundStyle(.secondary)
+    }
+
+    private func toggleNested() {
+        guard floor.nestedCount > 0 || !floor.nested.isEmpty else { return }
+        expanded.toggle()
+        if expanded { Task { await loadNested() } }
+    }
+
     private var nestedBox: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button(expanded ? "收起楼中楼" : "展开楼中楼") {
-                expanded.toggle()
-                if expanded { Task { await loadNested() } }
-            }
-            .font(.caption.weight(.semibold))
-            .padding(.bottom, expanded ? 8 : 0)
-            if expanded {
-                let items = nested.isEmpty ? floor.nested : nested
-                ForEach(Array(items.enumerated()), id: \.element.id) { index, reply in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 6) {
-                            Text(reply.author.shownName)
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
-                            if isOP(reply.author) { OPBadge() }
-                            if !reply.replyToName.isEmpty {
-                                Text("回复 @\(reply.replyToName)")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
+            let items = nested.isEmpty ? floor.nested : nested
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, reply in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(reply.author.shownName)
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
+                        if isOP(reply.author) { OPBadge() }
+                        if !reply.replyToName.isEmpty {
+                            Text("回复 @\(reply.replyToName)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
-                        EmoticonText(text: reply.text, font: .system(size: 14), pointSize: 14)
-                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    EmoticonText(text: reply.text, font: .system(size: 14), pointSize: 14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                     .padding(.vertical, 8)
-                    if index < items.count - 1 {
-                        Divider()
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        onReply(floor, reply.id, reply.author.shownName)
                     }
+                if index < items.count - 1 {
+                    Divider()
                 }
             }
         }

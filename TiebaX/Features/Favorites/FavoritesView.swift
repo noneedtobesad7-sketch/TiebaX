@@ -1,47 +1,23 @@
 import SwiftUI
 
-struct FavoritesView: View {
+struct MyFavoritesView: View {
     @EnvironmentObject private var archives: ArchiveStore
-    @EnvironmentObject private var history: ReadingHistoryStore
     @State private var query = ""
-    @State private var segment = 0
-
-    init(initialSegment: Int = 0) {
-        _segment = State(initialValue: initialSegment)
-    }
+    @State private var confirmClear = false
 
     var body: some View {
-        VStack {
-            Picker("列表", selection: $segment) {
-                Text("收藏归档").tag(0)
-                Text("阅读历史").tag(1)
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal)
-
-            if segment == 0 {
-                archiveList
-            } else {
-                historyList
-            }
-        }
-        .navigationTitle("收藏")
-        .searchable(text: $query, prompt: "搜索收藏或历史")
-        .onAppear { archives.repairForumNames() }
-    }
-
-    private func forumLabel(_ name: String) -> String {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.isEmpty { return "未知吧" }
-        return trimmed.hasSuffix("吧") ? trimmed : trimmed + "吧"
-    }
-
-    private var archiveList: some View {
         List {
             Section {
-                Text("已占用 \(ByteFormat.string(archives.totalBytes)) · \(archives.records.count) 帖")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                HStack {
+                    Text("已占用 \(ByteFormat.string(archives.totalBytes)) · \(archives.records.count) 帖")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("清空", role: .destructive) { confirmClear = true }
+                        .font(.caption.weight(.semibold))
+                        .disabled(archives.records.isEmpty)
+                        .accessibilityIdentifier("clearFavorites")
+                }
             }
             if filteredArchives.isEmpty {
                 EmptyStateView(title: "还没有本地收藏", subtitle: "在帖子页点收藏，会把楼层和媒体存到本机")
@@ -67,10 +43,50 @@ struct FavoritesView: View {
         }
         .listStyle(.plain)
         .tracksTabBarScroll()
+        .navigationTitle("我的收藏")
+        .searchable(text: $query, prompt: "搜索收藏")
+        .onAppear { archives.repairForumNames() }
+        .confirmationDialog("清空全部收藏？本机收藏和离线存档都会删除。", isPresented: $confirmClear, titleVisibility: .visible) {
+            Button("清空全部收藏", role: .destructive) { archives.clearAll() }
+            Button("取消", role: .cancel) {}
+        }
+        .accessibilityIdentifier("favoritesScreen")
     }
 
-    private var historyList: some View {
+    private func forumLabel(_ name: String) -> String {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return "未知吧" }
+        return trimmed.hasSuffix("吧") ? trimmed : trimmed + "吧"
+    }
+
+    private var filteredArchives: [ArchiveRecord] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return archives.records }
+        return archives.records.filter {
+            $0.title.localizedCaseInsensitiveContains(q) || $0.forumName.localizedCaseInsensitiveContains(q)
+        }
+    }
+}
+
+struct MyTimelineView: View {
+    @EnvironmentObject private var history: ReadingHistoryStore
+    @State private var query = ""
+    @State private var confirmClear = false
+
+    var body: some View {
         List {
+            Section {
+                HStack {
+                    Text("\(history.items.count) 条")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("清空", role: .destructive) { confirmClear = true }
+                        .font(.caption.weight(.semibold))
+                        .disabled(history.items.isEmpty)
+                        .accessibilityIdentifier("clearHistory")
+                }
+            }
             if filteredHistory.isEmpty {
                 EmptyStateView(title: "还没有阅读历史", subtitle: "打开过的帖子会记在这里")
                     .listRowSeparator(.hidden)
@@ -87,20 +103,16 @@ struct FavoritesView: View {
                     }
                 }
             }
-            if !history.items.isEmpty {
-                Button("清空阅读历史", role: .destructive) { history.clear() }
-            }
         }
         .listStyle(.plain)
         .tracksTabBarScroll()
-    }
-
-    private var filteredArchives: [ArchiveRecord] {
-        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !q.isEmpty else { return archives.records }
-        return archives.records.filter {
-            $0.title.localizedCaseInsensitiveContains(q) || $0.forumName.localizedCaseInsensitiveContains(q)
+        .navigationTitle("我的时间线")
+        .searchable(text: $query, prompt: "搜索阅读历史")
+        .confirmationDialog("清空阅读历史？", isPresented: $confirmClear, titleVisibility: .visible) {
+            Button("清空阅读历史", role: .destructive) { history.clear() }
+            Button("取消", role: .cancel) {}
         }
+        .accessibilityIdentifier("timelineScreen")
     }
 
     private var filteredHistory: [HistoryRecord] {

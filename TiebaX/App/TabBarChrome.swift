@@ -40,8 +40,19 @@ final class TabBarChrome: ObservableObject {
     }
 }
 
+private struct SelectedTabKey: EnvironmentKey {
+    static let defaultValue: AppTab = .home
+}
+
 private struct TabBarScrollKey: EnvironmentKey {
     static let defaultValue: TabBarChrome? = nil
+}
+
+extension EnvironmentValues {
+    var selectedTab: AppTab {
+        get { self[SelectedTabKey.self] }
+        set { self[SelectedTabKey.self] = newValue }
+    }
 }
 
 extension EnvironmentValues {

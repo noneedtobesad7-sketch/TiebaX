@@ -245,6 +245,17 @@ final class TiebaXTests: XCTestCase {
         XCTAssertTrue(store.blocks(thread: blockedUser))
     }
 
+    func testThreadFixtureMapsFloorLikesAndQuote() throws {
+        let root = try loadFixture("thread_sample")
+        let floors = JSONValue.dictionaries(root["post_list"])
+        let liked = try XCTUnwrap(floors.first { TiebaMapper.likeCount(from: $0) > 0 })
+        XCTAssertGreaterThan(TiebaMapper.likeCount(from: liked), 0)
+        let thread = JSONValue.object(root["thread"])
+        let quote = try XCTUnwrap(TiebaMapper.quote(from: thread))
+        XCTAssertFalse(quote.tid.isEmpty)
+        XCTAssertFalse(quote.title.isEmpty)
+    }
+
     func testForumFixtureMapsPinnedThreads() throws {
         let root = try loadFixture("forum_python")
         let threads = JSONValue.dictionaries(root["thread_list"]).compactMap { TiebaMapper.thread(from: $0, forumName: "python") }
@@ -265,6 +276,34 @@ final class TiebaXTests: XCTestCase {
         XCTAssertEqual(store.rules.forums, ["swift"])
         XCTAssertEqual(store.rules.keywords, ["推广"])
         XCTAssertEqual(store.rules.users.first?.name, "新人")
+    }
+
+    func testMediaCacheClearLeavesOtherFolders() throws {
+        let remote = URL(string: "https://example.com/cache-test.jpg")!
+        MediaCache.store(Data("cached-image".utf8), for: remote)
+        XCTAssertNotNil(MediaCache.data(for: remote))
+        let archives = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Archives", isDirectory: true)
+        try FileManager.default.createDirectory(at: archives, withIntermediateDirectories: true)
+        let marker = archives.appendingPathComponent("keep.txt")
+        try Data("keep".utf8).write(to: marker)
+        MediaCache.clear()
+        XCTAssertNil(MediaCache.data(for: remote))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: marker.path))
+        try? FileManager.default.removeItem(at: marker)
+    }
+
+    func testPrivateMessagePacketRoundTrip() throws {
+        let secret = TiebaIMCrypto.randomSecret()
+        let payload = ProtoWire.stringField(1, "你好")
+        let packet = try TiebaIMCrypto.pack(payload: payload, cmd: 205001, requestID: 42, secret: secret, encrypt: true, compress: false)
+        XCTAssertEqual(packet[0], 0x88)
+        let unpacked = try TiebaIMCrypto.unpack(packet, secret: secret)
+        XCTAssertEqual(unpacked.cmd, 205001)
+        XCTAssertEqual(unpacked.requestID, 42)
+        XCTAssertEqual(unpacked.payload, payload)
+        let encrypted = try TiebaIMCrypto.rsaEncrypt(secret: secret)
+        XCTAssertEqual(encrypted.count, 256)
     }
 
     func testLiveForumAndPostSearchDoesNotCrash() async throws {

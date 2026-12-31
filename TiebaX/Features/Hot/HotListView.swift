@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct HotListView: View {
+    @Binding var drawerOpen: Bool
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var blocks: BlocklistStore
     @State private var topics: [HotTopic] = []
@@ -8,7 +9,9 @@ struct HotListView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        List {
+        VStack(spacing: 0) {
+            TopLevelHeader(title: "热榜", drawerOpen: $drawerOpen)
+            List {
             if let errorMessage, topics.isEmpty {
                 InlineErrorView(message: errorMessage) { Task { await load() } }
                     .listRowSeparator(.hidden)
@@ -23,12 +26,14 @@ struct HotListView: View {
         }
         .listStyle(.plain)
         .tracksTabBarScroll()
-        .navigationTitle("热榜")
         .refreshable { await load() }
         .task { if topics.isEmpty { await load() } }
         .overlay {
             if isLoading && topics.isEmpty { ProgressView("正在加载热榜") }
         }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .accessibilityIdentifier("hotScreen")
     }
 
     private var visible: [HotTopic] {

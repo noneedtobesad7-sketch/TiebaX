@@ -1545,7 +1545,20 @@
       "is_good": 0,
       "is_voice_thread": 0,
       "meizhi_pic": "",
-      "thread_share_link": "https://tieba.baidu.com/p/11341236985"
+      "thread_share_link": "https://tieba.baidu.com/p/11341236985",
+      "is_share_thread": 1,
+      "origin_thread_info": {
+        "tid": "11352840226",
+        "title": "理性讨论，乙骨是不是论战区中被细分时期细分能力最多之人",
+        "fname": "咒术回战",
+        "fid": 26066124,
+        "abstract": "原帖摘要，用来核对转发引用卡片。",
+        "author": {
+          "name": "墨禾",
+          "name_show": "墨禾"
+        },
+        "media": []
+      }
     },
     {
       "nid": "13351587756212235709",

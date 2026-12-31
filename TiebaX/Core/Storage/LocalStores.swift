@@ -374,6 +374,16 @@ final class ArchiveStore: ObservableObject {
         progressText = ""
     }
 
+    func clearAll() {
+        for record in records {
+            let folder = root.appendingPathComponent(record.id, isDirectory: true)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        records = []
+        saveIndex()
+        progressText = ""
+    }
+
     func repairForumNames() {
         var changed = false
         for index in records.indices where records[index].forumName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -413,7 +423,7 @@ final class ArchiveStore: ObservableObject {
         return "\(digest).\(safeExt)"
     }
 
-    static func directorySize(_ url: URL) -> Int64 {
+    nonisolated static func directorySize(_ url: URL) -> Int64 {
         guard let enumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.fileSizeKey]) else { return 0 }
         var total: Int64 = 0
         for case let file as URL in enumerator {

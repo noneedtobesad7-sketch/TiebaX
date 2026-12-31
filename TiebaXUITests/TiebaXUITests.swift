@@ -5,7 +5,7 @@ final class TiebaXUITests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
-        executionTimeAllowance = 180
+        executionTimeAllowance = 240
     }
 
     func testFixtureScreensRenderInOneLaunch() {
@@ -19,6 +19,8 @@ final class TiebaXUITests: XCTestCase {
         app.launch()
 
         require(app.buttons["推荐"], "首页推荐没有出现")
+        require(app.buttons["composeFAB"], "首页没有发帖按钮")
+        XCTAssertFalse(app.buttons["forumRefresh"].exists, "首页不应显示吧页刷新按钮")
         let homeThread = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'homeThread-'")).firstMatch
         require(homeThread, "首页没有帖子")
         attach(app, name: "home-timeline")
@@ -30,8 +32,15 @@ final class TiebaXUITests: XCTestCase {
             homeThread.tap()
         }
         require(app.descendants(matching: .any)["threadScreen"], "帖子页没有出现")
+        require(app.descendants(matching: .any)["replyBar"], "帖子页没有回复栏")
+        XCTAssertFalse(app.buttons["composeFAB"].exists, "帖子页不应显示发帖按钮")
+        XCTAssertFalse(app.buttons["forumRefresh"].exists, "帖子页不应显示刷新按钮")
         require(app.staticTexts["楼主"], "帖子页没有楼主标记")
+        require(app.descendants(matching: .any)["quoteCard"], "帖子页没有引用卡片")
         attach(app, name: "thread-op")
+        app.swipeUp()
+        require(app.descendants(matching: .any)["floorLike"], "楼层没有点赞数")
+        attach(app, name: "thread-floors")
 
         let media = app.buttons["floorMedia"].firstMatch
         let thumb = app.buttons["mediaThumb"].firstMatch
@@ -50,7 +59,13 @@ final class TiebaXUITests: XCTestCase {
         if forumLink.waitForExistence(timeout: 4) {
             forumLink.tap()
             require(app.buttons["followForum"], "吧页没有关注按钮")
+            require(app.buttons["forumRefresh"], "吧页没有刷新按钮")
+            XCTAssertFalse(app.buttons["composeFAB"].exists, "吧页不应显示发帖按钮")
             attach(app, name: "forum-profile")
+            tapLabeled(app, "我的")
+            XCTAssertFalse(app.buttons["forumRefresh"].exists, "我的页不应显示吧页刷新按钮")
+            attach(app, name: "forum-refresh-hidden")
+            tapLabeled(app, "首页")
             app.navigationBars.buttons.element(boundBy: 0).tap()
         } else {
             XCTFail("帖子页没有进入吧页的入口")
@@ -58,11 +73,18 @@ final class TiebaXUITests: XCTestCase {
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         tapLabeled(app, "热榜")
-        require(app.navigationBars["热榜"], "热榜页没有出现")
+        require(app.descendants(matching: .any)["hotScreen"], "热榜页没有出现")
+        require(app.buttons["openDrawer"], "热榜左上角没有头像")
+        require(app.staticTexts["热榜"], "热榜标题没有出现在右上角")
+        XCTAssertFalse(app.buttons["composeFAB"].exists, "热榜不应显示发帖按钮")
+        XCTAssertFalse(app.buttons["forumRefresh"].exists, "热榜不应显示刷新按钮")
         attach(app, name: "hot-list")
 
         tapLabeled(app, "搜索")
+        require(app.buttons["openDrawer"], "搜索左上角没有头像")
         require(app.textFields["searchField"], "搜索框没有出现")
+        XCTAssertFalse(app.buttons["composeFAB"].exists, "搜索页不应显示发帖按钮")
+        XCTAssertFalse(app.buttons["forumRefresh"].exists, "搜索页不应显示刷新按钮")
         app.textFields["searchField"].tap()
         XCTAssertTrue(
             app.staticTexts["最近搜索"].waitForExistence(timeout: screenTimeout)
@@ -82,17 +104,82 @@ final class TiebaXUITests: XCTestCase {
         require(searchThread, "搜索帖子结果没有出现")
         attach(app, name: "search-posts")
 
+        tapLabeled(app, "私信")
+        require(app.descendants(matching: .any)["messagesScreen"], "私信页没有出现")
+        require(app.buttons["openDrawer"], "私信左上角没有头像")
+        require(app.staticTexts["林间"], "私信列表没有会话")
+        XCTAssertFalse(app.buttons["composeFAB"].exists, "私信页不应显示发帖按钮")
+        XCTAssertFalse(app.buttons["forumRefresh"].exists, "私信页不应显示刷新按钮")
+        attach(app, name: "messages-list")
+        app.staticTexts["林间"].tap()
+        require(app.descendants(matching: .any)["chatScreen"], "私信对话没有出现")
+        require(app.textFields["chatInput"], "私信输入栏没有出现")
+        attach(app, name: "messages-chat")
+        require(app.buttons["chatBack"], "私信对话没有返回按钮")
+        app.buttons["chatBack"].tap()
+        require(app.descendants(matching: .any)["messagesScreen"], "返回后私信列表没有出现")
+
         tapLabeled(app, "我的")
         require(app.descendants(matching: .any)["accountScreen"], "我的页没有出现")
+        XCTAssertFalse(app.buttons["composeFAB"].exists, "我的页不应显示发帖按钮")
+        XCTAssertFalse(app.buttons["forumRefresh"].exists, "我的页不应显示刷新按钮")
         require(app.staticTexts["跟随系统"], "我的页没有外观设置")
         require(app.switches["不看视频帖"], "我的页没有不看视频帖开关")
+        require(app.buttons["clearCache"], "我的页没有清理缓存")
         attach(app, name: "account-settings")
+        require(app.staticTexts["我的收藏"], "我的页没有我的收藏")
+        require(app.staticTexts["我的时间线"], "我的页没有我的时间线")
+        XCTAssertFalse(app.staticTexts["浏览历史"].exists, "我的页不应再把收藏和历史合成一项")
+        app.staticTexts["我的收藏"].tap()
+        require(app.navigationBars["我的收藏"], "我的收藏页没有出现")
+        require(app.buttons["clearFavorites"], "我的收藏页顶部没有清空按钮")
+        attach(app, name: "my-favorites")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.staticTexts["我的时间线"].tap()
+        require(app.navigationBars["我的时间线"], "我的时间线页没有出现")
+        require(app.buttons["clearHistory"], "我的时间线页顶部没有清空按钮")
+        XCTAssertFalse(app.buttons["清空阅读历史"].exists, "阅读历史底部不应再放清空按钮")
+        attach(app, name: "my-timeline")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         require(app.staticTexts["屏蔽管理"], "我的页没有屏蔽管理")
         app.staticTexts["屏蔽管理"].tap()
         require(app.navigationBars["屏蔽"], "屏蔽页标题不是屏蔽")
         require(app.staticTexts["示例吧"], "屏蔽页没有已保存的贴吧规则")
         require(app.staticTexts["广告"], "屏蔽页没有已保存的关键词规则")
         attach(app, name: "blocking-settings")
+    }
+
+    func testMessagesLoggedOutState() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixtureMode", "-disableAnimations", "-snapshotMessagesLoggedOut"]
+        app.launch()
+        require(app.descendants(matching: .any)["messagesScreen"], "未登录私信页没有出现")
+        require(app.buttons["messageLogin"], "未登录私信页没有登录按钮")
+        attach(app, name: "messages-logged-out")
+    }
+
+    func testHomeNewPostsPill() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixtureMode", "-disableAnimations", "-seedNewPosts"]
+        app.launch()
+        require(app.buttons["composeFAB"], "首页没有发帖按钮")
+        require(app.buttons["newPostsPill"], "首页没有新帖胶囊")
+        attach(app, name: "home-new-posts")
+    }
+
+    func testDarkThreadAndForumChrome() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixtureMode", "-disableAnimations", "-snapshotDark"]
+        app.launch()
+        require(app.buttons["推荐"], "深色首页没有出现")
+        let titleLink = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'threadLink-'")).firstMatch
+        require(titleLink, "深色首页没有帖子")
+        titleLink.tap()
+        require(app.descendants(matching: .any)["threadScreen"], "深色帖子页没有出现")
+        attach(app, name: "thread-dark")
+        app.swipeUp()
+        require(app.descendants(matching: .any)["floorLike"], "深色楼层没有点赞数")
+        attach(app, name: "thread-floors-dark")
     }
 
     private func tapLabeled(_ app: XCUIApplication, _ name: String) {
