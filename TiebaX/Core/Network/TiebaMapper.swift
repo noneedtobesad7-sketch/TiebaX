@@ -35,8 +35,8 @@ enum TiebaMapper {
                     height: JSONValue.int(item["height"])
                 )
             }
-            let original = JSONValue.firstString(item, ["origin_src", "origin_pic", "big_pic", "src", "water_pic", "small_pic"])
-            let thumb = JSONValue.firstString(item, ["small_pic", "cdn_src", "water_pic", "big_pic", "src"])
+            let original = JSONValue.firstString(item, ["origin_src", "origin_pic", "big_pic", "src", "water_pic", "small_pic", "url"])
+            let thumb = JSONValue.firstString(item, ["small_pic", "cdn_src", "water_pic", "big_pic", "src", "url"])
             guard !original.isEmpty || !thumb.isEmpty else { return nil }
             let url = original.isEmpty ? thumb : original
             let kind: MediaItem.Kind = url.lowercased().contains(".gif") ? .gif : .image
@@ -66,6 +66,7 @@ enum TiebaMapper {
             author.name = JSONValue.firstString(raw, ["author_name", "user_name"])
         }
         var media = mediaItems(from: raw["media"])
+        if media.isEmpty { media = mediaItems(from: raw["imgs"] ?? raw["pic_list"] ?? raw["image_list"]) }
         let video = JSONValue.object(raw["video_info"])
         let videoURL = JSONValue.firstString(video, ["video_url", "videoUrl"])
         if !videoURL.isEmpty {

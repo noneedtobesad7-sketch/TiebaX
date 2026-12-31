@@ -17,6 +17,7 @@ actor TiebaClient {
         for (key, value) in headers {
             request.setValue(value, forHTTPHeaderField: key)
         }
+        attachSession(&request)
         let data = try await send(request)
         return try Self.decodeObject(data)
     }
@@ -26,8 +27,14 @@ actor TiebaClient {
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.setValue("bdtb for Android 12.52.1.0", forHTTPHeaderField: "User-Agent")
-        let signed = TiebaSigner.signed(fields)
+        var signedFields = fields
+        let cookie = SessionCookie.header
+        if !cookie.isEmpty, signedFields["BDUSS"] == nil, let bduss = Self.cookieValue(cookie, name: "BDUSS") {
+            signedFields["BDUSS"] = bduss
+        }
+        let signed = TiebaSigner.signed(signedFields)
         request.httpBody = Self.formBody(signed)
+        attachSession(&request)
         let data = try await send(request)
         let object = try Self.decodeObject(data)
         let code = JSONValue.int(object["error_code"] ?? object["no"] ?? object["errno"])
@@ -53,7 +60,8 @@ actor TiebaClient {
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         request.setValue("protobuf", forHTTPHeaderField: "X-BD-DATA-TYPE")
         request.setValue("bdtb for Android 12.52.1.0", forHTTPHeaderField: "User-Agent")
-        request.setValue("ka=open", forHTTPHeaderField: "Cookie")
+        let cookie = SessionCookie.header
+        request.setValue(cookie.isEmpty ? "ka=open" : cookie, forHTTPHeaderField: "Cookie")
         return try await send(request)
     }
 
@@ -62,6 +70,22 @@ actor TiebaClient {
         request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", forHTTPHeaderField: "User-Agent")
         request.setValue("https://tieba.baidu.com/", forHTTPHeaderField: "Referer")
         return try await send(request)
+    }
+
+    private func attachSession(_ request: inout URLRequest) {
+        let cookie = SessionCookie.header
+        guard !cookie.isEmpty else { return }
+        request.setValue(cookie, forHTTPHeaderField: "Cookie")
+    }
+
+    static func cookieValue(_ header: String, name: String) -> String? {
+        for part in header.split(separator: ";") {
+            let piece = part.trimmingCharacters(in: .whitespaces)
+            if piece.hasPrefix(name + "=") {
+                return String(piece.dropFirst(name.count + 1))
+            }
+        }
+        return nil
     }
 
     private func send(_ request: URLRequest) async throws -> Data {

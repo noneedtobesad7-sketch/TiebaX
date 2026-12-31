@@ -1,37 +1,66 @@
+<p align="center">
+  <img src="docs/AppIcon-512.png" width="160" alt="TiebaX 图标">
+</p>
+
 # TiebaX
 
-第三方百度贴吧 iOS 客户端。界面为简体中文，未登录也可以浏览。
+TiebaX 是按 X 的浏览方式来做的第三方百度贴吧 iOS 客户端。仓库发布未签名 IPA，可用 LiveContainer 或 SideStore 安装。
 
 - 最低系统：iOS 18
 - Bundle ID：`com.noneedtobesad7.tiebax`
+- 当前开发版本：0.2.0
 - 许可证：GPL-3.0
+
+应用图标来自用户自己的手绘稿。
 
 ## 功能
 
-- 首页推荐、热榜、吧页、帖子（含楼中楼）、用户页
-- 搜索贴吧与帖子，本机搜索历史
-- 全屏看图 / 动图 / 视频
-- 本地收藏归档、阅读历史
-- 本地屏蔽贴吧、关键词、用户
+下面按 v0.2.0 代码里已经接上的能力来写。标了「部分完成」的项目能用，但范围或验收还不完整。
 
-登录（例如 BDUSS）留到后续版本，不阻塞浏览。
+- 未登录也可以浏览首页推荐、吧页、帖子楼层、楼中楼和用户页。
+- 首页和吧页使用接近 X 的时间线：头像、作者、吧名、相对时间、标题、摘要和多图。
+- 热榜按名次、标题、热度和缩略图展示，可进入话题帖。
+- 搜索贴吧和帖子。搜索历史保存在本机，可删单条或清空。帖子结果会显示图片。
+- 点 ❤️ 会把帖子收藏到本机，并离线保存楼层文字和媒体。原帖删除后仍可在收藏里打开。这是本地收藏，不会同步成贴吧点赞。
+- 帖子页标出楼主，可切换「只看楼主」，楼中楼可以展开。
+- 未登录也能在本机关注贴吧。首页「关注」会汇总这些吧的新帖。
+- 可在本机屏蔽贴吧、关键词和用户，规则作用到首页、热榜、搜索、吧页和楼层。
+- 图片查看支持缩放、左右切换、下滑关闭、GIF/WebP 动画、长图滚动、视频播放，以及保存到相册。
+- 可选登录百度账号。登录走应用内网页，BDUSS 和 STOKEN 存在 Keychain。游客浏览不依赖登录。
+
+### 部分完成
+
+- 登录后会尝试读取账号资料，并同步账号里关注的吧。同步失败时，本机关注仍会保留。真机登录还没有完整验收。
+- 登录后可以签到，消息页会列出回复。消息目前是简单列表。
+- 首页「关注」目前汇总最多 8 个已关注吧的第一页帖子。
+- 离线存档最多保存前 30 页楼层；楼中楼目前补拉第一页。
+- 把 GIF 存到相册时，系统可能只留下静态图。
+- 收藏后，时间线上的 ❤️ 不能直接取消；可在收藏列表里删除。
+
+界面截图要等 v0.2.0 的夹具快照跑完后再补。现在仓库里还没有可用的 v0.2.0 截图。
 
 ## 安装
 
-到 [Releases](https://github.com/noneedtobesad7-sketch/TiebaX/releases) 下载 IPA，用 SideStore 或 LiveContainer 导入并签名。未签名 IPA 不能直接安装。
+1. 打开 [Releases](https://github.com/noneedtobesad7-sketch/TiebaX/releases)，下载 IPA。
+2. 用 LiveContainer 或 SideStore 导入并签名。未签名 IPA 不能直接安装。
+3. 设备需要 iOS 18 或更新版本。
+
+LiveContainer：先装好 LiveContainer，再导入 IPA，并从 LiveContainer 启动 TiebaX。
+
+SideStore：把 IPA 传到 iPhone，在 SideStore 里安装，然后到 设置 → 通用 → VPN 与设备管理 信任对应证书。免费证书大约 7 天需要刷新一次。
+
+当前预发布包是 [v0.2.0](https://github.com/noneedtobesad7-sketch/TiebaX/releases/tag/v0.2.0)，文件名 `TiebaX-v0.2.0.ipa`。
 
 ## 构建
+
+本机需要 Xcode 和 [XcodeGen](https://github.com/yonaskolb/XcodeGen)：
 
 ```bash
 xcodegen generate
 xcodebuild -project TiebaX.xcodeproj -scheme TiebaX -sdk iphoneos -configuration Release build CODE_SIGNING_ALLOWED=NO
 ```
 
-GitHub Actions 使用 `xcode-27` runner 生成未签名 IPA。
-
-## 搜索为何不会沿用旧客户端的闪退
-
-实测搜索接口里，`media` 经常是 `null`，`tid` 是字符串而 `pid` 是数字，标题带 `<em>`，吧搜索的精确匹配是对象、模糊匹配是数组。TiebaX 全部按容错方式读取，缺字段就跳过，不强制解包。
+GitHub Actions 使用 `xcode-27` runner。流程会先生成未签名 IPA 并上传产物，然后再跑单元测试和夹具截图。
 
 ## 致谢
 
@@ -43,6 +72,10 @@ GitHub Actions 使用 `xcode-27` runner 生成未签名 IPA。
 - [lumina37/aiotieba](https://github.com/lumina37/aiotieba)
 - [n0099/tbclient.protobuf](https://github.com/n0099/tbclient.protobuf)
 
+## 许可证
+
+本项目使用 [GPL-3.0](LICENSE)。
+
 ## 免责声明
 
-本项目与百度官方无关，仅供学习交流。贴吧数据版权归百度所有。
+TiebaX 是非官方客户端，与百度没有隶属关系，仅供个人学习。贴吧数据版权归百度所有。

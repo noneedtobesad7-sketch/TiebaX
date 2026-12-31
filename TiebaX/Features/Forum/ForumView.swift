@@ -4,6 +4,8 @@ struct ForumView: View {
     let name: String
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var blocks: BlocklistStore
+    @EnvironmentObject private var follows: FollowStore
+    @EnvironmentObject private var account: AccountStore
     @State private var forum: ForumInfo?
     @State private var threads: [ThreadSummary] = []
     @State private var page = 1
@@ -11,40 +13,31 @@ struct ForumView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var mediaSession: MediaSession?
+    @State private var tab = 0
+    @State private var signMessage = ""
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if let forum {
-                    HStack(spacing: 12) {
-                        RemoteImage(url: forum.avatarURL)
-                            .frame(width: 56, height: 56)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(forum.name + "吧").font(.title2.bold())
-                            Text("\(forum.memberCount)关注 · \(forum.threadCount)帖")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            if !forum.slogan.isEmpty {
-                                Text(forum.slogan).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                            }
-                        }
-                    }
-                    .padding(16)
+                header
+                Picker("帖子", selection: $tab) {
+                    Text("全部").tag(0)
+                    Text("精品").tag(1)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+                .onChange(of: tab) { _, _ in
+                    Task { await load(reset: true) }
                 }
                 if let errorMessage, threads.isEmpty {
                     InlineErrorView(message: errorMessage) { Task { await load(reset: true) } }
                 }
                 ForEach(threads.filter { !blocks.blocks(thread: $0) }) { thread in
-                    NavigationLink {
-                        ThreadView(threadID: thread.id, preview: thread)
-                    } label: {
-                        ThreadCard(thread: thread) { items, index in
-                            mediaSession = MediaSession(items: items, index: index)
-                        }
+                    TimelineRow(thread: thread) { items, index in
+                        mediaSession = MediaSession(items: items, index: index)
                     }
-                    .buttonStyle(.plain)
-                    Divider().padding(.leading, 68)
+                    Divider()
                 }
                 if hasMore {
                     Button(isLoading ? "加载中…" : "加载更多") { Task { await load(reset: false) } }
@@ -52,17 +45,107 @@ struct ForumView: View {
                         .frame(maxWidth: .infinity)
                 }
             }
+            .padding(.bottom, 72)
         }
         .navigationTitle(name + "吧")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("屏蔽此吧") { blocks.addForum(name) }
+                Menu {
+                    Button(follows.isFollowing(name) ? "取消关注" : "关注") {
+                        Task { await toggleFollow() }
+                    }
+                    if account.isLoggedIn {
+                        Button("签到") { Task { await sign() } }
+                    }
+                    Button("屏蔽此吧", role: .destructive) { blocks.addForum(name) }
+                } label: {
+                    Image(systemName: "ellipsis")
+                }
+                .accessibilityLabel("更多")
             }
         }
         .task { await load(reset: true) }
         .refreshable { await load(reset: true) }
         .fullScreenCover(item: $mediaSession) { MediaViewer(session: $0) }
+        .overlay(alignment: .bottom) {
+            if !signMessage.isEmpty {
+                Text(signMessage).font(.caption).padding(8).background(.ultraThinMaterial, in: Capsule()).padding(.bottom, 80)
+            }
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ZStack(alignment: .bottomLeading) {
+                RemoteImage(url: forum?.avatarURL)
+                    .frame(height: 92)
+                    .frame(maxWidth: .infinity)
+                    .clipped()
+                    .overlay(Color.black.opacity(0.25))
+                RemoteImage(url: forum?.avatarURL)
+                    .frame(width: 68, height: 68)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(.systemBackground), lineWidth: 3))
+                    .offset(x: 16, y: 28)
+            }
+            .padding(.bottom, 28)
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text((forum?.name ?? name) + "吧").font(.system(size: 22, weight: .bold))
+                    Text("\(forum?.memberCount ?? 0) 关注 · \(forum?.threadCount ?? 0) 帖")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if let slogan = forum?.slogan, !slogan.isEmpty {
+                        Text(slogan).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    }
+                }
+                Spacer()
+                Button(follows.isFollowing(name) ? "正在关注" : "关注") {
+                    Task { await toggleFollow() }
+                }
+                .font(.system(size: 14, weight: .bold))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 7)
+                .background(follows.isFollowing(name) ? Color.clear : Color.primary)
+                .foregroundStyle(follows.isFollowing(name) ? Color.primary : Color(.systemBackground))
+                .overlay(Capsule().stroke(Color.primary.opacity(follows.isFollowing(name) ? 0.35 : 0), lineWidth: 1))
+                .clipShape(Capsule())
+                .accessibilityIdentifier("followForum")
+            }
+            .padding(.horizontal, 16)
+        }
+        .padding(.bottom, 8)
+    }
+
+    private func toggleFollow() async {
+        if follows.isFollowing(name) {
+            follows.unfollowLocal(name)
+            if account.isLoggedIn, let forum {
+                let tbs = (try? await model.api.loginProfile().tbs) ?? ""
+                try? await model.api.setForumFollowed(name: name, forumID: forum.id, follow: false, tbs: tbs)
+            }
+        } else {
+            follows.followLocal(name: name, id: forum?.id ?? "", avatar: forum?.avatar ?? "")
+            if account.isLoggedIn, let forum {
+                let tbs = (try? await model.api.loginProfile().tbs) ?? ""
+                do {
+                    try await model.api.setForumFollowed(name: name, forumID: forum.id, follow: true, tbs: tbs)
+                    follows.markSynced(name, synced: true)
+                } catch {
+                    follows.markSynced(name, synced: false)
+                }
+            }
+        }
+    }
+
+    private func sign() async {
+        do {
+            let tbs = try await model.api.loginProfile().tbs
+            signMessage = try await model.api.signForum(name: name, tbs: tbs)
+        } catch {
+            signMessage = error.localizedDescription
+        }
     }
 
     private func load(reset: Bool) async {
@@ -70,7 +153,7 @@ struct ForumView: View {
         isLoading = true
         errorMessage = nil
         do {
-            let result = try await model.api.forum(name: name, page: page)
+            let result = try await model.api.forum(name: name, page: page, goodOnly: tab == 1)
             forum = result.forum
             if reset { threads = result.threads } else {
                 let seen = Set(threads.map(\.id))

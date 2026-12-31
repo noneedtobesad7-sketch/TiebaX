@@ -76,18 +76,20 @@ struct TiebaAPI {
         return (threads, next, hasMore)
     }
 
-    func forum(name: String, page: Int) async throws -> (forum: ForumInfo, threads: [ThreadSummary], hasMore: Bool) {
+    func forum(name: String, page: Int, goodOnly: Bool = false) async throws -> (forum: ForumInfo, threads: [ThreadSummary], hasMore: Bool) {
         let root: [String: Any]
         if let fixtures {
             root = fixtures.forum
         } else {
             let url = URL(string: "https://c.tieba.baidu.com/c/f/frs/page")!
-            root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: [
+            var extra = [
                 "kw": name,
                 "pn": String(max(page, 1)),
                 "rn": "20",
                 "q_type": "2"
-            ]))
+            ]
+            if goodOnly { extra["is_good"] = "1" }
+            root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: extra))
         }
         let forumObject = JSONValue.object(root["forum"])
         let forum = ForumInfo(
@@ -249,6 +251,89 @@ struct TiebaAPI {
             return mapped
         }
         return UserProfile(user: user, threads: threads)
+    }
+
+    func loginProfile() async throws -> (name: String, portrait: String, uid: String, tbs: String) {
+        if fixtures != nil {
+            return ("夹具用户", "", "1", "fixture-tbs")
+        }
+        let url = URL(string: "https://tieba.baidu.com/dc/common/tbs")!
+        let root = try await client.getJSON(url: url, headers: [
+            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"
+        ])
+        let tbs = JSONValue.string(root["tbs"])
+        let loginURL = URL(string: "https://c.tieba.baidu.com/c/s/login")!
+        let login = try await client.postForm(url: loginURL, fields: TiebaClient.clientFields(extra: [
+            "bdusstoken": SessionCookie.header.isEmpty ? "" : (TiebaClient.cookieValue(SessionCookie.header, name: "BDUSS") ?? "")
+        ]))
+        let user = JSONValue.object(login["user"])
+        let anti = JSONValue.object(login["anti"])
+        return (
+            JSONValue.firstString(user, ["name_show", "name"]),
+            JSONValue.string(user["portrait"]),
+            JSONValue.firstString(user, ["id", "uid"]),
+            tbs.isEmpty ? JSONValue.string(anti["tbs"]) : tbs
+        )
+    }
+
+    func likedForums() async throws -> [FollowedForum] {
+        if fixtures != nil { return [] }
+        let url = URL(string: "https://c.tieba.baidu.com/c/f/forum/like")!
+        let root = try await client.postForm(url: url, fields: TiebaClient.clientFields())
+        let list = JSONValue.object(root["forum_list"])
+        let groups = ["non-gconforum", "gconforum", "forum_list"]
+        var items: [[String: Any]] = []
+        for key in groups {
+            items.append(contentsOf: JSONValue.dictionaries(list[key]))
+        }
+        if items.isEmpty {
+            items = JSONValue.dictionaries(root["forum_list"])
+        }
+        return items.compactMap { item in
+            let name = JSONValue.firstString(item, ["name", "forum_name"])
+            guard !name.isEmpty else { return nil }
+            return FollowedForum(
+                id: JSONValue.firstString(item, ["id", "forum_id"]),
+                name: name,
+                avatar: JSONValue.firstString(item, ["avatar", "forum_avatar"]),
+                synced: true
+            )
+        }
+    }
+
+    func setForumFollowed(name: String, forumID: String, follow: Bool, tbs: String) async throws {
+        if fixtures != nil { return }
+        let path = follow ? "https://c.tieba.baidu.com/c/c/forum/like" : "https://c.tieba.baidu.com/c/c/forum/unfavolike"
+        let url = URL(string: path)!
+        _ = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: [
+            "kw": name,
+            "fid": forumID,
+            "tbs": tbs
+        ]))
+    }
+
+    func signForum(name: String, tbs: String) async throws -> String {
+        if fixtures != nil { return "夹具模式不签到" }
+        let url = URL(string: "https://c.tieba.baidu.com/c/c/forum/sign")!
+        let root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: [
+            "kw": name,
+            "tbs": tbs
+        ]))
+        let info = JSONValue.object(root["user_info"])
+        let rank = JSONValue.string(info["user_sign_rank"])
+        return rank.isEmpty ? "签到成功" : "签到成功，第 \(rank) 个"
+    }
+
+    func replyNotifications() async throws -> [String] {
+        if fixtures != nil { return [] }
+        let url = URL(string: "https://c.tieba.baidu.com/c/u/feed/replyme")!
+        let root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: ["pn": "1"]))
+        return JSONValue.dictionaries(root["reply_list"] ?? root["post_list"]).compactMap { item in
+            let title = HTMLText.plain(JSONValue.firstString(item, ["title", "thread_title", "content"]))
+            let author = JSONValue.firstString(JSONValue.object(item["replyer"] ?? item["author"]), ["name_show", "name"])
+            let text = [author, title].filter { !$0.isEmpty }.joined(separator: "：")
+            return text.isEmpty ? nil : text
+        }
     }
 
     private func searchJSON(path: String, query: [String: String], keyword: String) async throws -> [String: Any] {

@@ -6,6 +6,10 @@ struct FavoritesView: View {
     @State private var query = ""
     @State private var segment = 0
 
+    init(initialSegment: Int = 0) {
+        _segment = State(initialValue: initialSegment)
+    }
+
     var body: some View {
         VStack {
             Picker("列表", selection: $segment) {

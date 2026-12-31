@@ -18,33 +18,15 @@ final class TiebaXUITests: XCTestCase {
         ]
         app.launch()
 
-        require(app.navigationBars["首页"], "首页没有出现")
-        let homeThread = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'homeThread-'")).firstMatch
+        require(app.buttons["推荐"], "首页推荐没有出现")
+        let homeThread = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'homeThread-'")).firstMatch
         require(homeThread, "首页没有帖子")
-        attach(app, name: "home")
+        attach(app, name: "home-timeline")
 
-        tapTab(app, "热榜")
-        require(app.navigationBars["热榜"], "热榜没有出现")
-        require(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '热度'")).firstMatch, "热榜没有热度")
-        attach(app, name: "hot")
-
-        tapTab(app, "搜索")
-        require(app.navigationBars["搜索"], "搜索页没有出现")
-        require(app.textFields["searchField"], "搜索框没有出现")
-        app.textFields["searchField"].tap()
-        XCTAssertTrue(
-            app.staticTexts["搜索历史"].waitForExistence(timeout: screenTimeout)
-                || app.staticTexts["python"].waitForExistence(timeout: 2),
-            "搜索历史没有显示"
-        )
-        attach(app, name: "search-history")
-
-        tapTab(app, "首页")
-        let thread = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'homeThread-'")).firstMatch
-        require(thread, "首页帖子入口消失")
-        thread.tap()
+        homeThread.tap()
         require(app.descendants(matching: .any)["threadScreen"], "帖子页没有出现")
-        attach(app, name: "thread")
+        require(app.staticTexts["楼主"], "帖子页没有楼主标记")
+        attach(app, name: "thread-op")
 
         let media = app.buttons["floorMedia"].firstMatch
         let thumb = app.buttons["mediaThumb"].firstMatch
@@ -59,16 +41,50 @@ final class TiebaXUITests: XCTestCase {
         attach(app, name: "media-viewer")
         app.buttons["关闭"].tap()
 
-        tapTab(app, "设置")
-        require(app.navigationBars["设置"], "设置页没有出现")
-        require(app.staticTexts["屏蔽贴吧"], "屏蔽设置没有出现")
-        attach(app, name: "blocking-settings")
+        let forumLink = app.buttons.matching(NSPredicate(format: "label ENDSWITH '吧'")).firstMatch
+        if forumLink.waitForExistence(timeout: 4) {
+            forumLink.tap()
+            require(app.buttons["followForum"], "吧页没有关注按钮")
+            attach(app, name: "forum-profile")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        } else {
+            XCTFail("帖子页没有进入吧页的入口")
+        }
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        tapLabeled(app, "搜索")
+        require(app.textFields["searchField"], "搜索框没有出现")
+        app.textFields["searchField"].tap()
+        XCTAssertTrue(
+            app.staticTexts["搜索历史"].waitForExistence(timeout: screenTimeout)
+                || app.staticTexts["python"].waitForExistence(timeout: 2),
+            "搜索历史没有显示"
+        )
+        attach(app, name: "search-history")
+        app.textFields["searchField"].typeText("python")
+        if app.keyboards.buttons["Search"].waitForExistence(timeout: 2) {
+            app.keyboards.buttons["Search"].tap()
+        } else if app.keyboards.buttons["搜索"].waitForExistence(timeout: 2) {
+            app.keyboards.buttons["搜索"].tap()
+        } else {
+            app.textFields["searchField"].typeText("\n")
+        }
+        let searchMedia = app.buttons["mediaThumb"].firstMatch
+        require(searchMedia, "搜索帖子结果没有图片")
+        attach(app, name: "search-posts")
+
+        tapLabeled(app, "首页")
+        require(app.buttons["打开侧栏"], "首页没有侧栏按钮")
+        app.buttons["打开侧栏"].tap()
+        require(app.staticTexts["关注的吧"], "侧栏没有打开")
+        attach(app, name: "side-drawer")
+        require(app.staticTexts["屏蔽管理"], "侧栏没有屏蔽管理")
     }
 
-    private func tapTab(_ app: XCUIApplication, _ name: String) {
-        let tab = app.tabBars.buttons[name]
-        require(tab, "没有底栏 \(name)")
-        tab.tap()
+    private func tapLabeled(_ app: XCUIApplication, _ name: String) {
+        let button = app.buttons[name]
+        require(button, "没有找到 \(name)")
+        button.tap()
     }
 
     private func require(_ element: XCUIElement, _ message: String) {

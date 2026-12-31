@@ -52,14 +52,13 @@ struct HotRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Text("\(topic.rank)")
-                .font(.title3.weight(.bold))
-                .foregroundStyle(rankColor)
-                .frame(width: 28, alignment: .center)
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(topic.rank) · 热议")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(topic.title)
-                        .font(.body.weight(.semibold))
+                        .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(.primary)
                         .lineLimit(2)
                     if !topic.tag.isEmpty {
@@ -84,15 +83,6 @@ struct HotRow: View {
             }
         }
         .padding(.vertical, 6)
-    }
-
-    private var rankColor: Color {
-        switch topic.rank {
-        case 1: return .red
-        case 2: return .orange
-        case 3: return .yellow
-        default: return .secondary
-        }
     }
 
     private var tagColor: Color {
