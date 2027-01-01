@@ -110,6 +110,8 @@ struct NotificationCenterView: View {
             Spacer()
             Button("登录") { showLogin = true }
                 .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
+                .buttonStyle(.borderless)
                 .accessibilityIdentifier("notificationLogin")
         }
         .padding(.vertical, 4)

@@ -26,22 +26,6 @@ struct HomeView: View {
     var body: some View {
         let headerHidden = headerCollapse.hidden && !headerForcedVisible
         ZStack(alignment: .top) {
-        VStack(spacing: 0) {
-            VStack(spacing: 0) {
-                topBar
-                feedTabs
-                Divider()
-            }
-            .background(
-                GeometryReader { proxy in
-                    Color.clear.preference(key: HomeHeaderHeightKey.self, value: proxy.size.height)
-                }
-            )
-            .offset(y: headerHidden ? -headerCollapse.height : 0)
-            .frame(height: headerHidden ? 0 : nil, alignment: .top)
-            .clipped()
-            .opacity(headerHidden ? 0 : 1)
-            .allowsHitTesting(!headerHidden)
             ScrollView {
                 LazyVStack(spacing: 0) {
                     if let errorMessage = home.current.errorMessage, home.current.threads.isEmpty {
@@ -68,24 +52,31 @@ struct HomeView: View {
                         }
                     }
                 }
-                .padding(.top, refreshLoading ? 54 : 0)
+                .padding(.top, (headerHidden ? 0 : headerCollapse.height) + (refreshLoading ? 54 : 0))
                 .padding(.bottom, 72)
             }
             .scrollIndicators(.hidden)
             .scrollPosition(id: scrollBinding, anchor: .top)
             .tracksTabBarScroll()
-            .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.contentOffset.y + geometry.contentInsets.top
-            } action: { _, offset in
-                home.atTop = offset <= 8
-                if home.atTop, !ProcessInfo.processInfo.arguments.contains("-seedNewPosts") {
+            .onScrollGeometryChange(for: HomeScrollSample.self) { geometry in
+                HomeScrollSample(offset: geometry.contentOffset.y + geometry.contentInsets.top)
+            } action: { _, sample in
+                if home.atTop != sample.atTop {
+                    home.atTop = sample.atTop
+                }
+                if sample.atTop, !ProcessInfo.processInfo.arguments.contains("-seedNewPosts") {
                     home.clearPending()
                 }
-                let pulling = offset < 0 || refreshLoading
-                headerCollapse.note(offset: offset, forceVisible: pulling || refreshLoading)
+                let pulling = sample.pull > 0 || refreshLoading
+                headerCollapse.note(offset: sample.offset, forceVisible: pulling || refreshLoading)
                 guard !refreshLoading else { return }
-                pullDistance = max(0, -offset)
-                peakPull = max(peakPull, pullDistance)
+                let nextPull = CGFloat(sample.pull)
+                if pullDistance != nextPull {
+                    pullDistance = nextPull
+                }
+                if peakPull < nextPull {
+                    peakPull = nextPull
+                }
             }
             .onScrollPhaseChange { oldPhase, phase in
                 guard !refreshLoading else { return }
@@ -100,11 +91,24 @@ struct HomeView: View {
                     }
                 }
             }
-        }
+            VStack(spacing: 0) {
+                topBar
+                feedTabs
+                Divider()
+            }
+            .background(Color(.systemBackground))
+            .background(
+                GeometryReader { proxy in
+                    Color.clear.preference(key: HomeHeaderHeightKey.self, value: proxy.size.height)
+                }
+            )
+            .offset(y: headerHidden ? -headerCollapse.height : 0)
+            .opacity(headerHidden ? 0 : 1)
+            .allowsHitTesting(!headerHidden)
+            .animation(.easeOut(duration: 0.22), value: headerHidden)
         .onPreferenceChange(HomeHeaderHeightKey.self) { height in
-            if height > 1 { headerCollapse.height = height }
+            if height > 1, abs(headerCollapse.height - height) > 0.5 { headerCollapse.height = height }
         }
-        .animation(.easeOut(duration: 0.22), value: headerHidden)
             if headerHidden {
                 Rectangle()
                     .fill(.ultraThinMaterial)
@@ -113,11 +117,14 @@ struct HomeView: View {
                     .ignoresSafeArea(edges: .top)
                     .allowsHitTesting(false)
             }
-            if !home.pending.isEmpty, !home.atTop, !headerHidden, headerCollapse.height > 1 {
-                newPostsPill
-                    .padding(.top, headerCollapse.height + 8)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-            }
+            newPostsPill
+                .padding(.top, headerCollapse.height + 8)
+                .opacity(pillVisible ? 1 : 0)
+                .offset(y: pillVisible ? 0 : -16)
+                .allowsHitTesting(pillVisible)
+                .accessibilityHidden(!pillVisible)
+                .animation(.easeOut(duration: 0.22), value: pillVisible)
+                .animation(.easeOut(duration: 0.22), value: headerHidden)
         }
         .safeAreaPadding(.top, 2)
         .onAppear {
@@ -189,9 +196,13 @@ struct HomeView: View {
         .accessibilityIdentifier("newPostsPill")
     }
 
+    private var pillVisible: Bool {
+        !home.pending.isEmpty && !home.atTop && !headerHidden && headerCollapse.height > 1
+    }
+
     private var scrollBinding: Binding<String?> {
         Binding(
-            get: { home.current.scrollID },
+            get: { home.currentScrollID },
             set: { home.setScrollID($0) }
         )
     }
@@ -250,6 +261,20 @@ struct HomeView: View {
             pullDistance = 0
         }
     }
+}
+
+private struct HomeScrollSample: Equatable {
+    var band: Int
+    var pull: Int
+    var atTop: Bool
+
+    init(offset: CGFloat) {
+        band = Int((offset / 8).rounded(.towardZero))
+        pull = offset < 0 ? Int((-offset).rounded()) : 0
+        atTop = offset <= 8
+    }
+
+    var offset: CGFloat { CGFloat(band * 8) }
 }
 
 private struct HomeHeaderHeightKey: PreferenceKey {

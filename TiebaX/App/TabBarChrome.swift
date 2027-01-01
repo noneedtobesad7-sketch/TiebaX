@@ -72,10 +72,10 @@ private struct TabBarScrollTracker: ViewModifier {
     @Environment(\.tabBarChrome) private var chrome
 
     func body(content: Content) -> some View {
-        content.onScrollGeometryChange(for: CGFloat.self) { geometry in
-            geometry.contentOffset.y + geometry.contentInsets.top
-        } action: { _, offset in
-            chrome?.noteScroll(offset: offset)
+        content.onScrollGeometryChange(for: Int.self) { geometry in
+            Int(((geometry.contentOffset.y + geometry.contentInsets.top) / 8).rounded(.towardZero))
+        } action: { _, band in
+            chrome?.noteScroll(offset: CGFloat(band * 8))
         }
     }
 }

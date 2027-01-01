@@ -95,6 +95,37 @@ enum EmoticonLayout {
     }
 }
 
+enum EmoticonRenderCache {
+    private static let lock = NSLock()
+    private static var storage: [String: NSAttributedString] = [:]
+
+    static func attributed(text: String, pointSize: CGFloat, color: UIColor, images: [String: UIImage]) -> NSAttributedString {
+        let key = cacheKey(text: text, pointSize: pointSize, color: color, images: images)
+        lock.lock()
+        if let cached = storage[key] {
+            lock.unlock()
+            return cached
+        }
+        lock.unlock()
+        let built = EmoticonLayout.attributedString(text: text, pointSize: pointSize, color: color, images: images)
+        lock.lock()
+        if storage.count > 400 { storage.removeAll(keepingCapacity: true) }
+        storage[key] = built
+        lock.unlock()
+        return built
+    }
+
+    private static func cacheKey(text: String, pointSize: CGFloat, color: UIColor, images: [String: UIImage]) -> String {
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+        color.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        let imageIDs = images.keys.sorted().joined(separator: ",")
+        return "\(pointSize)|\(red),\(green),\(blue),\(alpha)|\(imageIDs)|\(text)"
+    }
+}
+
 struct EmoticonText: View {
     let text: String
     var font: Font = .system(size: 16)
@@ -106,7 +137,7 @@ struct EmoticonText: View {
 
     var body: some View {
         EmoticonLabel(
-            attributed: EmoticonLayout.attributedString(
+            attributed: EmoticonRenderCache.attributed(
                 text: text,
                 pointSize: pointSize,
                 color: UIColor(color),
@@ -121,20 +152,23 @@ struct EmoticonText: View {
 
     private func loadImages() async {
         var next = images
+        var changed = false
         for piece in EmoticonParser.pieces(in: text) {
             guard case .emoticon(let id, _) = piece, next[id] == nil else { continue }
             if let bundled = EmoticonCatalog.bundledImage(id: id) {
                 next[id] = bundled
+                changed = true
                 continue
             }
             for url in EmoticonCatalog.remoteURLs(for: id) {
                 if let image = await ImageStore.shared.image(for: url, maxPixel: 96) {
                     next[id] = image
+                    changed = true
                     break
                 }
             }
         }
-        images = next
+        if changed { images = next }
     }
 }
 
@@ -155,7 +189,9 @@ private struct EmoticonLabel: UIViewRepresentable {
     func updateUIView(_ label: UILabel, context: Context) {
         label.numberOfLines = lineLimit
         label.lineBreakMode = lineLimit == 1 ? .byTruncatingTail : .byWordWrapping
-        label.attributedText = attributed
+        if label.attributedText !== attributed {
+            label.attributedText = attributed
+        }
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UILabel, context: Context) -> CGSize? {

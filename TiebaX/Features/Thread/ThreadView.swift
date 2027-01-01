@@ -157,7 +157,7 @@ private struct ThreadScreen: View {
         )
         .padding(.horizontal, 16)
         .padding(.top, 6)
-        .padding(.bottom, (tabBarChrome?.collapsed ?? false) ? 58 : 68)
+        .padding(.bottom, 7)
     }
 
     private func beginReply(floor: FloorPost?, quoteID: String, name: String) {

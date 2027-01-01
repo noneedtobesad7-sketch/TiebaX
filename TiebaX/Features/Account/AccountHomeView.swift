@@ -52,7 +52,6 @@ struct AccountHomeView: View {
 
             Section {
                 NavigationLink("关注的吧") { FollowedForumsView() }
-                NavigationLink("通知") { NotificationCenterView(drawerOpen: .constant(false)) }
                 NavigationLink("我的收藏") { MyFavoritesView() }
                 NavigationLink("我的时间线") { MyTimelineView() }
                 NavigationLink("屏蔽管理") { SettingsView() }

@@ -14,9 +14,9 @@ final class HeaderCollapseState: ObservableObject {
         }
         guard let lastOffset else { return }
         let delta = offset - lastOffset
-        if delta > 8 {
+        if delta >= 8 {
             hide()
-        } else if delta < -6 {
+        } else if delta <= -6 {
             show()
         }
     }
@@ -60,7 +60,7 @@ struct CollapsingChrome<Header: View, Content: View>: View {
             content()
         }
         .onPreferenceChange(HeaderHeightKey.self) { height in
-            if height > 1 { state.height = height }
+            if height > 1, abs(state.height - height) > 0.5 { state.height = height }
         }
         .overlay(alignment: .top) {
             if collapsed {
@@ -77,12 +77,25 @@ struct CollapsingChrome<Header: View, Content: View>: View {
 
 extension View {
     func tracksHeaderScroll(_ state: HeaderCollapseState, forceVisible: Bool = false) -> some View {
-        onScrollGeometryChange(for: CGFloat.self) { geometry in
-            geometry.contentOffset.y + geometry.contentInsets.top
-        } action: { _, offset in
-            state.note(offset: offset, forceVisible: forceVisible)
+        onScrollGeometryChange(for: HeaderScrollBand.self) { geometry in
+            HeaderScrollBand(offset: geometry.contentOffset.y + geometry.contentInsets.top, forceVisible: forceVisible)
+        } action: { _, band in
+            state.note(offset: band.offset, forceVisible: band.forceVisible)
         }
     }
+}
+
+/// Coarse scroll sample. The header only hears about movement after it crosses a band.
+struct HeaderScrollBand: Equatable {
+    var band: Int
+    var forceVisible: Bool
+
+    init(offset: CGFloat, forceVisible: Bool) {
+        self.band = Int((offset / 8).rounded(.towardZero))
+        self.forceVisible = forceVisible || offset <= 4
+    }
+
+    var offset: CGFloat { CGFloat(band * 8) }
 }
 
 private struct HeaderHeightKey: PreferenceKey {
