@@ -301,7 +301,7 @@ final class ArchiveStore: ObservableObject {
             for index in floors.indices where floors[index].nestedCount > floors[index].nested.count {
                 progressText = "正在保存楼中楼…"
                 if let more = try? await api.nestedReplies(threadID: threadID, postID: floors[index].id, page: 1) {
-                    floors[index].nested = more
+                    floors[index].nested = more.items
                 }
             }
             let folder = root.appendingPathComponent(threadID, isDirectory: true)

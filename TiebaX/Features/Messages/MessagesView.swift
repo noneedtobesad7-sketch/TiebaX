@@ -9,7 +9,7 @@ struct MessagesView: View {
     @State private var unreadOnly = false
     @State private var showLogin = false
 
-    private var showsLoggedOut: Bool {
+    private var showsLoggedOutPreview: Bool {
         ProcessInfo.processInfo.arguments.contains("-snapshotMessagesLoggedOut")
             || (!account.isLoggedIn && !model.fixtureMode)
     }
@@ -17,16 +17,13 @@ struct MessagesView: View {
     var body: some View {
         VStack(spacing: 0) {
             TopLevelHeader(title: "私信", drawerOpen: $drawerOpen) {
-                if !showsLoggedOut {
-                    filterMenu
-                }
+                filterMenu
             }
-            if showsLoggedOut {
-                loggedOut
-            } else {
-                searchField
-                conversationList
+            if showsLoggedOutPreview {
+                loginBanner
             }
+            searchField
+            conversationList
         }
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(for: ConversationSummary.self) { conversation in
@@ -34,14 +31,40 @@ struct MessagesView: View {
         }
         .sheet(isPresented: $showLogin) { LoginView() }
         .task {
-            if showsLoggedOut { return }
-            if model.fixtureMode {
+            if showsLoggedOutPreview {
+                inbox.prepareLoggedOutExample()
+            } else if model.fixtureMode {
                 inbox.prepareFixture()
             } else {
                 await inbox.refresh(account: account)
             }
         }
+        .onChange(of: account.isLoggedIn) { _, loggedIn in
+            guard !model.fixtureMode else { return }
+            Task {
+                if loggedIn {
+                    await inbox.refresh(account: account)
+                } else {
+                    inbox.prepareLoggedOutExample()
+                }
+            }
+        }
         .accessibilityIdentifier("messagesScreen")
+    }
+
+    private var loginBanner: some View {
+        HStack {
+            Text("登录后收发私信")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button("登录") { showLogin = true }
+                .font(.subheadline.weight(.semibold))
+                .accessibilityIdentifier("messageLogin")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .accessibilityIdentifier("messageLoginBanner")
     }
 
     private var filterMenu: some View {
@@ -92,15 +115,19 @@ struct MessagesView: View {
                     Task { await inbox.refresh(account: account) }
                 }
                 .listRowSeparator(.hidden)
-            } else if visible.isEmpty && !inbox.isLoading {
-                EmptyStateView(title: "还没有私信", subtitle: "和吧友的对话会出现在这里")
-                    .listRowSeparator(.hidden)
             }
             ForEach(visible) { conversation in
                 NavigationLink(value: conversation) {
                     conversationRow(conversation)
                 }
                 .accessibilityIdentifier("conversation-\(conversation.id)")
+            }
+            if showsLoggedOutPreview && !inbox.isLoading {
+                emptyInbox
+                    .listRowSeparator(.hidden)
+            } else if visible.isEmpty && !inbox.isLoading {
+                EmptyStateView(title: "还没有私信", subtitle: "和吧友的对话会出现在这里")
+                    .listRowSeparator(.hidden)
             }
         }
         .listStyle(.plain)
@@ -122,6 +149,14 @@ struct MessagesView: View {
                         .font(.body.weight(.semibold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
+                    if conversation.id == MessageInbox.examplePeerID {
+                        Text("示例对话")
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.primary.opacity(0.08), in: Capsule())
+                            .accessibilityIdentifier("exampleConversationBadge")
+                    }
                     Spacer()
                     Text(Self.timeText(conversation.updatedAt))
                         .font(.caption)
@@ -145,25 +180,17 @@ struct MessagesView: View {
         .padding(.vertical, 4)
     }
 
-    private var loggedOut: some View {
-        VStack(spacing: 16) {
-            Spacer()
-            Image(systemName: "bubble.left")
-                .font(.system(size: 36))
-                .foregroundStyle(.secondary)
-            Text("登录后查看私信")
+    private var emptyInbox: some View {
+        VStack(spacing: 8) {
+            Text("你的收件箱为空")
                 .font(.title3.bold())
-            Text("贴吧私信需要百度账号。登录后可以查看会话并回复文字。")
+            Text("你的对话会显示在这里")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
-            Button("登录") { showLogin = true }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("messageLogin")
-            Spacer()
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 36)
+        .accessibilityIdentifier("emptyInbox")
     }
 
     private var visible: [ConversationSummary] {
@@ -210,6 +237,7 @@ struct ChatDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft = ""
     @State private var sendError: String?
+    @State private var showLogin = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -254,6 +282,7 @@ struct ChatDetailView: View {
             }
         }
         .accessibilityIdentifier("chatScreen")
+        .sheet(isPresented: $showLogin) { LoginView() }
         .task { await inbox.markRead(peerID: conversation.id) }
     }
 
@@ -277,6 +306,10 @@ struct ChatDetailView: View {
                 .focused($focused)
                 .accessibilityIdentifier("chatInput")
             Button("发送") {
+                if !account.isLoggedIn || conversation.id == MessageInbox.examplePeerID {
+                    showLogin = true
+                    return
+                }
                 let text = draft
                 draft = ""
                 Task {

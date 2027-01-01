@@ -28,6 +28,7 @@ private struct ThreadScreen: View {
     @Environment(\.tabBarChrome) private var tabBarChrome
 
     @State private var mediaSession: MediaSession?
+    @State private var floorDetail: FloorPost?
     @State private var replyExpanded = false
     @State private var replyText = ""
     @State private var replyPlaceholder = "发布你的回复"
@@ -74,7 +75,8 @@ private struct ThreadScreen: View {
                         },
                         onReply: { floor, quoteID, name in
                             beginReply(floor: floor, quoteID: quoteID, name: name)
-                        }
+                        },
+                        onOpenFloor: { floorDetail = $0 }
                     )
                     .id(floor.id)
                     Divider()
@@ -110,6 +112,17 @@ private struct ThreadScreen: View {
             await load(reset: true)
         }
         .fullScreenCover(item: $mediaSession) { MediaViewer(session: $0) }
+        .navigationDestination(item: $floorDetail) { floor in
+            FloorDetailView(
+                threadID: threadID,
+                floor: floor,
+                opID: opID,
+                forumName: thread?.forumName ?? "",
+                forumID: thread?.forumID ?? "",
+                archived: archived != nil,
+                session: session
+            )
+        }
     }
 
     private var replyBar: some View {
@@ -301,6 +314,21 @@ private struct ThreadScreen: View {
         }
         .padding(16)
         .background(Color(.secondarySystemBackground).opacity(0.35))
+        .commentMenu(
+            text: opCopyText,
+            author: thread?.author ?? TiebaUser(id: "", name: "", displayName: "", portrait: ""),
+            link: ThreadLink.thread(threadID)
+        ) {
+            beginReply(floor: nil, quoteID: "", name: "")
+        }
+    }
+
+    private var opCopyText: String {
+        let title = thread?.title ?? ""
+        let body = opFloor?.text ?? preview?.previewText ?? ""
+        if body.isEmpty || body == title { return title }
+        if title.isEmpty { return body }
+        return title + "\n" + body
     }
 
     private func load(reset: Bool) async {
@@ -376,10 +404,9 @@ struct ReplyRow: View {
     let opID: String
     var onOpenMedia: ([MediaItem], Int) -> Void
     var onReply: (FloorPost, String, String) -> Void
-    @EnvironmentObject private var blocks: BlocklistStore
+    var onOpenFloor: (FloorPost) -> Void
     @EnvironmentObject private var model: AppModel
     @State private var nested: [NestedReply] = []
-    @State private var expanded = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -407,29 +434,35 @@ struct ReplyRow: View {
                 FloorContentView(blocks: floor.blocks, threadID: threadID, fontSize: 16) { media in
                     onOpenMedia([media], 0)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
-                .onTapGesture { toggleNested() }
+                .onTapGesture { onOpenFloor(floor) }
                 floorActions
-                if expanded, floor.nestedCount > 0 || !floor.nested.isEmpty {
+                if floor.nestedCount > 0 || !previewItems.isEmpty {
                     nestedBox
                 }
             }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .contextMenu {
-            Button("屏蔽作者", role: .destructive) {
-                blocks.addUser(id: floor.author.id, name: floor.author.shownName)
-            }
+        .commentMenu(
+            text: floor.text,
+            author: floor.author,
+            link: ThreadLink.floor(threadID: threadID, postID: floor.id)
+        ) {
+            onReply(floor, floor.id, floor.author.shownName)
         }
+        .task { await loadPreview() }
     }
 
     private var floorActions: some View {
         HStack(spacing: 0) {
             Button {
-                onReply(floor, floor.id, floor.author.shownName)
+                onOpenFloor(floor)
             } label: {
                 floorAction(systemImage: "bubble.left", text: CountFormat.short(max(floor.nestedCount, floor.nested.count)))
+                    .frame(minWidth: 44, minHeight: 36, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("楼中楼 \(max(floor.nestedCount, floor.nested.count))")
@@ -460,16 +493,14 @@ struct ReplyRow: View {
         .foregroundStyle(.secondary)
     }
 
-    private func toggleNested() {
-        guard floor.nestedCount > 0 || !floor.nested.isEmpty else { return }
-        expanded.toggle()
-        if expanded { Task { await loadNested() } }
+    private var previewItems: [NestedReply] {
+        let items = nested.isEmpty ? floor.nested : nested
+        return Array(items.prefix(3))
     }
 
     private var nestedBox: some View {
         VStack(alignment: .leading, spacing: 0) {
-            let items = nested.isEmpty ? floor.nested : nested
-            ForEach(Array(items.enumerated()), id: \.element.id) { index, reply in
+            ForEach(Array(previewItems.enumerated()), id: \.element.id) { index, reply in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
                         Text(reply.author.shownName)
@@ -485,29 +516,47 @@ struct ReplyRow: View {
                     EmoticonText(text: reply.text, font: .system(size: 14), pointSize: 14)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                    .padding(.vertical, 8)
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        onReply(floor, reply.id, reply.author.shownName)
-                    }
-                if index < items.count - 1 {
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .commentMenu(
+                    text: reply.text,
+                    author: reply.author,
+                    link: ThreadLink.floor(threadID: threadID, postID: reply.id)
+                ) {
+                    onReply(floor, reply.id, reply.author.shownName)
+                }
+                if index < previewItems.count - 1 {
                     Divider()
                 }
+            }
+            let total = max(floor.nestedCount, nested.count, floor.nested.count)
+            if total > previewItems.count {
+                Text("查看全部 \(total) 条回复")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 8)
+                    .accessibilityIdentifier("viewAllReplies")
             }
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .contentShape(Rectangle())
+        .onTapGesture { onOpenFloor(floor) }
+        .accessibilityIdentifier("nestedPreview")
     }
 
     private func isOP(_ user: TiebaUser) -> Bool {
         !opID.isEmpty && user.id == opID
     }
 
-    private func loadNested() async {
+    private func loadPreview() async {
         nested = floor.nested
-        if let more = try? await model.api.nestedReplies(threadID: threadID, postID: floor.id, page: 1), !more.isEmpty {
-            nested = more
+        guard floor.nestedCount > floor.nested.count else { return }
+        if let more = try? await model.api.nestedReplies(threadID: threadID, postID: floor.id, page: 1), !more.items.isEmpty {
+            nested = more.items
         }
     }
 }
@@ -542,7 +591,6 @@ struct FloorContentView: View {
                         font: .system(size: fontSize),
                         pointSize: fontSize
                     )
-                    .textSelection(.enabled)
                 }
             }
         }
@@ -595,7 +643,6 @@ struct FloorBlockView: View {
             Text(block.text).font(.body).foregroundStyle(.tint)
         default:
             EmoticonText(text: block.text, font: .system(size: 16), pointSize: 16)
-                .textSelection(.enabled)
         }
     }
 
