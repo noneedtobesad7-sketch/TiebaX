@@ -60,7 +60,17 @@ struct RootTabView: View {
         .environmentObject(chrome)
         .environment(\.selectedTab, tab)
         .overlay(alignment: .bottomTrailing) {
-            floatingButtons
+            HomeFloatingButtons(
+                tab: tab,
+                tabBar: tabBar,
+                onCompose: {
+                    if account.isLoggedIn {
+                        showCompose = true
+                    } else {
+                        showLogin = true
+                    }
+                }
+            )
         }
         .sheet(isPresented: $showCompose) {
             ComposeView(presetForum: nil)
@@ -140,7 +150,7 @@ struct RootTabView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaPadding(.bottom, tabBar.collapsed ? 64 : 72)
+            .safeAreaPadding(.bottom, 72)
 
             tabBarView
             SideDrawer(isOpen: $drawerOpen) { name in
@@ -148,46 +158,6 @@ struct RootTabView: View {
                 drawerForum = name
             }
         }
-    }
-
-    private var floatingButtons: some View {
-        VStack(spacing: 12) {
-            if chrome.showsForumRefresh(on: tab) {
-                Button {
-                    chrome.refreshForum?()
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 56, height: 56)
-                        .background(Color(red: 0.11, green: 0.61, blue: 0.94), in: Circle())
-                        .rotationEffect(.degrees(chrome.forumSpin ? 360 : 0))
-                        .animation(chrome.forumSpin ? .linear(duration: 0.8).repeatForever(autoreverses: false) : nil, value: chrome.forumSpin)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("刷新吧页")
-                .accessibilityIdentifier("forumRefresh")
-            } else if chrome.showsCompose(on: tab) {
-                Button {
-                    if account.isLoggedIn {
-                        showCompose = true
-                    } else {
-                        showLogin = true
-                    }
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 26, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 56, height: 56)
-                        .background(Color(red: 0.11, green: 0.61, blue: 0.94), in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("发帖")
-                .accessibilityIdentifier("composeFAB")
-            }
-        }
-        .padding(.trailing, 18)
-        .padding(.bottom, tabBar.collapsed ? 60 : 70)
     }
 
     private var tabBarView: some View {
@@ -283,5 +253,46 @@ struct AccountAvatar: View {
                 .frame(width: size, height: size)
                 .overlay(Image(systemName: "person.fill").font(.system(size: size * 0.42)).foregroundStyle(.secondary))
         }
+    }
+}
+
+private struct HomeFloatingButtons: View {
+    var tab: AppTab
+    @ObservedObject var tabBar: TabBarChrome
+    var onCompose: () -> Void
+    @EnvironmentObject private var chrome: AppChrome
+
+    var body: some View {
+        VStack(spacing: 12) {
+            if chrome.showsForumRefresh(on: tab) {
+                Button {
+                    chrome.refreshForum?()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 56, height: 56)
+                        .background(Color(red: 0.11, green: 0.61, blue: 0.94), in: Circle())
+                        .rotationEffect(.degrees(chrome.forumSpin ? 360 : 0))
+                        .animation(chrome.forumSpin ? .linear(duration: 0.8).repeatForever(autoreverses: false) : nil, value: chrome.forumSpin)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("刷新吧页")
+                .accessibilityIdentifier("forumRefresh")
+            } else if chrome.showsCompose(on: tab) {
+                Button(action: onCompose) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 26, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 56, height: 56)
+                        .background(Color(red: 0.11, green: 0.61, blue: 0.94), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("发帖")
+                .accessibilityIdentifier("composeFAB")
+            }
+        }
+        .padding(.trailing, 18)
+        .padding(.bottom, tabBar.collapsed ? 60 : 70)
     }
 }

@@ -25,6 +25,8 @@ final class HomeFeedModel: ObservableObject {
     @Published var atTop = true
 
     private let memoryCap = 500
+    private var liveRecommendScroll: String?
+    private var liveFollowingScroll: String?
     private var fetchedRecommend = false
     private var fetchedFollowing = false
     private let defaults: UserDefaults
@@ -78,7 +80,10 @@ final class HomeFeedModel: ObservableObject {
                 latest = try await api.personalized(page: 1)
             }
             let known = Set(state(for: target).threads.map(\.id))
-            let fresh = latest.filter { !known.contains($0.id) }
+            let fresh = await Task.detached(priority: .utility) {
+                latest.filter { !known.contains($0.id) }
+            }.value
+            guard !fresh.isEmpty else { return }
             if target == .following {
                 pendingFollowing = fresh
             } else {
@@ -96,6 +101,11 @@ final class HomeFeedModel: ObservableObject {
             state.threads = Self.prepending(fresh, onto: state.threads)
             state.scrollID = fresh.first?.id ?? state.threads.first?.id
             Self.trim(&state, cap: memoryCap)
+        }
+        if feed == .following {
+            liveFollowingScroll = following.scrollID
+        } else {
+            liveRecommendScroll = recommend.scrollID
         }
         clearPending()
         persistCurrent()
@@ -116,10 +126,16 @@ final class HomeFeedModel: ObservableObject {
 
     func clearPending() {
         if feed == .following {
+            guard !pendingFollowing.isEmpty else { return }
             pendingFollowing = []
         } else {
+            guard !pendingRecommend.isEmpty else { return }
             pendingRecommend = []
         }
+    }
+
+    var currentScrollID: String? {
+        feed == .following ? (liveFollowingScroll ?? following.scrollID) : (liveRecommendScroll ?? recommend.scrollID)
     }
 
     func loadMore(api: TiebaAPI, follows: FollowStore) async {
@@ -129,7 +145,11 @@ final class HomeFeedModel: ObservableObject {
     }
 
     func setScrollID(_ id: String?) {
-        updateCurrent { $0.scrollID = id }
+        if feed == .following {
+            liveFollowingScroll = id
+        } else {
+            liveRecommendScroll = id
+        }
     }
 
     private func loadFresh(api: TiebaAPI, follows: FollowStore) async {
@@ -163,7 +183,7 @@ final class HomeFeedModel: ObservableObject {
 
     private func prependLatest(api: TiebaAPI, follows: FollowStore, scrollToTop: Bool) async {
         let target = feed
-        let anchor = state(for: target).scrollID
+        let anchor = currentScrollID
         update(target) { state in
             state.isLoading = true
             state.errorMessage = nil
@@ -188,6 +208,11 @@ final class HomeFeedModel: ObservableObject {
             }
             markFetched(target)
             persist(target)
+            if target == .following {
+                liveFollowingScroll = following.scrollID
+            } else {
+                liveRecommendScroll = recommend.scrollID
+            }
             if scrollToTop { atTop = true }
         } catch is CancellationError {
             update(target) { $0.isLoading = false }
