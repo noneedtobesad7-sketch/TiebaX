@@ -209,6 +209,76 @@ struct ForumHit: Hashable, Identifiable {
     var intro: String
 }
 
+struct ExploreForum: Hashable, Identifiable {
+    var id: String { name }
+    var name: String
+    var avatar: String
+    var memberCount: Int
+    var threadCount: Int
+    var summary: String
+    var heat: Int = 0
+}
+
+enum ForumDirectory {
+    struct Category: Hashable, Identifiable {
+        var id: String { title }
+        var title: String
+        var name: String
+        var pci: String
+        var ct: String
+    }
+
+    /// Parent classes whose forumpark pages returned forums on 2027-01-01.
+    static let categories: [Category] = [
+        Category(title: "娱乐明星", name: "娱乐明星", pci: "0", ct: "1"),
+        Category(title: "体育", name: "体育迷", pci: "275", ct: "0"),
+        Category(title: "游戏", name: "游戏", pci: "0", ct: "1"),
+        Category(title: "小说", name: "小说", pci: "161", ct: "0"),
+        Category(title: "动漫", name: "动漫宅", pci: "206", ct: "0"),
+        Category(title: "生活", name: "生活家", pci: "214", ct: "0")
+    ]
+
+    static func forums(fromHTML html: String) -> [ExploreForum] {
+        let pattern = #"href="/f\?kw=([^"]+)"[\s\S]*?class="ba_pic" src="([^"]+)"[\s\S]*?class="ba_name">([^<]+)</p>[\s\S]*?class="ba_m_num">(\d+)</span><span class="ba_p_num">(\d+)</span>[\s\S]*?class="ba_desc">([^<]*)</p>"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let ns = html as NSString
+        return regex.matches(in: html, range: NSRange(location: 0, length: ns.length)).compactMap { match in
+            guard match.numberOfRanges == 7 else { return nil }
+            let rawName = ns.substring(with: match.range(at: 3)).removingPercentEncoding ?? ns.substring(with: match.range(at: 3))
+            let name = rawName.hasSuffix("吧") ? String(rawName.dropLast()) : rawName
+            guard !name.isEmpty else { return nil }
+            return ExploreForum(
+                name: name,
+                avatar: ns.substring(with: match.range(at: 2)),
+                memberCount: Int(ns.substring(with: match.range(at: 4))) ?? 0,
+                threadCount: Int(ns.substring(with: match.range(at: 5))) ?? 0,
+                summary: ns.substring(with: match.range(at: 6))
+            )
+        }
+    }
+}
+
+enum NotificationKind: String, Hashable {
+    case reply
+    case mention
+    case agree
+    case fan
+}
+
+struct TiebaNotification: Hashable, Identifiable {
+    var id: String
+    var kind: NotificationKind
+    var actor: TiebaUser
+    var text: String
+    var snippet: String
+    var forumName: String
+    var threadID: String
+    var postID: String
+    var createdAt: TimeInterval
+    var thumbnail: String = ""
+    var agreeID: String = ""
+}
+
 struct HotTopic: Hashable, Identifiable {
     var id: String
     var rank: Int

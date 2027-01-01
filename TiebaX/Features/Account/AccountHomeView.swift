@@ -45,16 +45,14 @@ struct AccountHomeView: View {
             Section("浏览") {
                 Toggle("不看视频帖", isOn: $settings.hideVideoPosts)
                     .accessibilityIdentifier("hideVideoToggle")
-                Text("打开后，首页、热榜、吧页和搜索会隐藏视频帖。设置只存在本机。")
+                Text("打开后，首页、吧页和搜索会隐藏视频帖。设置只存在本机。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
 
             Section {
                 NavigationLink("关注的吧") { FollowedForumsView() }
-                if account.isLoggedIn {
-                    NavigationLink("回复消息") { NotificationsView() }
-                }
+                NavigationLink("通知") { NotificationCenterView(drawerOpen: .constant(false)) }
                 NavigationLink("我的收藏") { MyFavoritesView() }
                 NavigationLink("我的时间线") { MyTimelineView() }
                 NavigationLink("屏蔽管理") { SettingsView() }
@@ -74,7 +72,7 @@ struct AccountHomeView: View {
             }
 
             Section("关于") {
-                Text("版本 0.4.4")
+                Text("版本 0.4.6")
                 Text("TiebaX 是第三方贴吧客户端，与百度无关。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)

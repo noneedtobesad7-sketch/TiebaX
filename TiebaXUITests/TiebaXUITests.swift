@@ -82,20 +82,17 @@ final class TiebaXUITests: XCTestCase {
         }
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        tapLabeled(app, "热榜")
-        require(app.descendants(matching: .any)["hotScreen"], "热榜页没有出现")
-        require(app.buttons["openDrawer"], "热榜左上角没有头像")
-        require(app.staticTexts["热榜"], "热榜标题没有出现在右上角")
-        XCTAssertFalse(app.buttons["composeFAB"].exists, "热榜不应显示发帖按钮")
-        XCTAssertFalse(app.buttons["forumRefresh"].exists, "热榜不应显示刷新按钮")
-        attach(app, name: "hot-list")
-
         tapLabeled(app, "搜索")
+        require(app.descendants(matching: .any)["exploreScreen"], "搜索页没有出现")
         require(app.buttons["openDrawer"], "搜索左上角没有头像")
-        require(app.textFields["searchField"], "搜索框没有出现")
+        require(app.buttons["searchField"], "搜索框没有出现")
+        require(app.buttons["热议"], "搜索页没有热议标签")
         XCTAssertFalse(app.buttons["composeFAB"].exists, "搜索页不应显示发帖按钮")
         XCTAssertFalse(app.buttons["forumRefresh"].exists, "搜索页不应显示刷新按钮")
-        app.textFields["searchField"].tap()
+        attach(app, name: "explore")
+        app.buttons["searchField"].tap()
+        require(app.textFields["searchField"], "搜索页没有输入框")
+        require(app.buttons["searchBack"], "搜索页没有返回按钮")
         XCTAssertTrue(
             app.staticTexts["最近搜索"].waitForExistence(timeout: screenTimeout)
                 || app.staticTexts["python"].waitForExistence(timeout: 2),
@@ -113,6 +110,14 @@ final class TiebaXUITests: XCTestCase {
         let searchThread = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'searchThread-'")).firstMatch
         require(searchThread, "搜索帖子结果没有出现")
         attach(app, name: "search-posts")
+        app.buttons["searchBack"].tap()
+
+        tapLabeled(app, "通知")
+        require(app.descendants(matching: .any)["notificationsScreen"], "通知页没有出现")
+        require(app.buttons["openDrawer"], "通知左上角没有头像")
+        require(app.staticTexts["通知"], "通知标题没有出现")
+        XCTAssertFalse(app.buttons["composeFAB"].exists, "通知页不应显示发帖按钮")
+        attach(app, name: "notifications")
 
         tapLabeled(app, "私信")
         require(app.descendants(matching: .any)["messagesScreen"], "私信页没有出现")

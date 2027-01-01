@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SearchView: View {
     @Binding var drawerOpen: Bool
+    var onBack: (() -> Void)? = nil
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var history: SearchHistoryStore
     @EnvironmentObject private var blocks: BlocklistStore
@@ -25,25 +26,39 @@ struct SearchView: View {
     }
 
     var body: some View {
-        CollapsingChrome(state: headerCollapse, forceVisible: focused) {
-            TopLevelHeader(title: "搜索", drawerOpen: $drawerOpen)
-        } content: {
-            VStack(spacing: 0) {
-                searchField
-                if showRecentSearches {
-                    recentPanel
-                } else {
-                    results
-                }
+        VStack(spacing: 0) {
+            searchHeader
+            if showRecentSearches {
+                recentPanel
+            } else {
+                results
             }
         }
         .toolbar(.hidden, for: .navigationBar)
         .fullScreenCover(item: $mediaSession) { MediaViewer(session: $0) }
         .onAppear {
-            if ProcessInfo.processInfo.arguments.contains("-snapshotSearch") {
-                focused = true
-            }
+            focused = true
         }
+        .accessibilityIdentifier("searchScreen")
+    }
+
+    private var searchHeader: some View {
+        HStack(spacing: 10) {
+            Button {
+                onBack?()
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .frame(width: 32, height: 32)
+            }
+            .accessibilityLabel("返回")
+            .accessibilityIdentifier("searchBack")
+            searchField
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color(.systemBackground))
     }
 
     private var searchField: some View {
@@ -70,8 +85,6 @@ struct SearchView: View {
         .padding(10)
         .background(Color(.secondarySystemBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
     }
 
     private var showRecentSearches: Bool {

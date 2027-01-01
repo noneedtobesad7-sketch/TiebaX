@@ -167,6 +167,17 @@ final class TiebaXTests: XCTestCase {
         XCTAssertEqual(urls.last?.absoluteString, raw.replacingOccurrences(of: "http://", with: "https://"))
     }
 
+    func testForumDirectoryHTMLParsesForumRows() {
+        let html = """
+        <div class="ba_info"><a href="/f?kw=lol" class="ba_href"><img class="ba_pic" src="https://example.com/lol.jpg"><div class="ba_content"><p class="ba_name">lol吧</p><p class="ba_num"><span class="ba_m_num">12</span><span class="ba_p_num">34</span></p><p class="ba_desc">召唤师峡谷</p></div></a></div>
+        """
+        let forums = ForumDirectory.forums(fromHTML: html)
+        XCTAssertEqual(forums.count, 1)
+        XCTAssertEqual(forums.first?.name, "lol")
+        XCTAssertEqual(forums.first?.memberCount, 12)
+        XCTAssertEqual(forums.first?.threadCount, 34)
+    }
+
     func testClassicEmoticonNamesMapToBundledIDs() {
         XCTAssertEqual(EmoticonCatalog.id(forToken: "呵呵"), "image_emoticon1")
         XCTAssertEqual(EmoticonCatalog.id(forToken: "怒"), "image_emoticon6")
