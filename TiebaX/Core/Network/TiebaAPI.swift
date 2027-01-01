@@ -163,10 +163,11 @@ struct TiebaAPI {
         return ThreadDetail(thread: summary, floors: floors, page: page, hasMore: hasMore)
     }
 
-    func nestedReplies(threadID: String, postID: String, page: Int) async throws -> [NestedReply] {
+    func nestedReplies(threadID: String, postID: String, page: Int) async throws -> (items: [NestedReply], hasMore: Bool) {
         if fixtures != nil {
             let detail = try await thread(id: threadID, page: 1)
-            return detail.floors.first(where: { $0.id == postID })?.nested ?? []
+            let items = detail.floors.first(where: { $0.id == postID })?.nested ?? []
+            return (items, false)
         }
         let url = URL(string: "https://c.tieba.baidu.com/c/f/pb/floor")!
         let root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: [
@@ -176,7 +177,14 @@ struct TiebaAPI {
         ]))
         let users = TiebaMapper.usersByID(root["user_list"])
         let post = JSONValue.object(root["post"])
-        return TiebaMapper.nestedReplies(from: post["sub_post_list"], users: users)
+        let items = TiebaMapper.nestedReplies(from: post["sub_post_list"] ?? root["sub_post_list"], users: users)
+        let pageObject = JSONValue.object(root["page"])
+        let totalPage = JSONValue.int(pageObject["total_page"])
+        let current = JSONValue.int(pageObject["current_page"] ?? pageObject["page_no"])
+        let hasMore = JSONValue.bool(pageObject["has_more"])
+            || (totalPage > 0 && max(current, page) < totalPage)
+            || items.count >= 10
+        return (items, hasMore && !items.isEmpty)
     }
 
     func searchThreads(keyword: String, page: Int) async throws -> (items: [ThreadSummary], hasMore: Bool) {

@@ -19,17 +19,39 @@ final class MessageInbox: ObservableObject {
     @Published var isLoading = false
     @Published var statusNote = ""
 
+    static let examplePeerID: Int64 = -1
+
     private var readThrough: [Int64: Int64] = [:]
     private let defaults: UserDefaults
     private var fixture = false
+    private var exampleOnly = false
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         load()
     }
 
+    func prepareLoggedOutExample() {
+        fixture = false
+        exampleOnly = true
+        messagesByPeer = [:]
+        readThrough = [:]
+        let now = Int(Date().timeIntervalSince1970)
+        let samples = [
+            IMMessage(id: 9001, peerID: Self.examplePeerID, peerName: "吧友", peerPortrait: "", text: "这是一条本地示例，不会发给任何人。", createdAt: now - 180, outgoing: false, msgType: 1),
+            IMMessage(id: 9002, peerID: Self.examplePeerID, peerName: "吧友", peerPortrait: "", text: "登录后才能收发真实私信。", createdAt: now - 120, outgoing: true, msgType: 1),
+            IMMessage(id: 9003, peerID: Self.examplePeerID, peerName: "吧友", peerPortrait: "", text: "点下面的输入栏可以看看聊天界面。", createdAt: now - 60, outgoing: false, msgType: 1)
+        ]
+        for sample in samples {
+            append(sample)
+        }
+        statusNote = "示例对话只存在本机。"
+        errorMessage = nil
+    }
+
     func prepareFixture() {
         fixture = true
+        exampleOnly = false
         let now = Int(Date().timeIntervalSince1970)
         let samples: [IMMessage] = [
             IMMessage(id: 11, peerID: 101, peerName: "林间", peerPortrait: "", text: "今晚那帖的楼中楼我看了", createdAt: now - 3600, outgoing: false, msgType: 1),
@@ -49,10 +71,15 @@ final class MessageInbox: ObservableObject {
     func refresh(account: AccountStore) async {
         if fixture { return }
         guard let session = account.session else {
-            conversations = []
-            messagesByPeer = [:]
-            errorMessage = nil
+            prepareLoggedOutExample()
             return
+        }
+        if exampleOnly {
+            exampleOnly = false
+            messagesByPeer = [:]
+            readThrough = [:]
+            conversations = []
+            load()
         }
         isLoading = true
         defer { isLoading = false }
@@ -85,6 +112,9 @@ final class MessageInbox: ObservableObject {
     func send(text: String, to peer: ConversationSummary, account: AccountStore) async throws {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
+        if peer.id == Self.examplePeerID || exampleOnly {
+            throw TiebaError.network("请先登录")
+        }
         if fixture {
             let message = IMMessage(
                 id: Int64(Date().timeIntervalSince1970 * 1000),
@@ -125,7 +155,7 @@ final class MessageInbox: ObservableObject {
         readThrough[peerID] = max(readThrough[peerID] ?? 0, latest)
         rebuild()
         save()
-        guard !fixture, latest > 0 else { return }
+        guard !fixture, !exampleOnly, latest > 0 else { return }
         try? await TiebaIMClient.shared.markRead(userID: peerID, msgID: latest)
     }
 
@@ -184,7 +214,7 @@ final class MessageInbox: ObservableObject {
     }
 
     private func save() {
-        guard !fixture else { return }
+        guard !fixture, !exampleOnly else { return }
         let saved = SavedInbox(messages: messagesByPeer.values.flatMap { $0 }, readThrough: readThrough)
         if let data = try? JSONEncoder().encode(saved) {
             defaults.set(data, forKey: "tiebax.messages")

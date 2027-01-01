@@ -41,6 +41,14 @@ final class TiebaXUITests: XCTestCase {
         app.swipeUp()
         require(app.descendants(matching: .any)["floorLike"], "楼层没有点赞数")
         attach(app, name: "thread-floors")
+        let replyCount = app.buttons["floorReplyCount"].firstMatch
+        require(replyCount, "楼层没有回复数")
+        replyCount.tap()
+        require(app.descendants(matching: .any)["floorDetailScreen"], "楼层详情没有出现")
+        require(app.descendants(matching: .any)["floorReplyBar"], "楼层详情没有回复栏")
+        attach(app, name: "floor-detail")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        require(app.descendants(matching: .any)["threadScreen"], "返回后帖子页没有出现")
 
         let media = app.buttons["floorMedia"].firstMatch
         let thumb = app.buttons["mediaThumb"].firstMatch
@@ -154,8 +162,17 @@ final class TiebaXUITests: XCTestCase {
         app.launchArguments = ["-fixtureMode", "-disableAnimations", "-snapshotMessagesLoggedOut"]
         app.launch()
         require(app.descendants(matching: .any)["messagesScreen"], "未登录私信页没有出现")
+        require(app.buttons["openDrawer"], "未登录私信页左上角没有头像")
+        require(app.buttons["messageFilter"], "未登录私信页没有筛选")
+        require(app.textFields["messageSearch"], "未登录私信页没有搜索框")
         require(app.buttons["messageLogin"], "未登录私信页没有登录按钮")
+        require(app.staticTexts["你的收件箱为空"], "未登录私信页没有空收件箱")
+        require(app.staticTexts["示例对话"], "未登录私信页没有示例对话")
         attach(app, name: "messages-logged-out")
+        app.staticTexts["示例对话"].firstMatch.tap()
+        require(app.descendants(matching: .any)["chatScreen"], "示例对话没有打开聊天页")
+        require(app.textFields["chatInput"], "示例对话没有输入栏")
+        attach(app, name: "messages-example-chat")
     }
 
     func testHomeNewPostsPill() {

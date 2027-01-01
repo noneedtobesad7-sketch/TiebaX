@@ -24,6 +24,21 @@ final class HomeFeedModel: ObservableObject {
     @Published var pendingFollowing: [ThreadSummary] = []
     @Published var atTop = true
 
+    private let memoryCap = 500
+    private var fetchedRecommend = false
+    private var fetchedFollowing = false
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        recommend.threads = Self.loadCache(key: "tiebax.home.recommend", defaults: defaults)
+        following.threads = Self.loadCache(key: "tiebax.home.following", defaults: defaults)
+        recommend.didLoad = !recommend.threads.isEmpty
+        following.didLoad = !following.threads.isEmpty
+        recommend.hasMore = true
+        following.hasMore = true
+    }
+
     var pending: [ThreadSummary] {
         feed == .following ? pendingFollowing : pendingRecommend
     }
@@ -33,17 +48,23 @@ final class HomeFeedModel: ObservableObject {
     }
 
     func loadIfNeeded(api: TiebaAPI, follows: FollowStore) async {
-        guard !current.didLoad, !current.isLoading else { return }
-        await reload(api: api, follows: follows)
+        guard !current.isLoading else { return }
+        if current.threads.isEmpty {
+            await loadFresh(api: api, follows: follows)
+            return
+        }
+        let alreadyFetched = feed == .following ? fetchedFollowing : fetchedRecommend
+        guard !alreadyFetched else { return }
+        await prependLatest(api: api, follows: follows, scrollToTop: true)
     }
 
     func reload(api: TiebaAPI, follows: FollowStore) async {
-        updateCurrent { state in
-            state.page = 1
-            state.hasMore = true
-        }
         clearPending()
-        await load(reset: true, api: api, follows: follows)
+        if current.threads.isEmpty {
+            await loadFresh(api: api, follows: follows)
+        } else {
+            await prependLatest(api: api, follows: follows, scrollToTop: false)
+        }
     }
 
     func checkForNewer(api: TiebaAPI, follows: FollowStore) async {
@@ -72,11 +93,12 @@ final class HomeFeedModel: ObservableObject {
         let fresh = pending
         guard !fresh.isEmpty else { return }
         updateCurrent { state in
-            let seen = Set(fresh.map(\.id))
-            state.threads = fresh + state.threads.filter { !seen.contains($0.id) }
-            state.scrollID = fresh.first?.id
+            state.threads = Self.prepending(fresh, onto: state.threads)
+            state.scrollID = fresh.first?.id ?? state.threads.first?.id
+            Self.trim(&state, cap: memoryCap)
         }
         clearPending()
+        persistCurrent()
         atTop = true
     }
 
@@ -110,6 +132,73 @@ final class HomeFeedModel: ObservableObject {
         updateCurrent { $0.scrollID = id }
     }
 
+    private func loadFresh(api: TiebaAPI, follows: FollowStore) async {
+        let target = feed
+        update(target) { state in
+            state.page = 1
+            state.hasMore = true
+            state.isLoading = true
+            state.errorMessage = nil
+        }
+        do {
+            let items = try await fetch(page: 1, feed: target, api: api, follows: follows)
+            update(target) { state in
+                state.threads = items
+                state.hasMore = !items.isEmpty
+                state.didLoad = true
+                state.isLoading = false
+                Self.trim(&state, cap: memoryCap)
+            }
+            markFetched(target)
+            persist(target)
+        } catch is CancellationError {
+            update(target) { $0.isLoading = false }
+        } catch {
+            update(target) { state in
+                state.errorMessage = error.localizedDescription
+                state.isLoading = false
+            }
+        }
+    }
+
+    private func prependLatest(api: TiebaAPI, follows: FollowStore, scrollToTop: Bool) async {
+        let target = feed
+        let anchor = state(for: target).scrollID
+        update(target) { state in
+            state.isLoading = true
+            state.errorMessage = nil
+        }
+        do {
+            let latest = try await fetch(page: 1, feed: target, api: api, follows: follows)
+            update(target) { state in
+                let known = Set(state.threads.map(\.id))
+                let fresh = latest.filter { !known.contains($0.id) }
+                state.threads = Self.prepending(fresh, onto: state.threads)
+                if scrollToTop {
+                    state.scrollID = state.threads.first?.id
+                } else if let firstNew = fresh.first?.id {
+                    state.scrollID = firstNew
+                } else {
+                    state.scrollID = anchor
+                }
+                state.didLoad = true
+                state.isLoading = false
+                state.hasMore = true
+                Self.trim(&state, cap: memoryCap)
+            }
+            markFetched(target)
+            persist(target)
+            if scrollToTop { atTop = true }
+        } catch is CancellationError {
+            update(target) { $0.isLoading = false }
+        } catch {
+            update(target) { state in
+                state.errorMessage = error.localizedDescription
+                state.isLoading = false
+            }
+        }
+    }
+
     private func load(reset: Bool, api: TiebaAPI, follows: FollowStore) async {
         let target = feed
         update(target) { state in
@@ -117,23 +206,16 @@ final class HomeFeedModel: ObservableObject {
             state.errorMessage = nil
         }
         do {
-            let items: [ThreadSummary]
-            if target == .following {
-                items = try await loadFollowed(page: state(for: target).page, api: api, follows: follows)
-            } else {
-                items = try await api.personalized(page: state(for: target).page)
-            }
+            let items = try await fetch(page: state(for: target).page, feed: target, api: api, follows: follows)
             update(target) { state in
-                if reset {
-                    state.threads = items
-                } else {
-                    let seen = Set(state.threads.map(\.id))
-                    state.threads.append(contentsOf: items.filter { !seen.contains($0.id) })
-                }
+                let seen = Set(state.threads.map(\.id))
+                state.threads.append(contentsOf: items.filter { !seen.contains($0.id) })
                 state.hasMore = !items.isEmpty
                 state.didLoad = true
                 state.isLoading = false
+                Self.trim(&state, cap: memoryCap)
             }
+            persist(target)
         } catch is CancellationError {
             update(target) { $0.isLoading = false }
         } catch {
@@ -142,6 +224,53 @@ final class HomeFeedModel: ObservableObject {
                 state.isLoading = false
                 if !reset { state.page = max(state.page - 1, 1) }
             }
+        }
+    }
+
+    private func fetch(page: Int, feed: Feed, api: TiebaAPI, follows: FollowStore) async throws -> [ThreadSummary] {
+        if feed == .following {
+            return try await loadFollowed(page: page, api: api, follows: follows)
+        }
+        return try await api.personalized(page: page)
+    }
+
+    private func markFetched(_ feed: Feed) {
+        if feed == .following {
+            fetchedFollowing = true
+        } else {
+            fetchedRecommend = true
+        }
+    }
+
+    private func persistCurrent() {
+        persist(feed)
+    }
+
+    private func persist(_ feed: Feed) {
+        let key = feed == .following ? "tiebax.home.following" : "tiebax.home.recommend"
+        let threads = state(for: feed).threads
+        if let data = try? JSONEncoder().encode(threads) {
+            defaults.set(data, forKey: key)
+        }
+    }
+
+    private static func loadCache(key: String, defaults: UserDefaults) -> [ThreadSummary] {
+        guard let data = defaults.data(forKey: key),
+              let decoded = try? JSONDecoder().decode([ThreadSummary].self, from: data) else { return [] }
+        return decoded
+    }
+
+    private static func prepending(_ fresh: [ThreadSummary], onto existing: [ThreadSummary]) -> [ThreadSummary] {
+        let seen = Set(fresh.map(\.id))
+        return fresh + existing.filter { !seen.contains($0.id) }
+    }
+
+    private static func trim(_ state: inout PageState, cap: Int) {
+        guard state.threads.count > cap else { return }
+        let anchorIndex = state.threads.firstIndex(where: { $0.id == state.scrollID }) ?? 0
+        let keep = min(state.threads.count, max(cap, anchorIndex + 40))
+        if keep < state.threads.count {
+            state.threads = Array(state.threads.prefix(keep))
         }
     }
 
