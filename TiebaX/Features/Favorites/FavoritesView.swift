@@ -185,7 +185,7 @@ private struct DayGroup<Item: Identifiable>: Identifiable {
         }
         return order.map { key in
             let records = buckets[key] ?? []
-            let stamp = records.first.map { $0[keyPath: timestamp] } ?? 0
+            let stamp = records.first?[keyPath: timestamp] ?? 0
             return DayGroup(id: key, title: SavedTime.dayTitle(stamp), records: records)
         }
     }
