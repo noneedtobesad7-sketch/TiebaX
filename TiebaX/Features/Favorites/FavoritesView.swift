@@ -178,15 +178,18 @@ private struct DayGroup<Item: Identifiable>: Identifiable {
     static func groups(_ items: [Item], timestamp: KeyPath<Item, TimeInterval>) -> [DayGroup<Item>] {
         var order: [String] = []
         var buckets: [String: [Item]] = [:]
+        var stamps: [String: TimeInterval] = [:]
         for item in items {
-            let key = SavedTime.dayKey(item[keyPath: timestamp])
-            if buckets[key] == nil { order.append(key) }
+            let value = item[keyPath: timestamp]
+            let key = SavedTime.dayKey(value)
+            if buckets[key] == nil {
+                order.append(key)
+                stamps[key] = value
+            }
             buckets[key, default: []].append(item)
         }
         return order.map { key in
-            let records = buckets[key] ?? []
-            let stamp = records.first?[keyPath: timestamp] ?? 0
-            return DayGroup(id: key, title: SavedTime.dayTitle(stamp), records: records)
+            DayGroup(id: key, title: SavedTime.dayTitle(stamps[key] ?? 0), records: buckets[key] ?? [])
         }
     }
 }
