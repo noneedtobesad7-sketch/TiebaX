@@ -12,6 +12,7 @@ struct FloorDetailView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var account: AccountStore
     @EnvironmentObject private var blocks: BlocklistStore
+    @EnvironmentObject private var chrome: AppChrome
     @Environment(\.tabBarChrome) private var tabBarChrome
 
     @State private var replies: [NestedReply] = []
@@ -60,6 +61,8 @@ struct FloorDetailView: View {
         .safeAreaInset(edge: .bottom) { replyBar }
         .sheet(isPresented: $showLogin) { LoginView() }
         .fullScreenCover(item: $mediaSession) { MediaViewer(session: $0) }
+        .onAppear { chrome.enterThread() }
+        .onDisappear { chrome.leaveThread() }
         .task { await load(reset: true) }
     }
 
@@ -152,6 +155,28 @@ struct FloorDetailView: View {
                 }
                 EmoticonText(text: reply.text, font: .system(size: 16), pointSize: 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 16) {
+                    Button {
+                        beginReply(quoteID: reply.id, name: reply.author.shownName)
+                    } label: {
+                        Image(systemName: "bubble.left")
+                            .font(.system(size: 13))
+                            .foregroundStyle(.secondary)
+                            .frame(minWidth: 28, minHeight: 28, alignment: .leading)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("回复 \(reply.author.shownName)")
+                    .accessibilityIdentifier("nestedReplyButton")
+                    HStack(spacing: 4) {
+                        Image(systemName: "heart")
+                        Text(CountFormat.short(reply.likeCount ?? 0))
+                    }
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel("点赞 \(reply.likeCount ?? 0)")
+                    .accessibilityIdentifier("nestedLike")
+                    Spacer(minLength: 0)
+                }
             }
         }
         .padding(.horizontal, 16)
@@ -211,7 +236,7 @@ struct FloorDetailView: View {
         )
         .padding(.horizontal, 16)
         .padding(.top, 6)
-        .padding(.bottom, (tabBarChrome?.collapsed ?? false) ? 64 : 78)
+        .padding(.bottom, (tabBarChrome?.collapsed ?? false) ? 58 : 68)
     }
 
     private func actionLabel(systemImage: String, text: String) -> some View {
@@ -262,7 +287,8 @@ struct FloorDetailView: View {
                 author: author,
                 text: text,
                 createdAt: Date().timeIntervalSince1970,
-                replyToName: replyPlaceholder.replacingOccurrences(of: "回复 @", with: "")
+                replyToName: replyPlaceholder.replacingOccurrences(of: "回复 @", with: ""),
+                likeCount: 0
             )
             replies.append(nested)
             if let index = session.floors.firstIndex(where: { $0.id == floor.id }) {

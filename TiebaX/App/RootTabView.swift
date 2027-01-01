@@ -186,7 +186,7 @@ struct RootTabView: View {
             }
         }
         .padding(.trailing, 18)
-        .padding(.bottom, tabBar.collapsed ? 72 : 88)
+        .padding(.bottom, tabBar.collapsed ? 60 : 70)
     }
 
     private var tabBarView: some View {

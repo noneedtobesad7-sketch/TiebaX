@@ -1,6 +1,100 @@
 import SwiftUI
 import UIKit
 
+enum ContentRuns {
+    enum Run: Equatable {
+        case inline(String)
+        case media(StoredBlock)
+    }
+
+    /// Consecutive text, emoticon tokens, and links stay in one inline run.
+    /// Only images and videos start a new block.
+    static func runs(from blocks: [StoredBlock]) -> [Run] {
+        var result: [Run] = []
+        var inline = ""
+        func flush() {
+            guard !inline.isEmpty else { return }
+            result.append(.inline(inline))
+            inline = ""
+        }
+        for block in blocks {
+            if block.kind == "image" || block.kind == "video" {
+                flush()
+                result.append(.media(block))
+            } else {
+                inline += block.text
+            }
+        }
+        flush()
+        return result
+    }
+}
+
+enum EmoticonLayout {
+    static let imageScale: CGFloat = 1.2
+
+    static func attributedString(
+        text: String,
+        pointSize: CGFloat,
+        color: UIColor,
+        images: [String: UIImage]
+    ) -> NSAttributedString {
+        let font = UIFont.systemFont(ofSize: pointSize)
+        let result = NSMutableAttributedString()
+        let side = pointSize * imageScale
+        let textAttributes: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .foregroundColor: color
+        ]
+        for piece in EmoticonParser.pieces(in: text) {
+            switch piece {
+            case .text(let value):
+                result.append(NSAttributedString(string: value, attributes: textAttributes))
+            case .emoticon(let id, let fallback):
+                if let image = images[id] ?? EmoticonCatalog.bundledImage(id: id) {
+                    let attachment = NSTextAttachment()
+                    attachment.image = image
+                    attachment.bounds = CGRect(x: 0, y: font.descender, width: side, height: side)
+                    let attached = NSMutableAttributedString(attachment: attachment)
+                    attached.addAttributes(textAttributes, range: NSRange(location: 0, length: attached.length))
+                    result.append(attached)
+                } else {
+                    result.append(NSAttributedString(string: fallback, attributes: textAttributes))
+                }
+            }
+        }
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineBreakMode = .byWordWrapping
+        paragraph.lineSpacing = 1
+        if result.length > 0 {
+            result.addAttribute(.paragraphStyle, value: paragraph, range: NSRange(location: 0, length: result.length))
+        }
+        return result
+    }
+
+    static func attachmentCount(in attributed: NSAttributedString) -> Int {
+        var count = 0
+        attributed.enumerateAttribute(.attachment, in: NSRange(location: 0, length: attributed.length)) { value, _, _ in
+            if value is NSTextAttachment { count += 1 }
+        }
+        return count
+    }
+
+    static func measuredHeight(text: String, pointSize: CGFloat, width: CGFloat, images: [String: UIImage] = [:]) -> CGFloat {
+        let attributed = attributedString(text: text, pointSize: pointSize, color: .label, images: images)
+        let bounds = attributed.boundingRect(
+            with: CGSize(width: width, height: .greatestFiniteMagnitude),
+            options: [.usesLineFragmentOrigin, .usesFontLeading],
+            context: nil
+        )
+        return ceil(bounds.height)
+    }
+
+    static func plainLineHeight(pointSize: CGFloat, width: CGFloat) -> CGFloat {
+        measuredHeight(text: "字", pointSize: pointSize, width: width)
+    }
+}
+
 struct EmoticonText: View {
     let text: String
     var font: Font = .system(size: 16)
@@ -11,31 +105,18 @@ struct EmoticonText: View {
     @State private var images: [String: UIImage] = [:]
 
     var body: some View {
-        composed
-            .font(font)
-            .foregroundStyle(color)
-            .lineLimit(lineLimit)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .task(id: text) { await loadImages() }
-            .accessibilityLabel(text)
-    }
-
-    private var composed: Text {
-        let pieces = EmoticonParser.pieces(in: text)
-        return pieces.reduce(Text("")) { partial, piece in
-            switch piece {
-            case .text(let value):
-                return partial + Text(value)
-            case .emoticon(let id, let fallback):
-                if let image = images[id] ?? EmoticonCatalog.bundledImage(id: id) {
-                    let side = pointSize * 1.2
-                    let scaled = Self.scaled(image, side: side)
-                    return partial + Text(Image(uiImage: scaled)).baselineOffset(-pointSize * 0.15)
-                }
-                return partial + Text(fallback)
-            }
-        }
+        EmoticonLabel(
+            attributed: EmoticonLayout.attributedString(
+                text: text,
+                pointSize: pointSize,
+                color: UIColor(color),
+                images: images
+            ),
+            lineLimit: lineLimit ?? 0
+        )
+        .fixedSize(horizontal: false, vertical: true)
+        .task(id: text) { await loadImages() }
+        .accessibilityLabel(text)
     }
 
     private func loadImages() async {
@@ -55,12 +136,31 @@ struct EmoticonText: View {
         }
         images = next
     }
+}
 
-    private static func scaled(_ image: UIImage, side: CGFloat) -> UIImage {
-        let size = CGSize(width: side, height: side)
-        let renderer = UIGraphicsImageRenderer(size: size)
-        return renderer.image { _ in
-            image.draw(in: CGRect(origin: .zero, size: size))
-        }
+private struct EmoticonLabel: UIViewRepresentable {
+    var attributed: NSAttributedString
+    var lineLimit: Int
+
+    func makeUIView(context: Context) -> UILabel {
+        let label = UILabel()
+        label.numberOfLines = lineLimit
+        label.lineBreakMode = lineLimit == 1 ? .byTruncatingTail : .byWordWrapping
+        label.backgroundColor = .clear
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        label.setContentHuggingPriority(.required, for: .vertical)
+        return label
+    }
+
+    func updateUIView(_ label: UILabel, context: Context) {
+        label.numberOfLines = lineLimit
+        label.lineBreakMode = lineLimit == 1 ? .byTruncatingTail : .byWordWrapping
+        label.attributedText = attributed
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UILabel, context: Context) -> CGSize? {
+        let width = proposal.width ?? UIView.layoutFittingExpandedSize.width
+        let fitted = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        return CGSize(width: width, height: ceil(fitted.height))
     }
 }

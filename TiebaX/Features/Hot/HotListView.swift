@@ -7,10 +7,12 @@ struct HotListView: View {
     @State private var topics: [HotTopic] = []
     @State private var isLoading = false
     @State private var errorMessage: String?
+    @StateObject private var headerCollapse = HeaderCollapseState()
 
     var body: some View {
-        VStack(spacing: 0) {
+        CollapsingChrome(state: headerCollapse) {
             TopLevelHeader(title: "热榜", drawerOpen: $drawerOpen)
+        } content: {
             List {
             if let errorMessage, topics.isEmpty {
                 InlineErrorView(message: errorMessage) { Task { await load() } }
@@ -26,6 +28,7 @@ struct HotListView: View {
         }
         .listStyle(.plain)
         .tracksTabBarScroll()
+        .tracksHeaderScroll(headerCollapse)
         .refreshable { await load() }
         .task { if topics.isEmpty { await load() } }
         .overlay {

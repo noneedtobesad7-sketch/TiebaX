@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import TiebaX
 
@@ -177,6 +178,57 @@ final class TiebaXTests: XCTestCase {
         XCTAssertEqual(pieces[3], .text("[未知表情]"))
     }
 
+    func testTextAndEmoticonStayInOneInlineRun() {
+        let content: [[String: Any]] = [
+            ["type": 0, "text": "前面"],
+            ["type": 2, "text": "image_emoticon6", "c": "怒"],
+            ["type": 0, "text": "后面"]
+        ]
+        let parsed = TiebaMapper.blocks(from: content)
+        XCTAssertEqual(parsed.text, "前面[怒]后面")
+        XCTAssertFalse(parsed.text.contains("\n"))
+        XCTAssertEqual(parsed.blocks.count, 1)
+        XCTAssertEqual(parsed.blocks.first?.kind, "text")
+        XCTAssertEqual(ContentRuns.runs(from: parsed.blocks), [.inline("前面[怒]后面")])
+
+        let image = MediaItem(id: "pic", kind: .image, thumbnailURL: "https://example.com/a.jpg", originalURL: "https://example.com/a.jpg")
+        let mixed = parsed.blocks + [StoredBlock(kind: "image", text: "", media: image)] + [StoredBlock(kind: "text", text: "图后[呵呵]", media: nil)]
+        XCTAssertEqual(ContentRuns.runs(from: mixed), [
+            .inline("前面[怒]后面"),
+            .media(StoredBlock(kind: "image", text: "", media: image)),
+            .inline("图后[呵呵]")
+        ])
+
+        let images = emoticonImages(["image_emoticon6"])
+        XCTAssertNotNil(images["image_emoticon6"], "测试需要能读到怒表情图片")
+        let attributed = EmoticonLayout.attributedString(text: parsed.text, pointSize: 16, color: .label, images: images)
+        XCTAssertFalse(attributed.string.contains("\n"))
+        XCTAssertEqual(EmoticonLayout.attachmentCount(in: attributed), 1)
+        let mixedHeight = EmoticonLayout.measuredHeight(text: parsed.text, pointSize: 16, width: 320, images: images)
+        let line = EmoticonLayout.plainLineHeight(pointSize: 16, width: 320)
+        XCTAssertLessThan(mixedHeight, line * 1.8, "文字和表情应排在同一行，而不是各占一行")
+    }
+
+    func testConsecutiveEmoticonsStayInline() {
+        let tokens = ["呵呵", "怒", "吐舌", "哈哈", "滑稽"]
+        let text = tokens.map { "[\($0)]" }.joined()
+        let content: [[String: Any]] = tokens.map { ["type": 2, "text": $0, "c": $0] }
+        let parsed = TiebaMapper.blocks(from: content)
+        XCTAssertEqual(parsed.text, text)
+        XCTAssertEqual(parsed.blocks.count, 1)
+        XCTAssertEqual(ContentRuns.runs(from: parsed.blocks), [.inline(text)])
+
+        let ids = tokens.compactMap { EmoticonCatalog.id(forToken: $0) }
+        let images = emoticonImages(ids)
+        XCTAssertEqual(images.count, ids.count, "测试需要能读到连续表情图片")
+        let attributed = EmoticonLayout.attributedString(text: text, pointSize: 16, color: .label, images: images)
+        XCTAssertFalse(attributed.string.contains("\n"))
+        XCTAssertEqual(EmoticonLayout.attachmentCount(in: attributed), tokens.count)
+        let height = EmoticonLayout.measuredHeight(text: text, pointSize: 16, width: 320, images: images)
+        let line = EmoticonLayout.plainLineHeight(pointSize: 16, width: 320)
+        XCTAssertLessThan(height, line * 1.8, "连续表情应排在同一行并自然换行")
+    }
+
     func testThreadFixtureKeepsEmoticonTokensInline() throws {
         let threadRoot = try loadFixture("thread_sample")
         let floors = JSONValue.dictionaries(threadRoot["post_list"])
@@ -315,6 +367,22 @@ final class TiebaXTests: XCTestCase {
         for item in posts.items {
             XCTAssertFalse(item.id.isEmpty)
         }
+    }
+
+    private func emoticonImages(_ ids: [String]) -> [String: UIImage] {
+        var images: [String: UIImage] = [:]
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("TiebaX/Resources/Emoticons")
+        for id in ids {
+            if let bundled = EmoticonCatalog.bundledImage(id: id) {
+                images[id] = bundled
+            } else if let image = UIImage(contentsOfFile: root.appendingPathComponent("\(id).png").path) {
+                images[id] = image
+            }
+        }
+        return images
     }
 
     private func loadFixture(_ name: String) throws -> [String: Any] {
