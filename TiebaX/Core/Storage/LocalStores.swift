@@ -236,7 +236,12 @@ final class ReadingHistoryStore: ObservableObject {
         self.defaults = defaults
         if let data = defaults.data(forKey: key),
            let decoded = try? JSONDecoder().decode([HistoryRecord].self, from: data) {
-            items = decoded
+            items = decoded.sorted { lhs, rhs in
+                if lhs.visitedAt == rhs.visitedAt { return lhs.id > rhs.id }
+                if lhs.visitedAt <= 0 { return false }
+                if rhs.visitedAt <= 0 { return true }
+                return lhs.visitedAt > rhs.visitedAt
+            }
         }
     }
 
@@ -386,14 +391,29 @@ final class ArchiveStore: ObservableObject {
 
     func repairForumNames() {
         var changed = false
-        for index in records.indices where records[index].forumName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            if let archived = load(threadID: records[index].id) {
+        for index in records.indices {
+            if records[index].forumName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+               let archived = load(threadID: records[index].id) {
                 let name = archived.thread.forumName.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !name.isEmpty {
                     records[index].forumName = name
                     changed = true
                 }
             }
+            if records[index].savedAt <= 0, let archived = load(threadID: records[index].id), archived.savedAt > 0 {
+                records[index].savedAt = archived.savedAt
+                changed = true
+            }
+        }
+        let sorted = records.sorted { lhs, rhs in
+            if lhs.savedAt == rhs.savedAt { return lhs.id > rhs.id }
+            if lhs.savedAt <= 0 { return false }
+            if rhs.savedAt <= 0 { return true }
+            return lhs.savedAt > rhs.savedAt
+        }
+        if sorted.map(\.id) != records.map(\.id) {
+            records = sorted
+            changed = true
         }
         if changed { saveIndex() }
     }
@@ -405,7 +425,12 @@ final class ArchiveStore: ObservableObject {
     private func loadIndex() {
         guard let data = try? Data(contentsOf: indexURL),
               let decoded = try? JSONDecoder().decode([ArchiveRecord].self, from: data) else { return }
-        records = decoded
+        records = decoded.sorted { lhs, rhs in
+            if lhs.savedAt == rhs.savedAt { return lhs.id > rhs.id }
+            if lhs.savedAt <= 0 { return false }
+            if rhs.savedAt <= 0 { return true }
+            return lhs.savedAt > rhs.savedAt
+        }
     }
 
     private func saveIndex() {

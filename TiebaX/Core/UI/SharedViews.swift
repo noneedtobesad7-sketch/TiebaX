@@ -620,6 +620,61 @@ enum RelativeTime {
     }
 }
 
+enum SavedTime {
+    static let unknownLabel = "早于此版本"
+
+    static func phrase(prefix: String, timestamp: TimeInterval, now: Date = Date(), calendar: Calendar = .current) -> String {
+        guard timestamp > 0 else { return unknownLabel }
+        return "\(prefix) \(clock(timestamp, now: now, calendar: calendar))"
+    }
+
+    static func clock(_ timestamp: TimeInterval, now: Date = Date(), calendar: Calendar = .current) -> String {
+        guard timestamp > 0 else { return unknownLabel }
+        let date = Date(timeIntervalSince1970: timestamp > 10_000_000_000 ? timestamp / 1000 : timestamp)
+        let seconds = now.timeIntervalSince(date)
+        if seconds >= 0, seconds < 60 { return "刚刚" }
+        if seconds >= 0, seconds < 3600 { return "\(Int(seconds / 60))分钟前" }
+        let time = formatter("HH:mm", calendar: calendar).string(from: date)
+        if calendar.isDate(date, inSameDayAs: now) { return time }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
+            return "昨天 \(time)"
+        }
+        if calendar.component(.year, from: date) == calendar.component(.year, from: now) {
+            return "\(formatter("M月d日", calendar: calendar).string(from: date)) \(time)"
+        }
+        return "\(formatter("yyyy年M月d日", calendar: calendar).string(from: date)) \(time)"
+    }
+
+    static func dayTitle(_ timestamp: TimeInterval, now: Date = Date(), calendar: Calendar = .current) -> String {
+        guard timestamp > 0 else { return unknownLabel }
+        let date = Date(timeIntervalSince1970: timestamp > 10_000_000_000 ? timestamp / 1000 : timestamp)
+        if calendar.isDate(date, inSameDayAs: now) { return "今天" }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
+            return "昨天"
+        }
+        if calendar.component(.year, from: date) == calendar.component(.year, from: now) {
+            return formatter("M月d日", calendar: calendar).string(from: date)
+        }
+        return formatter("yyyy年M月d日", calendar: calendar).string(from: date)
+    }
+
+    static func dayKey(_ timestamp: TimeInterval, calendar: Calendar = .current) -> String {
+        guard timestamp > 0 else { return unknownLabel }
+        let date = Date(timeIntervalSince1970: timestamp > 10_000_000_000 ? timestamp / 1000 : timestamp)
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return "\(parts.year ?? 0)-\(parts.month ?? 0)-\(parts.day ?? 0)"
+    }
+
+    private static func formatter(_ format: String, calendar: Calendar) -> DateFormatter {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.dateFormat = format
+        return formatter
+    }
+}
+
 struct ByteFormat {
     static func string(_ bytes: Int64) -> String {
         let formatter = ByteCountFormatter()

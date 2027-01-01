@@ -369,6 +369,31 @@ struct ArchiveRecord: Hashable, Identifiable, Codable {
     var savedAt: TimeInterval
     var byteSize: Int64
     var floorCount: Int
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, forumName, authorName, savedAt, byteSize, floorCount
+    }
+
+    init(id: String, title: String, forumName: String, authorName: String, savedAt: TimeInterval, byteSize: Int64, floorCount: Int) {
+        self.id = id
+        self.title = title
+        self.forumName = forumName
+        self.authorName = authorName
+        self.savedAt = savedAt
+        self.byteSize = byteSize
+        self.floorCount = floorCount
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        forumName = try container.decode(String.self, forKey: .forumName)
+        authorName = try container.decode(String.self, forKey: .authorName)
+        savedAt = try container.decodeIfPresent(TimeInterval.self, forKey: .savedAt) ?? 0
+        byteSize = try container.decode(Int64.self, forKey: .byteSize)
+        floorCount = try container.decode(Int.self, forKey: .floorCount)
+    }
 }
 
 struct HistoryRecord: Hashable, Identifiable, Codable {
@@ -376,6 +401,25 @@ struct HistoryRecord: Hashable, Identifiable, Codable {
     var title: String
     var forumName: String
     var visitedAt: TimeInterval
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, forumName, visitedAt
+    }
+
+    init(id: String, title: String, forumName: String, visitedAt: TimeInterval) {
+        self.id = id
+        self.title = title
+        self.forumName = forumName
+        self.visitedAt = visitedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        forumName = try container.decode(String.self, forKey: .forumName)
+        visitedAt = try container.decodeIfPresent(TimeInterval.self, forKey: .visitedAt) ?? 0
+    }
 }
 
 struct BlockRules: Codable, Equatable {

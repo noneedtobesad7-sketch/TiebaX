@@ -167,6 +167,33 @@ final class TiebaXTests: XCTestCase {
         XCTAssertEqual(urls.last?.absoluteString, raw.replacingOccurrences(of: "http://", with: "https://"))
     }
 
+    func testSavedTimeUsesStoredDateAndMarksMissingOnes() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 8 * 3600)!
+        let now = calendar.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: 12, minute: 30))!
+        XCTAssertEqual(SavedTime.phrase(prefix: "收藏于", timestamp: 0, now: now, calendar: calendar), "早于此版本")
+        XCTAssertEqual(SavedTime.clock(now.timeIntervalSince1970 - 20, now: now, calendar: calendar), "刚刚")
+        XCTAssertEqual(SavedTime.clock(now.timeIntervalSince1970 - 5 * 60, now: now, calendar: calendar), "5分钟前")
+        let yesterday = calendar.date(from: DateComponents(year: 2026, month: 12, day: 31, hour: 12, minute: 30))!
+        XCTAssertEqual(SavedTime.clock(yesterday.timeIntervalSince1970, now: now, calendar: calendar), "昨天 12:30")
+        let older = calendar.date(from: DateComponents(year: 2026, month: 12, day: 30, hour: 9, minute: 5))!
+        XCTAssertEqual(SavedTime.clock(older.timeIntervalSince1970, now: now, calendar: calendar), "2026年12月30日 09:05")
+        XCTAssertEqual(SavedTime.dayTitle(now.timeIntervalSince1970, now: now, calendar: calendar), "今天")
+        XCTAssertEqual(SavedTime.dayTitle(yesterday.timeIntervalSince1970, now: now, calendar: calendar), "昨天")
+        XCTAssertEqual(SavedTime.dayTitle(older.timeIntervalSince1970, now: now, calendar: calendar), "2026年12月30日")
+
+        let missing = """
+        {"id":"1","title":"旧帖","forumName":"python"}
+        """.data(using: .utf8)!
+        let decoded = try JSONDecoder().decode(HistoryRecord.self, from: missing)
+        XCTAssertEqual(decoded.visitedAt, 0)
+        XCTAssertEqual(SavedTime.phrase(prefix: "浏览于", timestamp: decoded.visitedAt), "早于此版本")
+
+        let stored = HistoryRecord(id: "2", title: "新帖", forumName: "python", visitedAt: 1_800_000_000)
+        let roundTrip = try JSONDecoder().decode(HistoryRecord.self, from: JSONEncoder().encode(stored))
+        XCTAssertEqual(roundTrip.visitedAt, 1_800_000_000)
+    }
+
     func testForumDirectoryHTMLParsesForumRows() {
         let html = """
         <div class="ba_info"><a href="/f?kw=lol" class="ba_href"><img class="ba_pic" src="https://example.com/lol.jpg"><div class="ba_content"><p class="ba_name">lol吧</p><p class="ba_num"><span class="ba_m_num">12</span><span class="ba_p_num">34</span></p><p class="ba_desc">召唤师峡谷</p></div></a></div>
