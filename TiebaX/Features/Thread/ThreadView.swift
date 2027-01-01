@@ -22,7 +22,6 @@ private struct ThreadScreen: View {
 
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var blocks: BlocklistStore
-    @EnvironmentObject private var archives: ArchiveStore
     @EnvironmentObject private var history: ReadingHistoryStore
     @EnvironmentObject private var account: AccountStore
     @Environment(\.tabBarChrome) private var tabBarChrome
@@ -95,16 +94,7 @@ private struct ThreadScreen: View {
         .navigationTitle("帖子")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 0) {
-                if !archives.progressText.isEmpty {
-                    Text(archives.progressText)
-                        .font(.caption)
-                        .padding(8)
-                        .frame(maxWidth: .infinity)
-                        .background(.ultraThinMaterial)
-                }
-                replyBar
-            }
+            replyBar
         }
         .sheet(isPresented: $showLogin) { LoginView() }
         .task {

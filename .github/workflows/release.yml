@@ -39,13 +39,13 @@ jobs:
           grep -q "Fixtures" TiebaX.xcodeproj/project.pbxproj
           grep -q "Assets.xcassets" TiebaX.xcodeproj/project.pbxproj
           grep "MARKETING_VERSION" TiebaX.xcodeproj/project.pbxproj || true
-          if ! grep -q "MARKETING_VERSION = 0.4.5" TiebaX.xcodeproj/project.pbxproj; then
-            echo "::warning::MARKETING_VERSION is not 0.4.5; continuing the IPA build"
+          if ! grep -q "MARKETING_VERSION = 0.4.6" TiebaX.xcodeproj/project.pbxproj; then
+            echo "::warning::MARKETING_VERSION is not 0.4.6; continuing the IPA build"
           fi
           SOURCE_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' TiebaX/Resources/Info.plist || true)
           echo "source Info.plist version=$SOURCE_VERSION"
-          if [ "$SOURCE_VERSION" != "0.4.5" ]; then
-            echo "::warning::source Info.plist version is ${SOURCE_VERSION:-missing}, expected 0.4.5"
+          if [ "$SOURCE_VERSION" != "0.4.6" ]; then
+            echo "::warning::source Info.plist version is ${SOURCE_VERSION:-missing}, expected 0.4.6"
           fi
 
       - name: Build unsigned IPA
@@ -58,7 +58,7 @@ jobs:
             -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData \
             build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            MARKETING_VERSION=0.4.5 CURRENT_PROJECT_VERSION=1
+            MARKETING_VERSION=0.4.6 CURRENT_PROJECT_VERSION=1
           APP="build/DerivedData/Build/Products/Release-iphoneos/TiebaX.app"
           test -d "$APP"
           SDK=$(/usr/libexec/PlistBuddy -c 'Print :DTSDKName' "$APP/Info.plist")
@@ -67,8 +67,8 @@ jobs:
           MINOS=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")
           BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
           echo "sdk=$SDK version=$VERSION build=$BUILD min=$MINOS bundle=$BUNDLE"
-          if [ "$VERSION" != "0.4.5" ]; then
-            echo "::warning::built CFBundleShortVersionString is ${VERSION:-missing}, expected 0.4.5"
+          if [ "$VERSION" != "0.4.6" ]; then
+            echo "::warning::built CFBundleShortVersionString is ${VERSION:-missing}, expected 0.4.6"
           fi
           if [ "$BUILD" != "1" ]; then
             echo "::warning::built CFBundleVersion is ${BUILD:-missing}, expected 1"
@@ -84,18 +84,18 @@ jobs:
           rm -rf build/Payload
           mkdir -p build/Payload
           cp -R "$APP" build/Payload/
-          (cd build && zip -qry TiebaX-v0.4.5.ipa Payload)
-          test -s build/TiebaX-v0.4.5.ipa
-          unzip -t build/TiebaX-v0.4.5.ipa >/dev/null
-          shasum -a 256 build/TiebaX-v0.4.5.ipa | tee build/SHA256SUMS
-          ls -l build/TiebaX-v0.4.5.ipa
+          (cd build && zip -qry TiebaX-v0.4.6.ipa Payload)
+          test -s build/TiebaX-v0.4.6.ipa
+          unzip -t build/TiebaX-v0.4.6.ipa >/dev/null
+          shasum -a 256 build/TiebaX-v0.4.6.ipa | tee build/SHA256SUMS
+          ls -l build/TiebaX-v0.4.6.ipa
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: unsigned-ipa
           path: |
-            build/TiebaX-v0.4.5.ipa
+            build/TiebaX-v0.4.6.ipa
             build/SHA256SUMS
           if-no-files-found: error
           retention-days: 14

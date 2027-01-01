@@ -18,64 +18,69 @@ struct TimelineRow: View {
             .buttonStyle(.plain)
 
             VStack(alignment: .leading, spacing: 4) {
-                header
-                Button {
-                    openThread = true
-                } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            if thread.isTop {
-                                Text("置顶")
-                                    .font(.caption2.weight(.bold))
-                                    .padding(.horizontal, 5)
-                                    .padding(.vertical, 1)
-                                    .background(Color.orange.opacity(0.16))
-                                    .foregroundStyle(.orange)
-                                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                VStack(alignment: .leading, spacing: 4) {
+                    header
+                    Button {
+                        openThread = true
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                if thread.isTop {
+                                    Text("置顶")
+                                        .font(.caption2.weight(.bold))
+                                        .padding(.horizontal, 5)
+                                        .padding(.vertical, 1)
+                                        .background(Color.orange.opacity(0.16))
+                                        .foregroundStyle(.orange)
+                                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                                }
+                                Text(thread.title)
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundStyle(.primary)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
-                            Text(thread.title)
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(.primary)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
+                            if !thread.previewText.isEmpty, thread.previewText != thread.title {
+                                EmoticonText(text: thread.previewText, font: .system(size: 15), pointSize: 15, lineLimit: 4)
+                            }
                         }
-                        if !thread.previewText.isEmpty, thread.previewText != thread.title {
-                            EmoticonText(text: thread.previewText, font: .system(size: 15), pointSize: 15, lineLimit: 4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("threadLink-\(thread.id)")
+
+                    if !thread.media.isEmpty {
+                        MediaGrid(items: thread.media, opensOnTap: true) { index in
+                            onOpenMedia?(thread.media, index)
                         }
+                        .padding(.top, 10)
+                        .padding(.bottom, 4)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("threadLink-\(thread.id)")
 
-                if !thread.media.isEmpty {
-                    MediaGrid(items: thread.media, opensOnTap: true) { index in
-                        onOpenMedia?(thread.media, index)
+                    if let quote = thread.quote {
+                        QuoteCard(quote: quote)
+                            .padding(.top, 8)
                     }
-                    .padding(.top, 10)
-                    .padding(.bottom, 4)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background {
+                    Button {
+                        openThread = true
+                    } label: {
+                        Color.clear.contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHidden(true)
                 }
 
-                if let quote = thread.quote {
-                    QuoteCard(quote: quote)
-                        .padding(.top, 8)
-                }
-
-                ThreadActionRow(thread: thread) {
-                    openThread = true
-                }
+                ThreadActionRow(thread: thread)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture { openThread = true }
-        }
         .navigationDestination(isPresented: $openThread) {
             ThreadView(threadID: thread.id, preview: thread)
         }

@@ -1,13 +1,13 @@
 import SwiftUI
 
 enum AppTab: Hashable {
-    case home, hot, search, messages, me
+    case home, search, notifications, messages, me
 
     var title: String {
         switch self {
         case .home: return "首页"
-        case .hot: return "热榜"
         case .search: return "搜索"
+        case .notifications: return "通知"
         case .messages: return "私信"
         case .me: return "我的"
         }
@@ -16,8 +16,8 @@ enum AppTab: Hashable {
     var icon: String {
         switch self {
         case .home: return "house.fill"
-        case .hot: return "flame.fill"
         case .search: return "magnifyingglass"
+        case .notifications: return "bell"
         case .messages: return "bubble.left"
         case .me: return "person.fill"
         }
@@ -37,7 +37,8 @@ struct RootTabView: View {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-snapshotSearch") { return .search }
         if args.contains("-snapshotMessages") || args.contains("-snapshotMessagesLoggedOut") { return .messages }
-        if args.contains("-snapshotHot") { return .hot }
+        if args.contains("-snapshotHot") { return .search }
+        if args.contains("-snapshotNotifications") || args.contains("-snapshotNotificationsLoggedOut") { return .notifications }
         if args.contains("-snapshotMe") { return .me }
         return .home
     }()
@@ -83,11 +84,11 @@ struct RootTabView: View {
                 Tab(AppTab.home.title, systemImage: AppTab.home.icon, value: AppTab.home) {
                     NavigationStack { HomeView(drawerOpen: $drawerOpen, forumToOpen: $drawerForum) }
                 }
-                Tab(AppTab.hot.title, systemImage: AppTab.hot.icon, value: AppTab.hot) {
-                    NavigationStack { HotListView(drawerOpen: $drawerOpen) }
-                }
                 Tab(AppTab.search.title, systemImage: AppTab.search.icon, value: AppTab.search) {
-                    NavigationStack { SearchView(drawerOpen: $drawerOpen) }
+                    NavigationStack { ExploreView(drawerOpen: $drawerOpen) }
+                }
+                Tab(AppTab.notifications.title, systemImage: AppTab.notifications.icon, value: AppTab.notifications) {
+                    NavigationStack { NotificationCenterView(drawerOpen: $drawerOpen) }
                 }
                 Tab(AppTab.messages.title, systemImage: AppTab.messages.icon, value: AppTab.messages) {
                     NavigationStack { MessagesView(drawerOpen: $drawerOpen) }
@@ -127,10 +128,10 @@ struct RootTabView: View {
                     switch tab {
                     case .home:
                         EmptyView()
-                    case .hot:
-                        NavigationStack { HotListView(drawerOpen: $drawerOpen) }
                     case .search:
-                        NavigationStack { SearchView(drawerOpen: $drawerOpen) }
+                        NavigationStack { ExploreView(drawerOpen: $drawerOpen) }
+                    case .notifications:
+                        NavigationStack { NotificationCenterView(drawerOpen: $drawerOpen) }
                     case .messages:
                         NavigationStack { messagesTab }
                     case .me:
@@ -207,8 +208,8 @@ struct RootTabView: View {
             } else {
                 HStack {
                     tabButton(.home, icon: tab == .home ? "house.fill" : "house", label: "首页")
-                    tabButton(.hot, icon: tab == .hot ? "flame.fill" : "flame", label: "热榜")
                     tabButton(.search, icon: "magnifyingglass", label: "搜索")
+                    tabButton(.notifications, icon: tab == .notifications ? "bell.fill" : "bell", label: "通知")
                     tabButton(.messages, icon: tab == .messages ? "bubble.left.fill" : "bubble.left", label: "私信")
                     accountTabButton
                 }

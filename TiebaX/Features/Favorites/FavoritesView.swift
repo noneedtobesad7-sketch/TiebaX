@@ -23,21 +23,34 @@ struct MyFavoritesView: View {
                 EmptyStateView(title: "还没有本地收藏", subtitle: "在帖子页点收藏，会把楼层和媒体存到本机")
                     .listRowSeparator(.hidden)
             }
-            ForEach(filteredArchives) { record in
-                NavigationLink {
-                    ArchivedThreadLoader(threadID: record.id)
-                } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(record.title).font(.body.weight(.semibold)).lineLimit(2)
-                        Text("\(forumLabel(record.forumName)) · \(record.floorCount)楼 · \(ByteFormat.string(record.byteSize))")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+            ForEach(favoriteGroups) { group in
+                Section {
+                    ForEach(group.records) { record in
+                        NavigationLink {
+                            ArchivedThreadLoader(threadID: record.id)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(record.title).font(.body.weight(.semibold)).lineLimit(2)
+                                Text("\(forumLabel(record.forumName)) · \(record.floorCount)楼 · \(ByteFormat.string(record.byteSize))")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                Text(SavedTime.phrase(prefix: "收藏于", timestamp: record.savedAt))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .accessibilityIdentifier("favoriteTime-\(record.id)")
+                            }
+                        }
+                        .swipeActions {
+                            Button("删除", role: .destructive) {
+                                archives.delete(threadID: record.id)
+                            }
+                        }
                     }
-                }
-            }
-            .onDelete { offsets in
-                for index in offsets {
-                    archives.delete(threadID: filteredArchives[index].id)
+                } header: {
+                    Text(group.title)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .textCase(nil)
                 }
             }
         }
@@ -61,10 +74,20 @@ struct MyFavoritesView: View {
 
     private var filteredArchives: [ArchiveRecord] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !q.isEmpty else { return archives.records }
-        return archives.records.filter {
+        let source = archives.records.sorted { lhs, rhs in
+            if lhs.savedAt == rhs.savedAt { return lhs.id > rhs.id }
+            if lhs.savedAt <= 0 { return false }
+            if rhs.savedAt <= 0 { return true }
+            return lhs.savedAt > rhs.savedAt
+        }
+        guard !q.isEmpty else { return source }
+        return source.filter {
             $0.title.localizedCaseInsensitiveContains(q) || $0.forumName.localizedCaseInsensitiveContains(q)
         }
+    }
+
+    private var favoriteGroups: [DayGroup<ArchiveRecord>] {
+        DayGroup.groups(filteredArchives, timestamp: \.savedAt)
     }
 }
 
@@ -91,16 +114,29 @@ struct MyTimelineView: View {
                 EmptyStateView(title: "还没有阅读历史", subtitle: "打开过的帖子会记在这里")
                     .listRowSeparator(.hidden)
             }
-            ForEach(filteredHistory) { item in
-                NavigationLink {
-                    ThreadView(threadID: item.id, preview: nil)
-                } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(item.title).font(.body.weight(.semibold)).lineLimit(2)
-                        Text(item.forumName.isEmpty ? "帖子" : item.forumName + "吧")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+            ForEach(historyGroups) { group in
+                Section {
+                    ForEach(group.records) { item in
+                        NavigationLink {
+                            ThreadView(threadID: item.id, preview: nil)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(item.title).font(.body.weight(.semibold)).lineLimit(2)
+                                Text(item.forumName.isEmpty ? "帖子" : item.forumName + "吧")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                Text(SavedTime.phrase(prefix: "浏览于", timestamp: item.visitedAt))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .accessibilityIdentifier("historyTime-\(item.id)")
+                            }
+                        }
                     }
+                } header: {
+                    Text(group.title)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .textCase(nil)
                 }
             }
         }
@@ -117,9 +153,43 @@ struct MyTimelineView: View {
 
     private var filteredHistory: [HistoryRecord] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !q.isEmpty else { return history.items }
-        return history.items.filter {
+        let source = history.items.sorted { lhs, rhs in
+            if lhs.visitedAt == rhs.visitedAt { return lhs.id > rhs.id }
+            if lhs.visitedAt <= 0 { return false }
+            if rhs.visitedAt <= 0 { return true }
+            return lhs.visitedAt > rhs.visitedAt
+        }
+        guard !q.isEmpty else { return source }
+        return source.filter {
             $0.title.localizedCaseInsensitiveContains(q) || $0.forumName.localizedCaseInsensitiveContains(q)
+        }
+    }
+
+    private var historyGroups: [DayGroup<HistoryRecord>] {
+        DayGroup.groups(filteredHistory, timestamp: \.visitedAt)
+    }
+}
+
+private struct DayGroup<Item: Identifiable>: Identifiable {
+    var id: String
+    var title: String
+    var records: [Item]
+
+    static func groups(_ items: [Item], timestamp: KeyPath<Item, TimeInterval>) -> [DayGroup<Item>] {
+        var order: [String] = []
+        var buckets: [String: [Item]] = [:]
+        var stamps: [String: TimeInterval] = [:]
+        for item in items {
+            let value = item[keyPath: timestamp]
+            let key = SavedTime.dayKey(value)
+            if buckets[key] == nil {
+                order.append(key)
+                stamps[key] = value
+            }
+            buckets[key, default: []].append(item)
+        }
+        return order.map { key in
+            DayGroup(id: key, title: SavedTime.dayTitle(stamps[key] ?? 0), records: buckets[key] ?? [])
         }
     }
 }

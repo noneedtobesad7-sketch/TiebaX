@@ -161,7 +161,7 @@ struct FollowedForumsView: View {
 struct NotificationsView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var account: AccountStore
-    @State private var items: [String] = []
+    @State private var items: [TiebaNotification] = []
     @State private var errorMessage: String?
 
     var body: some View {
@@ -176,8 +176,13 @@ struct NotificationsView: View {
                 EmptyStateView(title: "暂无新回复", subtitle: "有人回复你时会出现在这里")
                     .listRowSeparator(.hidden)
             }
-            ForEach(items, id: \.self) { item in
-                Text(item).font(.subheadline)
+            ForEach(items) { item in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.text).font(.subheadline.weight(.semibold))
+                    if !item.snippet.isEmpty {
+                        Text(item.snippet).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
             }
         }
         .navigationTitle("消息")

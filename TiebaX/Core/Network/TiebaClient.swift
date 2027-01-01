@@ -9,6 +9,19 @@ actor TiebaClient {
         self.session = session
     }
 
+    func getText(url: URL, headers: [String: String] = [:]) async throws -> String {
+        var request = URLRequest(url: url, timeoutInterval: 20)
+        request.httpMethod = "GET"
+        request.setValue("text/html,application/xhtml+xml", forHTTPHeaderField: "Accept")
+        request.setValue("zh-CN,zh;q=0.9", forHTTPHeaderField: "Accept-Language")
+        for (key, value) in headers {
+            request.setValue(value, forHTTPHeaderField: key)
+        }
+        attachSession(&request)
+        let data = try await send(request)
+        return String(data: data, encoding: .utf8) ?? String(decoding: data, as: UTF8.self)
+    }
+
     func getJSON(url: URL, headers: [String: String] = [:]) async throws -> [String: Any] {
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.httpMethod = "GET"

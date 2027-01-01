@@ -236,7 +236,12 @@ final class ReadingHistoryStore: ObservableObject {
         self.defaults = defaults
         if let data = defaults.data(forKey: key),
            let decoded = try? JSONDecoder().decode([HistoryRecord].self, from: data) {
-            items = decoded
+            items = decoded.sorted { lhs, rhs in
+                if lhs.visitedAt == rhs.visitedAt { return lhs.id > rhs.id }
+                if lhs.visitedAt <= 0 { return false }
+                if rhs.visitedAt <= 0 { return true }
+                return lhs.visitedAt > rhs.visitedAt
+            }
         }
     }
 
@@ -284,22 +289,20 @@ final class ArchiveStore: ObservableObject {
         records.contains { $0.id == threadID }
     }
 
-    func archive(threadID: String, api: TiebaAPI, client: TiebaClient = .shared, fallbackForum: String = "", fallbackTitle: String = "") async {
-        progressText = "正在保存帖子…"
+    @discardableResult
+    func archive(threadID: String, api: TiebaAPI, client: TiebaClient = .shared, fallbackForum: String = "", fallbackTitle: String = "") async -> Bool {
         do {
             var detail = try await api.thread(id: threadID, page: 1)
             var floors = detail.floors
             var page = 1
             while detail.hasMore, page < 30 {
                 page += 1
-                progressText = "正在保存第 \(page) 页…"
                 detail = try await api.thread(id: threadID, page: page)
                 let existing = Set(floors.map(\.id))
                 floors.append(contentsOf: detail.floors.filter { !existing.contains($0.id) })
                 if detail.floors.isEmpty { break }
             }
             for index in floors.indices where floors[index].nestedCount > floors[index].nested.count {
-                progressText = "正在保存楼中楼…"
                 if let more = try? await api.nestedReplies(threadID: threadID, postID: floors[index].id, page: 1) {
                     floors[index].nested = more.items
                 }
@@ -316,10 +319,7 @@ final class ArchiveStore: ObservableObject {
                     }
                 }
             }
-            var saved = 0
             for urlString in mediaURLs {
-                saved += 1
-                progressText = "正在保存媒体 \(saved)/\(mediaURLs.count)…"
                 guard let url = TiebaURL.make(urlString) else { continue }
                 if let data = try? await client.download(url), !ImageStore.isPlaceholder(data) {
                     let name = Self.fileName(for: urlString)
@@ -349,9 +349,9 @@ final class ArchiveStore: ObservableObject {
             records.removeAll { $0.id == threadID }
             records.insert(record, at: 0)
             saveIndex()
-            progressText = ""
+            return true
         } catch {
-            progressText = "保存失败：\(error.localizedDescription)"
+            return false
         }
     }
 
@@ -386,14 +386,29 @@ final class ArchiveStore: ObservableObject {
 
     func repairForumNames() {
         var changed = false
-        for index in records.indices where records[index].forumName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            if let archived = load(threadID: records[index].id) {
+        for index in records.indices {
+            if records[index].forumName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+               let archived = load(threadID: records[index].id) {
                 let name = archived.thread.forumName.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !name.isEmpty {
                     records[index].forumName = name
                     changed = true
                 }
             }
+            if records[index].savedAt <= 0, let archived = load(threadID: records[index].id), archived.savedAt > 0 {
+                records[index].savedAt = archived.savedAt
+                changed = true
+            }
+        }
+        let sorted = records.sorted { lhs, rhs in
+            if lhs.savedAt == rhs.savedAt { return lhs.id > rhs.id }
+            if lhs.savedAt <= 0 { return false }
+            if rhs.savedAt <= 0 { return true }
+            return lhs.savedAt > rhs.savedAt
+        }
+        if sorted.map(\.id) != records.map(\.id) {
+            records = sorted
+            changed = true
         }
         if changed { saveIndex() }
     }
@@ -405,7 +420,12 @@ final class ArchiveStore: ObservableObject {
     private func loadIndex() {
         guard let data = try? Data(contentsOf: indexURL),
               let decoded = try? JSONDecoder().decode([ArchiveRecord].self, from: data) else { return }
-        records = decoded
+        records = decoded.sorted { lhs, rhs in
+            if lhs.savedAt == rhs.savedAt { return lhs.id > rhs.id }
+            if lhs.savedAt <= 0 { return false }
+            if rhs.savedAt <= 0 { return true }
+            return lhs.savedAt > rhs.savedAt
+        }
     }
 
     private func saveIndex() {

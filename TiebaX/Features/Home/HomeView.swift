@@ -104,6 +104,7 @@ struct HomeView: View {
         .onPreferenceChange(HomeHeaderHeightKey.self) { height in
             if height > 1 { headerCollapse.height = height }
         }
+        .animation(.easeOut(duration: 0.22), value: headerHidden)
             if headerHidden {
                 Rectangle()
                     .fill(.ultraThinMaterial)
@@ -112,12 +113,16 @@ struct HomeView: View {
                     .ignoresSafeArea(edges: .top)
                     .allowsHitTesting(false)
             }
-            if !home.pending.isEmpty, !home.atTop {
+            if !home.pending.isEmpty, !home.atTop, !headerHidden, headerCollapse.height > 1 {
                 newPostsPill
-                    .padding(.top, headerHidden ? 8 : headerCollapse.height + 8)
+                    .padding(.top, headerCollapse.height + 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .safeAreaPadding(.top, 2)
+        .onAppear {
+            if headerCollapse.height < 80 { headerCollapse.height = 108 }
+        }
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(item: $forumToOpen) { name in
             ForumView(name: name)

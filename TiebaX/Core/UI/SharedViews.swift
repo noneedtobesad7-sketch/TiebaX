@@ -389,52 +389,76 @@ struct FavoriteButton: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var archives: ArchiveStore
     @State private var confirmDelete = false
+    @State private var optimisticSaved: Bool?
+    @State private var saving = false
+    @State private var toast = ""
+
+    private var saved: Bool { optimisticSaved ?? archives.isArchived(thread.id) }
 
     var body: some View {
         Button {
-            if archives.isArchived(thread.id) {
+            if saved {
                 confirmDelete = true
             } else {
-                Task { await archives.archive(threadID: thread.id, api: model.api, fallbackForum: thread.forumName, fallbackTitle: thread.title) }
+                optimisticSaved = true
+                saving = true
+                Task {
+                    let ok = await archives.archive(threadID: thread.id, api: model.api, fallbackForum: thread.forumName, fallbackTitle: thread.title)
+                    saving = false
+                    if ok {
+                        optimisticSaved = nil
+                    } else {
+                        optimisticSaved = false
+                        toast = "收藏失败"
+                    }
+                }
             }
         } label: {
-            Image(systemName: archives.isArchived(thread.id) ? "bookmark.fill" : "bookmark")
+            Image(systemName: saved ? "bookmark.fill" : "bookmark")
                 .font(.system(size: 14))
-                .foregroundStyle(archives.isArchived(thread.id) ? Color(red: 0.11, green: 0.61, blue: 0.94) : Color.secondary)
+                .foregroundStyle(saved ? Color(red: 0.11, green: 0.61, blue: 0.94) : Color.secondary)
                 .frame(width: 28, height: 28)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(archives.isArchived(thread.id) ? "取消收藏" : "收藏")
+        .buttonStyle(.borderless)
+        .disabled(saving)
+        .accessibilityLabel(saved ? "取消收藏" : "收藏")
         .accessibilityIdentifier("favoriteButton")
         .confirmationDialog("取消收藏会删除本机离线存档", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("删除收藏", role: .destructive) {
+                optimisticSaved = false
                 archives.delete(threadID: thread.id)
             }
             Button("保留", role: .cancel) {}
+        }
+        .alert("收藏", isPresented: Binding(get: { !toast.isEmpty }, set: { if !$0 { toast = "" } })) {
+            Button("好", role: .cancel) { toast = "" }
+        } message: {
+            Text(toast)
         }
     }
 }
 
 struct ThreadActionRow: View {
     let thread: ThreadSummary
-    var onOpenThread: (() -> Void)?
     @EnvironmentObject private var account: AccountStore
     @EnvironmentObject private var model: AppModel
     @State private var liked = false
     @State private var likeCount = 0
     @State private var showLogin = false
     @State private var likeMessage = ""
+    @State private var showComposer = false
 
     var body: some View {
         HStack(spacing: 0) {
             actionButton(systemImage: "bubble.left", text: compact(thread.replyCount)) {
-                onOpenThread?()
+                showComposer = true
             }
+            .accessibilityLabel("评论")
+            .accessibilityIdentifier("replyAction")
             Spacer(minLength: 0)
-            ShareLink(item: URL(string: "https://tieba.baidu.com/p/\(thread.id)")!) {
-                actionLabel(systemImage: "arrow.2.squarepath", text: compact(thread.shareCount))
-            }
-            .buttonStyle(.plain)
+            actionLabel(systemImage: "arrow.2.squarepath", text: compact(thread.shareCount))
+                .accessibilityLabel("转发 \(thread.shareCount)")
+                .accessibilityIdentifier("repostAction")
             Spacer(minLength: 0)
             Button {
                 Task { await toggleLike() }
@@ -445,8 +469,10 @@ struct ThreadActionRow: View {
                 }
                 .font(.system(size: 13))
                 .foregroundStyle(liked ? Color(red: 0.98, green: 0.14, blue: 0.36) : Color.secondary)
+                .frame(minHeight: 32)
+                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.borderless)
             .accessibilityLabel(liked ? "取消点赞" : "点赞")
             .accessibilityIdentifier("likeButton")
             Spacer(minLength: 0)
@@ -457,8 +483,9 @@ struct ThreadActionRow: View {
                     .font(.system(size: 14))
                     .foregroundStyle(.secondary)
                     .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.borderless)
             .accessibilityLabel("分享")
         }
         .padding(.top, 6)
@@ -467,6 +494,9 @@ struct ThreadActionRow: View {
             likeCount = thread.likeCount
         }
         .sheet(isPresented: $showLogin) { LoginView() }
+        .fullScreenCover(isPresented: $showComposer) {
+            ReplyComposerView(thread: thread)
+        }
         .alert("点赞", isPresented: Binding(get: { !likeMessage.isEmpty }, set: { if !$0 { likeMessage = "" } })) {
             Button("好", role: .cancel) { likeMessage = "" }
         } message: {
@@ -477,8 +507,10 @@ struct ThreadActionRow: View {
     private func actionButton(systemImage: String, text: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             actionLabel(systemImage: systemImage, text: text)
+                .frame(minHeight: 32)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
     }
 
     private func actionLabel(systemImage: String, text: String) -> some View {
@@ -496,13 +528,18 @@ struct ThreadActionRow: View {
             return
         }
         let next = !liked
+        let previousLiked = liked
+        let previousCount = likeCount
+        liked = next
+        likeCount = max(0, likeCount + (next ? 1 : -1))
+        LikeStore.shared.setLiked(thread.id, liked: next)
         do {
             let tbs = try await model.api.loginProfile().tbs
             try await model.api.agreeThread(threadID: thread.id, postID: thread.postID, agree: next, tbs: tbs)
-            liked = next
-            likeCount = max(0, likeCount + (next ? 1 : -1))
-            LikeStore.shared.setLiked(thread.id, liked: next)
         } catch {
+            liked = previousLiked
+            likeCount = previousCount
+            LikeStore.shared.setLiked(thread.id, liked: previousLiked)
             likeMessage = error.localizedDescription
         }
     }
@@ -519,6 +556,16 @@ enum CountFormat {
         }
         if value >= 10_000 {
             return trim(Double(value) / 10_000) + "万"
+        }
+        return "\(value)"
+    }
+
+    static func social(_ value: Int) -> String {
+        if value >= 1_000_000 {
+            return trim(Double(value) / 1_000_000) + "m"
+        }
+        if value >= 1_000 {
+            return trim(Double(value) / 1_000) + "k"
         }
         return "\(value)"
     }
@@ -617,6 +664,61 @@ enum RelativeTime {
         formatter.locale = Locale(identifier: "zh_CN")
         formatter.dateFormat = "M月d日"
         return formatter.string(from: date)
+    }
+}
+
+enum SavedTime {
+    static let unknownLabel = "早于此版本"
+
+    static func phrase(prefix: String, timestamp: TimeInterval, now: Date = Date(), calendar: Calendar = .current) -> String {
+        guard timestamp > 0 else { return unknownLabel }
+        return "\(prefix) \(clock(timestamp, now: now, calendar: calendar))"
+    }
+
+    static func clock(_ timestamp: TimeInterval, now: Date = Date(), calendar: Calendar = .current) -> String {
+        guard timestamp > 0 else { return unknownLabel }
+        let date = Date(timeIntervalSince1970: timestamp > 10_000_000_000 ? timestamp / 1000 : timestamp)
+        let seconds = now.timeIntervalSince(date)
+        if seconds >= 0, seconds < 60 { return "刚刚" }
+        if seconds >= 0, seconds < 3600 { return "\(Int(seconds / 60))分钟前" }
+        let time = formatter("HH:mm", calendar: calendar).string(from: date)
+        if calendar.isDate(date, inSameDayAs: now) { return time }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
+            return "昨天 \(time)"
+        }
+        if calendar.component(.year, from: date) == calendar.component(.year, from: now) {
+            return "\(formatter("M月d日", calendar: calendar).string(from: date)) \(time)"
+        }
+        return "\(formatter("yyyy年M月d日", calendar: calendar).string(from: date)) \(time)"
+    }
+
+    static func dayTitle(_ timestamp: TimeInterval, now: Date = Date(), calendar: Calendar = .current) -> String {
+        guard timestamp > 0 else { return unknownLabel }
+        let date = Date(timeIntervalSince1970: timestamp > 10_000_000_000 ? timestamp / 1000 : timestamp)
+        if calendar.isDate(date, inSameDayAs: now) { return "今天" }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
+            return "昨天"
+        }
+        if calendar.component(.year, from: date) == calendar.component(.year, from: now) {
+            return formatter("M月d日", calendar: calendar).string(from: date)
+        }
+        return formatter("yyyy年M月d日", calendar: calendar).string(from: date)
+    }
+
+    static func dayKey(_ timestamp: TimeInterval, calendar: Calendar = .current) -> String {
+        guard timestamp > 0 else { return unknownLabel }
+        let date = Date(timeIntervalSince1970: timestamp > 10_000_000_000 ? timestamp / 1000 : timestamp)
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return "\(parts.year ?? 0)-\(parts.month ?? 0)-\(parts.day ?? 0)"
+    }
+
+    private static func formatter(_ format: String, calendar: Calendar) -> DateFormatter {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.dateFormat = format
+        return formatter
     }
 }
 

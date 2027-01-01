@@ -337,7 +337,3 @@ struct ChatDetailView: View {
         .padding(.vertical, 8)
     }
 }
-
-extension ConversationSummary: Hashable {
-    func hash(into hasher: inout Hasher) { hasher.combine(id) }
-}

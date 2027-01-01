@@ -1,6 +1,6 @@
 import Foundation
 
-struct ConversationSummary: Identifiable, Equatable {
+struct ConversationSummary: Identifiable, Equatable, Hashable {
     var id: Int64
     var name: String
     var portrait: String

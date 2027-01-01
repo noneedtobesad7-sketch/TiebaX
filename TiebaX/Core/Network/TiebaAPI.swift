@@ -42,6 +42,52 @@ struct TiebaAPI {
         }
     }
 
+    func recommendedForums() async throws -> [ExploreForum] {
+        if fixtures != nil {
+            return [
+                ExploreForum(name: "python", avatar: "", memberCount: 120000, threadCount: 800000, summary: "夹具推荐吧", heat: 3200)
+            ]
+        }
+        let url = URL(string: "https://tieba.baidu.com/mg/o/getForumHome?pn=1&rn=20")!
+        let root = try await client.getJSON(url: url, headers: [
+            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"
+        ])
+        let list = JSONValue.dictionaries(JSONValue.object(root["data"])["recomm_forum"])
+        return list.compactMap { item in
+            let name = JSONValue.string(item["forum_name"])
+            guard !name.isEmpty else { return nil }
+            return ExploreForum(
+                name: name,
+                avatar: JSONValue.string(item["avatar"]),
+                memberCount: 0,
+                threadCount: 0,
+                summary: JSONValue.string(item["info"]),
+                heat: JSONValue.int(item["hot_num"])
+            )
+        }
+    }
+
+    func categoryForums(_ category: ForumDirectory.Category) async throws -> [ExploreForum] {
+        if fixtures != nil {
+            return [
+                ExploreForum(name: "python", avatar: "", memberCount: 120000, threadCount: 800000, summary: category.title)
+            ]
+        }
+        var components = URLComponents(string: "https://tieba.baidu.com/f/index/forumpark")!
+        components.queryItems = [
+            URLQueryItem(name: "pcn", value: category.name),
+            URLQueryItem(name: "pci", value: category.pci),
+            URLQueryItem(name: "ct", value: category.ct),
+            URLQueryItem(name: "rn", value: "20"),
+            URLQueryItem(name: "pn", value: "1")
+        ]
+        guard let url = components.url else { throw TiebaError.network("吧分类地址无效") }
+        let html = try await client.getText(url: url, headers: [
+            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"
+        ])
+        return ForumDirectory.forums(fromHTML: html)
+    }
+
     func topicThreads(id: String, name: String, page: Int, cursor: String) async throws -> (threads: [ThreadSummary], cursor: String, hasMore: Bool) {
         if let fixtures {
             return (fixtures.personalized, "", false)
@@ -76,7 +122,7 @@ struct TiebaAPI {
         return (threads, next, hasMore)
     }
 
-    func forum(name: String, page: Int, goodOnly: Bool = false, sortType: Int? = nil) async throws -> (forum: ForumInfo, threads: [ThreadSummary], hasMore: Bool) {
+    func forum(name: String, page: Int, goodOnly: Bool = false, sortType: Int? = nil) async throws -> (forum: ForumInfo, threads: [ThreadSummary], hasMore: Bool, appliedSort: Int) {
         let root: [String: Any]
         if let fixtures {
             root = fixtures.forum
@@ -113,7 +159,7 @@ struct TiebaAPI {
             return thread
         }
         let hasMore = threads.count >= 10
-        return (forum, threads, hasMore)
+        return (forum, threads, hasMore, JSONValue.int(root["sort_type"]))
     }
 
     func thread(id: String, page: Int, sort: ThreadFloorSort = .floor) async throws -> ThreadDetail {
@@ -236,41 +282,106 @@ struct TiebaAPI {
         }
     }
 
-    func profile(uid: String) async throws -> UserProfile {
+    func profile(uid: String, page: Int = 1) async throws -> UserProfile {
         if fixtures != nil {
             let sample = fixtures?.personalized.first
             let user = sample?.author ?? TiebaUser(id: uid, name: "吧友", displayName: "吧友", portrait: "")
-            return UserProfile(user: user, threads: fixtures?.personalized ?? [])
+            return UserProfile(
+                user: user,
+                threads: page <= 1 ? (fixtures?.personalized ?? []) : [],
+                sex: 1,
+                tiebaUID: "fixture",
+                ipAddress: "北京",
+                followingCount: 12,
+                fansCount: 3400,
+                agreeCount: 5700,
+                hasMorePosts: false
+            )
         }
         let url = URL(string: "https://c.tieba.baidu.com/c/u/user/profile")!
         let root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: [
             "uid": uid,
-            "need_post_count": "1"
+            "need_post_count": "1",
+            "pn": String(max(page, 1))
         ]))
-        var user = TiebaMapper.user(from: root["user"])
+        let rawUser = JSONValue.object(root["user"])
+        var user = TiebaMapper.user(from: rawUser)
         if user.id.isEmpty { user.id = uid }
         let threads = JSONValue.dictionaries(root["post_list"]).compactMap { item -> ThreadSummary? in
-            var mapped = TiebaMapper.thread(from: item)
-            if mapped == nil {
-                let tid = JSONValue.firstString(item, ["thread_id", "tid"])
-                guard !tid.isEmpty else { return nil }
-                mapped = ThreadSummary(
-                    id: tid,
-                    title: HTMLText.plain(JSONValue.firstString(item, ["title"])).ifEmpty("无标题"),
-                    abstract: TiebaMapper.abstractText(item["abstract"] ?? item["content"]),
-                    forumID: JSONValue.string(item["forum_id"]),
-                    forumName: JSONValue.string(item["forum_name"]),
-                    author: user,
-                    replyCount: JSONValue.int(item["reply_num"]),
-                    likeCount: JSONValue.int(item["agree_num"]),
-                    createdAt: JSONValue.double(item["create_time"] ?? item["time"]),
-                    media: [],
-                    isVideo: false
-                )
-            }
-            return mapped
+            profileThread(from: item, author: user)
         }
-        return UserProfile(user: user, threads: threads)
+        let postCount = JSONValue.int(rawUser["post_num"] ?? rawUser["thread_num"])
+        let postsHidden = threads.isEmpty && page <= 1 && (postCount > 0 || JSONValue.int(rawUser["is_mask"]) == 1)
+        return UserProfile(
+            user: user,
+            threads: threads,
+            sex: JSONValue.int(rawUser["sex"]),
+            tiebaUID: JSONValue.firstString(rawUser, ["tieba_uid", "id"]),
+            ipAddress: JSONValue.string(rawUser["ip_address"]),
+            followingCount: JSONValue.int(rawUser["concern_num"]),
+            fansCount: JSONValue.int(rawUser["fans_num"]),
+            agreeCount: JSONValue.int(rawUser["total_agree_num"]),
+            postsHidden: postsHidden,
+            forumsHidden: false,
+            hasMorePosts: !threads.isEmpty
+        )
+    }
+
+    func followedForums(uid: String, page: Int = 1) async throws -> (items: [FollowedForumRow], hasMore: Bool) {
+        if fixtures != nil {
+            return ([FollowedForumRow(id: "1", name: "python", avatar: "", level: 8)], false)
+        }
+        let url = URL(string: "https://c.tieba.baidu.com/c/f/forum/like")!
+        let root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: [
+            "friend_uid": uid,
+            "page_no": String(max(page, 1)),
+            "page_size": "50"
+        ]))
+        let list = JSONValue.object(root["forum_list"])
+        let raw = JSONValue.dictionaries(list["non-gconforum"]) + JSONValue.dictionaries(list["gconforum"])
+        let items = raw.compactMap { item -> FollowedForumRow? in
+            let name = JSONValue.firstString(item, ["name", "forum_name"])
+            guard !name.isEmpty else { return nil }
+            return FollowedForumRow(
+                id: JSONValue.firstString(item, ["id", "forum_id"]).ifEmpty(name),
+                name: name,
+                avatar: JSONValue.firstString(item, ["avatar", "forum_avatar"]),
+                level: JSONValue.int(item["level_id"] ?? item["level"])
+            )
+        }
+        return (items, JSONValue.bool(root["has_more"]) && !items.isEmpty)
+    }
+
+    private func profileThread(from item: [String: Any], author: TiebaUser) -> ThreadSummary? {
+        var mapped = TiebaMapper.thread(from: item)
+        let content = item["first_post_content"] ?? item["content"] ?? item["rich_abstract"]
+        let parsed = TiebaMapper.blocks(from: content)
+        if mapped == nil {
+            let tid = JSONValue.firstString(item, ["thread_id", "tid"])
+            guard !tid.isEmpty else { return nil }
+            mapped = ThreadSummary(
+                id: tid,
+                title: HTMLText.plain(JSONValue.firstString(item, ["title"])).ifEmpty("无标题"),
+                abstract: parsed.text.isEmpty ? TiebaMapper.abstractText(item["abstract"] ?? content) : parsed.text,
+                forumID: JSONValue.string(item["forum_id"]),
+                forumName: JSONValue.string(item["forum_name"]),
+                author: author,
+                replyCount: JSONValue.int(item["reply_num"]),
+                likeCount: TiebaMapper.likeCount(from: item),
+                createdAt: JSONValue.double(item["create_time"] ?? item["time"]),
+                media: parsed.media,
+                isVideo: parsed.media.contains { $0.kind == .video }
+            )
+        }
+        guard var thread = mapped else { return nil }
+        if thread.author.id.isEmpty { thread.author = author }
+        if thread.author.portrait.isEmpty { thread.author.portrait = author.portrait }
+        if thread.author.name.isEmpty { thread.author.name = author.name }
+        if thread.author.displayName.isEmpty { thread.author.displayName = author.displayName }
+        if thread.media.isEmpty { thread.media = parsed.media }
+        if thread.abstract.isEmpty { thread.abstract = parsed.text }
+        if thread.likeCount == 0 { thread.likeCount = TiebaMapper.likeCount(from: item) }
+        return thread
     }
 
     func loginProfile() async throws -> (name: String, portrait: String, uid: String, tbs: String) {
@@ -405,16 +516,108 @@ struct TiebaAPI {
         return rank.isEmpty ? "签到成功" : "签到成功，第 \(rank) 个"
     }
 
-    func replyNotifications() async throws -> [String] {
-        if fixtures != nil { return [] }
+    func replyNotifications(page: Int = 1) async throws -> [TiebaNotification] {
+        if fixtures != nil { return NotificationFixtures.replies }
         let url = URL(string: "https://c.tieba.baidu.com/c/u/feed/replyme")!
-        let root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: ["pn": "1"]))
+        let root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: ["pn": String(max(page, 1))]))
         return JSONValue.dictionaries(root["reply_list"] ?? root["post_list"]).compactMap { item in
-            let title = HTMLText.plain(JSONValue.firstString(item, ["title", "thread_title", "content"]))
-            let author = JSONValue.firstString(JSONValue.object(item["replyer"] ?? item["author"]), ["name_show", "name"])
-            let text = [author, title].filter { !$0.isEmpty }.joined(separator: "：")
-            return text.isEmpty ? nil : text
+            notification(from: item, kind: .reply, actorKeys: ["replyer", "author"])
         }
+    }
+
+    func mentionNotifications(page: Int = 1) async throws -> [TiebaNotification] {
+        if fixtures != nil { return NotificationFixtures.mentions }
+        let url = URL(string: "https://c.tieba.baidu.com/c/u/feed/atme")!
+        let root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: ["pn": String(max(page, 1))]))
+        return JSONValue.dictionaries(root["at_list"] ?? root["reply_list"]).compactMap { item in
+            notification(from: item, kind: .mention, actorKeys: ["replyer", "author"])
+        }
+    }
+
+    func agreeNotifications(lastAgreeID: String = "0") async throws -> (items: [TiebaNotification], hasMore: Bool) {
+        if fixtures != nil { return (NotificationFixtures.agrees, false) }
+        let url = URL(string: "https://c.tieba.baidu.com/c/u/feed/agreeme")!
+        let root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: [
+            "id": lastAgreeID.isEmpty ? "0" : lastAgreeID,
+            "rn": "20"
+        ]))
+        let items = JSONValue.dictionaries(root["agree_list"]).compactMap { item -> TiebaNotification? in
+            let thread = JSONValue.object(item["thread_info"])
+            let post = JSONValue.object(item["post_info"])
+            let actor = TiebaMapper.user(from: item["agreeer"] ?? item["user"])
+            let tid = JSONValue.firstString(thread, ["id", "thread_id"])
+            let agreeID = JSONValue.firstString(item, ["id", "agree_id"])
+            guard !tid.isEmpty || !agreeID.isEmpty else { return nil }
+            let postText = agreePostText(post["content"])
+            let title = HTMLText.plain(JSONValue.string(thread["title"]))
+            let snippet = postText.isEmpty ? title : postText
+            let name = actor.shownName
+            return TiebaNotification(
+                id: "agree-\(agreeID.isEmpty ? tid : agreeID)",
+                kind: .agree,
+                actor: actor,
+                text: "\(name) 赞了你的\(post.isEmpty ? "帖子" : "回复")",
+                snippet: snippet,
+                forumName: JSONValue.string(thread["fname"]),
+                threadID: tid,
+                postID: JSONValue.firstString(post, ["id", "post_id"]),
+                createdAt: JSONValue.double(item["time"]),
+                agreeID: agreeID
+            )
+        }
+        return (items, JSONValue.bool(root["has_more"]) && !items.isEmpty)
+    }
+
+    func fanNotifications(uid: String, page: Int = 1) async throws -> [TiebaNotification] {
+        if fixtures != nil { return NotificationFixtures.fans }
+        let url = URL(string: "https://c.tieba.baidu.com/c/u/fans/page")!
+        let root = try await client.postForm(url: url, fields: TiebaClient.clientFields(extra: [
+            "pn": String(max(page, 1)),
+            "uid": uid
+        ]))
+        return JSONValue.dictionaries(root["user_list"]).compactMap { item in
+            let actor = TiebaMapper.user(from: item)
+            guard !actor.id.isEmpty || !actor.shownName.isEmpty else { return nil }
+            return TiebaNotification(
+                id: "fan-\(actor.id.isEmpty ? actor.shownName : actor.id)",
+                kind: .fan,
+                actor: actor,
+                text: "\(actor.shownName) 关注了你",
+                snippet: "",
+                forumName: "",
+                threadID: "",
+                postID: "",
+                createdAt: JSONValue.double(item["time"] ?? item["follow_time"])
+            )
+        }
+    }
+
+    private func notification(from item: [String: Any], kind: NotificationKind, actorKeys: [String]) -> TiebaNotification? {
+        let actorRaw = actorKeys.compactMap { item[$0] }.first
+        let actor = TiebaMapper.user(from: actorRaw)
+        let tid = JSONValue.firstString(item, ["thread_id", "tid"])
+        let pid = JSONValue.firstString(item, ["post_id", "pid"])
+        guard !tid.isEmpty || !pid.isEmpty else { return nil }
+        let content = HTMLText.plain(JSONValue.firstString(item, ["content", "quote_content"]))
+        let title = HTMLText.plain(JSONValue.firstString(item, ["title", "thread_title"]))
+        let verb = kind == .mention ? "提到了你" : "回复了你"
+        return TiebaNotification(
+            id: "\(kind.rawValue)-\(pid.isEmpty ? tid : pid)",
+            kind: kind,
+            actor: actor,
+            text: "\(actor.shownName) \(verb)",
+            snippet: content.isEmpty ? title : content,
+            forumName: JSONValue.firstString(item, ["fname", "forum_name"]),
+            threadID: tid,
+            postID: pid,
+            createdAt: JSONValue.double(item["time"])
+        )
+    }
+
+    private func agreePostText(_ raw: Any?) -> String {
+        if let text = raw as? String { return HTMLText.plain(text) }
+        let parts = JSONValue.dictionaries(raw).map { JSONValue.string($0["text"]) }.filter { !$0.isEmpty }
+        return HTMLText.plain(parts.joined())
     }
 
     private func searchJSON(path: String, query: [String: String], keyword: String) async throws -> [String: Any] {
@@ -511,4 +714,65 @@ struct FixtureStore {
             personalized: forumThreads
         )
     }
+}
+
+enum NotificationFixtures {
+    private static let actor = TiebaUser(id: "42", name: "林间", displayName: "林间", portrait: "")
+
+    static let replies = [
+        TiebaNotification(
+            id: "reply-fixture",
+            kind: .reply,
+            actor: actor,
+            text: "林间 回复了你",
+            snippet: "这层说得很清楚",
+            forumName: "python",
+            threadID: "1",
+            postID: "2",
+            createdAt: Date().timeIntervalSince1970 - 3600
+        )
+    ]
+
+    static let mentions = [
+        TiebaNotification(
+            id: "mention-fixture",
+            kind: .mention,
+            actor: actor,
+            text: "林间 提到了你",
+            snippet: "来看这帖",
+            forumName: "python",
+            threadID: "1",
+            postID: "3",
+            createdAt: Date().timeIntervalSince1970 - 7200
+        )
+    ]
+
+    static let agrees = [
+        TiebaNotification(
+            id: "agree-fixture",
+            kind: .agree,
+            actor: actor,
+            text: "林间 赞了你的回复",
+            snippet: "夹具帖子",
+            forumName: "python",
+            threadID: "1",
+            postID: "2",
+            createdAt: Date().timeIntervalSince1970 - 1800,
+            agreeID: "9"
+        )
+    ]
+
+    static let fans = [
+        TiebaNotification(
+            id: "fan-fixture",
+            kind: .fan,
+            actor: actor,
+            text: "林间 关注了你",
+            snippet: "",
+            forumName: "",
+            threadID: "",
+            postID: "",
+            createdAt: Date().timeIntervalSince1970 - 900
+        )
+    ]
 }

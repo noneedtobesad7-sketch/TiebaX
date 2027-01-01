@@ -209,6 +209,76 @@ struct ForumHit: Hashable, Identifiable {
     var intro: String
 }
 
+struct ExploreForum: Hashable, Identifiable {
+    var id: String { name }
+    var name: String
+    var avatar: String
+    var memberCount: Int
+    var threadCount: Int
+    var summary: String
+    var heat: Int = 0
+}
+
+enum ForumDirectory {
+    struct Category: Hashable, Identifiable {
+        var id: String { title }
+        var title: String
+        var name: String
+        var pci: String
+        var ct: String
+    }
+
+    /// Parent classes whose forumpark pages returned forums on 2027-01-01.
+    static let categories: [Category] = [
+        Category(title: "娱乐明星", name: "娱乐明星", pci: "0", ct: "1"),
+        Category(title: "体育", name: "体育迷", pci: "275", ct: "0"),
+        Category(title: "游戏", name: "游戏", pci: "0", ct: "1"),
+        Category(title: "小说", name: "小说", pci: "161", ct: "0"),
+        Category(title: "动漫", name: "动漫宅", pci: "206", ct: "0"),
+        Category(title: "生活", name: "生活家", pci: "214", ct: "0")
+    ]
+
+    static func forums(fromHTML html: String) -> [ExploreForum] {
+        let pattern = #"href="/f\?kw=([^"]+)"[\s\S]*?class="ba_pic" src="([^"]+)"[\s\S]*?class="ba_name">([^<]+)</p>[\s\S]*?class="ba_m_num">(\d+)</span><span class="ba_p_num">(\d+)</span>[\s\S]*?class="ba_desc">([^<]*)</p>"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let ns = html as NSString
+        return regex.matches(in: html, range: NSRange(location: 0, length: ns.length)).compactMap { match in
+            guard match.numberOfRanges == 7 else { return nil }
+            let rawName = ns.substring(with: match.range(at: 3)).removingPercentEncoding ?? ns.substring(with: match.range(at: 3))
+            let name = rawName.hasSuffix("吧") ? String(rawName.dropLast()) : rawName
+            guard !name.isEmpty else { return nil }
+            return ExploreForum(
+                name: name,
+                avatar: ns.substring(with: match.range(at: 2)),
+                memberCount: Int(ns.substring(with: match.range(at: 4))) ?? 0,
+                threadCount: Int(ns.substring(with: match.range(at: 5))) ?? 0,
+                summary: ns.substring(with: match.range(at: 6))
+            )
+        }
+    }
+}
+
+enum NotificationKind: String, Hashable {
+    case reply
+    case mention
+    case agree
+    case fan
+}
+
+struct TiebaNotification: Hashable, Identifiable {
+    var id: String
+    var kind: NotificationKind
+    var actor: TiebaUser
+    var text: String
+    var snippet: String
+    var forumName: String
+    var threadID: String
+    var postID: String
+    var createdAt: TimeInterval
+    var thumbnail: String = ""
+    var agreeID: String = ""
+}
+
 struct HotTopic: Hashable, Identifiable {
     var id: String
     var rank: Int
@@ -289,6 +359,22 @@ struct ThreadDetail: Hashable {
 struct UserProfile: Hashable {
     var user: TiebaUser
     var threads: [ThreadSummary]
+    var sex: Int = 0
+    var tiebaUID: String = ""
+    var ipAddress: String = ""
+    var followingCount: Int = 0
+    var fansCount: Int = 0
+    var agreeCount: Int = 0
+    var postsHidden: Bool = false
+    var forumsHidden: Bool = false
+    var hasMorePosts: Bool = false
+}
+
+struct FollowedForumRow: Hashable, Identifiable {
+    var id: String
+    var name: String
+    var avatar: String
+    var level: Int
 }
 
 struct ArchiveRecord: Hashable, Identifiable, Codable {
@@ -299,6 +385,31 @@ struct ArchiveRecord: Hashable, Identifiable, Codable {
     var savedAt: TimeInterval
     var byteSize: Int64
     var floorCount: Int
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, forumName, authorName, savedAt, byteSize, floorCount
+    }
+
+    init(id: String, title: String, forumName: String, authorName: String, savedAt: TimeInterval, byteSize: Int64, floorCount: Int) {
+        self.id = id
+        self.title = title
+        self.forumName = forumName
+        self.authorName = authorName
+        self.savedAt = savedAt
+        self.byteSize = byteSize
+        self.floorCount = floorCount
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        forumName = try container.decode(String.self, forKey: .forumName)
+        authorName = try container.decode(String.self, forKey: .authorName)
+        savedAt = try container.decodeIfPresent(TimeInterval.self, forKey: .savedAt) ?? 0
+        byteSize = try container.decode(Int64.self, forKey: .byteSize)
+        floorCount = try container.decode(Int.self, forKey: .floorCount)
+    }
 }
 
 struct HistoryRecord: Hashable, Identifiable, Codable {
@@ -306,6 +417,25 @@ struct HistoryRecord: Hashable, Identifiable, Codable {
     var title: String
     var forumName: String
     var visitedAt: TimeInterval
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, forumName, visitedAt
+    }
+
+    init(id: String, title: String, forumName: String, visitedAt: TimeInterval) {
+        self.id = id
+        self.title = title
+        self.forumName = forumName
+        self.visitedAt = visitedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        forumName = try container.decode(String.self, forKey: .forumName)
+        visitedAt = try container.decodeIfPresent(TimeInterval.self, forKey: .visitedAt) ?? 0
+    }
 }
 
 struct BlockRules: Codable, Equatable {
