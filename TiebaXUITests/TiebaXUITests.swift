@@ -25,6 +25,15 @@ final class TiebaXUITests: XCTestCase {
         require(homeThread, "首页没有帖子")
         attach(app, name: "home-timeline")
 
+        let replyAction = app.buttons["replyAction"].firstMatch
+        require(replyAction, "首页没有评论按钮")
+        replyAction.tap()
+        require(app.descendants(matching: .any)["replyComposer"], "评论没有打开回复页")
+        XCTAssertFalse(app.descendants(matching: .any)["threadScreen"].exists, "点评论不应进入帖子")
+        require(app.buttons["replyComposerClose"], "回复页没有关闭按钮")
+        app.buttons["replyComposerClose"].tap()
+        require(app.buttons["推荐"], "关闭回复页后没有回到首页")
+
         let titleLink = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'threadLink-'")).firstMatch
         if titleLink.waitForExistence(timeout: 4) {
             titleLink.tap()

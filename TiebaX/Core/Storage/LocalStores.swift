@@ -289,22 +289,20 @@ final class ArchiveStore: ObservableObject {
         records.contains { $0.id == threadID }
     }
 
-    func archive(threadID: String, api: TiebaAPI, client: TiebaClient = .shared, fallbackForum: String = "", fallbackTitle: String = "") async {
-        progressText = "正在保存帖子…"
+    @discardableResult
+    func archive(threadID: String, api: TiebaAPI, client: TiebaClient = .shared, fallbackForum: String = "", fallbackTitle: String = "") async -> Bool {
         do {
             var detail = try await api.thread(id: threadID, page: 1)
             var floors = detail.floors
             var page = 1
             while detail.hasMore, page < 30 {
                 page += 1
-                progressText = "正在保存第 \(page) 页…"
                 detail = try await api.thread(id: threadID, page: page)
                 let existing = Set(floors.map(\.id))
                 floors.append(contentsOf: detail.floors.filter { !existing.contains($0.id) })
                 if detail.floors.isEmpty { break }
             }
             for index in floors.indices where floors[index].nestedCount > floors[index].nested.count {
-                progressText = "正在保存楼中楼…"
                 if let more = try? await api.nestedReplies(threadID: threadID, postID: floors[index].id, page: 1) {
                     floors[index].nested = more.items
                 }
@@ -321,10 +319,7 @@ final class ArchiveStore: ObservableObject {
                     }
                 }
             }
-            var saved = 0
             for urlString in mediaURLs {
-                saved += 1
-                progressText = "正在保存媒体 \(saved)/\(mediaURLs.count)…"
                 guard let url = TiebaURL.make(urlString) else { continue }
                 if let data = try? await client.download(url), !ImageStore.isPlaceholder(data) {
                     let name = Self.fileName(for: urlString)
@@ -354,9 +349,9 @@ final class ArchiveStore: ObservableObject {
             records.removeAll { $0.id == threadID }
             records.insert(record, at: 0)
             saveIndex()
-            progressText = ""
+            return true
         } catch {
-            progressText = "保存失败：\(error.localizedDescription)"
+            return false
         }
     }
 
