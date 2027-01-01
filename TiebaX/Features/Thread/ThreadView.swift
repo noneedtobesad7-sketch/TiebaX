@@ -167,7 +167,7 @@ private struct ThreadScreen: View {
         )
         .padding(.horizontal, 16)
         .padding(.top, 6)
-        .padding(.bottom, (tabBarChrome?.collapsed ?? false) ? 64 : 78)
+        .padding(.bottom, (tabBarChrome?.collapsed ?? false) ? 58 : 68)
     }
 
     private func beginReply(floor: FloorPost?, quoteID: String, name: String) {
@@ -226,7 +226,8 @@ private struct ThreadScreen: View {
                 author: author,
                 text: text,
                 createdAt: Date().timeIntervalSince1970,
-                replyToName: replyPlaceholder.replacingOccurrences(of: "回复 @", with: "")
+                replyToName: replyPlaceholder.replacingOccurrences(of: "回复 @", with: ""),
+                likeCount: 0
             )
             session.floors[index].nested.append(nested)
             session.floors[index].nestedCount += 1
@@ -405,9 +406,6 @@ struct ReplyRow: View {
     var onOpenMedia: ([MediaItem], Int) -> Void
     var onReply: (FloorPost, String, String) -> Void
     var onOpenFloor: (FloorPost) -> Void
-    @EnvironmentObject private var model: AppModel
-    @State private var nested: [NestedReply] = []
-
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             NavigationLink {
@@ -438,13 +436,12 @@ struct ReplyRow: View {
                 .contentShape(Rectangle())
                 .onTapGesture { onOpenFloor(floor) }
                 floorActions
-                if floor.nestedCount > 0 || !previewItems.isEmpty {
-                    nestedBox
-                }
             }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
+        .contentShape(Rectangle())
+        .onTapGesture { onOpenFloor(floor) }
         .commentMenu(
             text: floor.text,
             author: floor.author,
@@ -452,7 +449,6 @@ struct ReplyRow: View {
         ) {
             onReply(floor, floor.id, floor.author.shownName)
         }
-        .task { await loadPreview() }
     }
 
     private var floorActions: some View {
@@ -493,71 +489,8 @@ struct ReplyRow: View {
         .foregroundStyle(.secondary)
     }
 
-    private var previewItems: [NestedReply] {
-        let items = nested.isEmpty ? floor.nested : nested
-        return Array(items.prefix(3))
-    }
-
-    private var nestedBox: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(previewItems.enumerated()), id: \.element.id) { index, reply in
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(reply.author.shownName)
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
-                        if isOP(reply.author) { OPBadge() }
-                        if !reply.replyToName.isEmpty {
-                            Text("回复 @\(reply.replyToName)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    EmoticonText(text: reply.text, font: .system(size: 14), pointSize: 14)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-                .commentMenu(
-                    text: reply.text,
-                    author: reply.author,
-                    link: ThreadLink.floor(threadID: threadID, postID: reply.id)
-                ) {
-                    onReply(floor, reply.id, reply.author.shownName)
-                }
-                if index < previewItems.count - 1 {
-                    Divider()
-                }
-            }
-            let total = max(floor.nestedCount, nested.count, floor.nested.count)
-            if total > previewItems.count {
-                Text("查看全部 \(total) 条回复")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color(red: 0.11, green: 0.61, blue: 0.94))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8)
-                    .accessibilityIdentifier("viewAllReplies")
-            }
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .contentShape(Rectangle())
-        .onTapGesture { onOpenFloor(floor) }
-        .accessibilityIdentifier("nestedPreview")
-    }
-
     private func isOP(_ user: TiebaUser) -> Bool {
         !opID.isEmpty && user.id == opID
-    }
-
-    private func loadPreview() async {
-        nested = floor.nested
-        guard floor.nestedCount > floor.nested.count else { return }
-        if let more = try? await model.api.nestedReplies(threadID: threadID, postID: floor.id, page: 1), !more.items.isEmpty {
-            nested = more.items
-        }
     }
 }
 
@@ -582,32 +515,19 @@ struct FloorContentView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
-                if group.count == 1, let block = group.first, block.kind == "image" || block.kind == "video" {
-                    FloorBlockView(block: block, threadID: threadID, onOpen: onOpen)
-                } else {
+            ForEach(Array(ContentRuns.runs(from: blocks).enumerated()), id: \.offset) { _, run in
+                switch run {
+                case .inline(let text):
                     EmoticonText(
-                        text: group.map(\.text).joined(),
+                        text: text,
                         font: .system(size: fontSize),
                         pointSize: fontSize
                     )
+                case .media(let block):
+                    FloorBlockView(block: block, threadID: threadID, onOpen: onOpen)
                 }
             }
         }
-    }
-
-    private var groups: [[StoredBlock]] {
-        var result: [[StoredBlock]] = []
-        for block in blocks {
-            if block.kind == "image" || block.kind == "video" {
-                result.append([block])
-            } else if result.last?.last?.kind != "image", result.last?.last?.kind != "video", !result.isEmpty {
-                result[result.count - 1].append(block)
-            } else {
-                result.append([block])
-            }
-        }
-        return result
     }
 }
 

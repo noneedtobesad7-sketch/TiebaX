@@ -36,9 +36,14 @@ private struct ForumScreen: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var chrome: AppChrome
     @Environment(\.selectedTab) private var selectedTab
+    @Environment(\.dismiss) private var dismiss
     @State private var mediaSession: MediaSession?
+    @StateObject private var headerCollapse = HeaderCollapseState()
 
     var body: some View {
+        CollapsingChrome(state: headerCollapse) {
+            forumBar
+        } content: {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -117,6 +122,7 @@ private struct ForumScreen: View {
             }
             .scrollPosition(id: $session.scrollID, anchor: .top)
             .tracksTabBarScroll()
+            .tracksHeaderScroll(headerCollapse)
             .onAppear {
                 chrome.forumName = session.name
                 chrome.forumHost = selectedTab
@@ -139,24 +145,8 @@ private struct ForumScreen: View {
                 }
             }
         }
-        .navigationTitle(session.name + "吧")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button(follows.isFollowing(session.name) ? "取消关注" : "关注") {
-                        Task { await toggleFollow() }
-                    }
-                    if account.isLoggedIn {
-                        Button("签到") { Task { await sign() } }
-                    }
-                    Button("屏蔽此吧", role: .destructive) { blocks.addForum(session.name) }
-                } label: {
-                    Image(systemName: "ellipsis")
-                }
-                .accessibilityLabel("更多")
-            }
         }
+        .toolbar(.hidden, for: .navigationBar)
         .task {
             guard !session.didLoad else { return }
             await load(reset: true)
@@ -167,6 +157,44 @@ private struct ForumScreen: View {
                 Text(session.signMessage).font(.caption).padding(8).background(.ultraThinMaterial, in: Capsule()).padding(.bottom, 80)
             }
         }
+    }
+
+    private var forumBar: some View {
+        HStack(spacing: 12) {
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .frame(width: 36, height: 36)
+            }
+            .accessibilityLabel("返回")
+            .accessibilityIdentifier("forumBack")
+            Spacer(minLength: 8)
+            Text(session.name + "吧")
+                .font(.headline)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            Menu {
+                Button(follows.isFollowing(session.name) ? "取消关注" : "关注") {
+                    Task { await toggleFollow() }
+                }
+                if account.isLoggedIn {
+                    Button("签到") { Task { await sign() } }
+                }
+                Button("屏蔽此吧", role: .destructive) { blocks.addForum(session.name) }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .frame(width: 36, height: 36)
+            }
+            .accessibilityLabel("更多")
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(Color(.systemBackground))
     }
 
     private var header: some View {

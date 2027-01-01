@@ -17,6 +17,7 @@ struct SearchView: View {
     @State private var errorMessage: String?
     @State private var mediaSession: MediaSession?
     @FocusState private var focused: Bool
+    @StateObject private var headerCollapse = HeaderCollapseState()
 
     enum SearchScope: String, CaseIterable {
         case threads = "帖子"
@@ -24,13 +25,16 @@ struct SearchView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        CollapsingChrome(state: headerCollapse, forceVisible: focused) {
             TopLevelHeader(title: "搜索", drawerOpen: $drawerOpen)
-            searchField
-            if showRecentSearches {
-                recentPanel
-            } else {
-                results
+        } content: {
+            VStack(spacing: 0) {
+                searchField
+                if showRecentSearches {
+                    recentPanel
+                } else {
+                    results
+                }
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -169,6 +173,7 @@ struct SearchView: View {
             }
         }
         .listStyle(.plain)
+        .tracksHeaderScroll(headerCollapse, forceVisible: focused)
         .accessibilityIdentifier("searchHistory")
     }
 
@@ -235,6 +240,7 @@ struct SearchView: View {
                 .padding(.bottom, 72)
             }
             .tracksTabBarScroll()
+            .tracksHeaderScroll(headerCollapse, forceVisible: focused)
             .refreshable { await runSearch(reset: true) }
             .overlay { if isLoading && threads.isEmpty && forums.isEmpty { ProgressView() } }
         }

@@ -8,6 +8,7 @@ struct MessagesView: View {
     @State private var query = ""
     @State private var unreadOnly = false
     @State private var showLogin = false
+    @StateObject private var headerCollapse = HeaderCollapseState()
 
     private var showsLoggedOutPreview: Bool {
         ProcessInfo.processInfo.arguments.contains("-snapshotMessagesLoggedOut")
@@ -15,15 +16,18 @@ struct MessagesView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        CollapsingChrome(state: headerCollapse) {
             TopLevelHeader(title: "私信", drawerOpen: $drawerOpen) {
                 filterMenu
             }
-            if showsLoggedOutPreview {
-                loginBanner
+        } content: {
+            VStack(spacing: 0) {
+                if showsLoggedOutPreview {
+                    loginBanner
+                }
+                searchField
+                conversationList
             }
-            searchField
-            conversationList
         }
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(for: ConversationSummary.self) { conversation in
@@ -132,6 +136,7 @@ struct MessagesView: View {
         }
         .listStyle(.plain)
         .tracksTabBarScroll()
+        .tracksHeaderScroll(headerCollapse)
         .refreshable { await inbox.refresh(account: account) }
         .overlay {
             if inbox.isLoading && inbox.conversations.isEmpty {

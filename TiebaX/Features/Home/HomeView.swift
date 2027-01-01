@@ -12,19 +12,38 @@ struct HomeView: View {
     @State private var peakPull: CGFloat = 0
     @State private var refreshLoading = false
     @State private var mediaSession: MediaSession?
+    @StateObject private var headerCollapse = HeaderCollapseState()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.selectedTab) private var selectedTab
     @EnvironmentObject private var chrome: AppChrome
 
     private let refreshThreshold: CGFloat = 78
 
+    private var headerForcedVisible: Bool {
+        pullDistance > 0 || refreshLoading
+    }
+
     var body: some View {
+        let headerHidden = headerCollapse.hidden && !headerForcedVisible
+        ZStack(alignment: .top) {
         VStack(spacing: 0) {
-            topBar
+            VStack(spacing: 0) {
+                topBar
+                feedTabs
+                Divider()
+            }
+            .background(
+                GeometryReader { proxy in
+                    Color.clear.preference(key: HomeHeaderHeightKey.self, value: proxy.size.height)
+                }
+            )
+            .offset(y: headerHidden ? -headerCollapse.height : 0)
+            .frame(height: headerHidden ? 0 : nil, alignment: .top)
+            .clipped()
+            .opacity(headerHidden ? 0 : 1)
+            .allowsHitTesting(!headerHidden)
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    feedTabs
-                    Divider()
                     if let errorMessage = home.current.errorMessage, home.current.threads.isEmpty {
                         InlineErrorView(message: errorMessage) { Task { await home.reload(api: model.api, follows: follows) } }
                     } else if home.current.threads.isEmpty && home.current.isLoading {
@@ -62,15 +81,11 @@ struct HomeView: View {
                 if home.atTop, !ProcessInfo.processInfo.arguments.contains("-seedNewPosts") {
                     home.clearPending()
                 }
+                let pulling = offset < 0 || refreshLoading
+                headerCollapse.note(offset: offset, forceVisible: pulling || refreshLoading)
                 guard !refreshLoading else { return }
                 pullDistance = max(0, -offset)
                 peakPull = max(peakPull, pullDistance)
-            }
-            .overlay(alignment: .top) {
-                if !home.pending.isEmpty, !home.atTop {
-                    newPostsPill
-                        .padding(.top, 8)
-                }
             }
             .onScrollPhaseChange { oldPhase, phase in
                 guard !refreshLoading else { return }
@@ -84,6 +99,22 @@ struct HomeView: View {
                         pullDistance = 0
                     }
                 }
+            }
+        }
+        .onPreferenceChange(HomeHeaderHeightKey.self) { height in
+            if height > 1 { headerCollapse.height = height }
+        }
+            if headerHidden {
+                Rectangle()
+                    .fill(.ultraThinMaterial)
+                    .frame(height: 12)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .ignoresSafeArea(edges: .top)
+                    .allowsHitTesting(false)
+            }
+            if !home.pending.isEmpty, !home.atTop {
+                newPostsPill
+                    .padding(.top, headerHidden ? 8 : headerCollapse.height + 8)
             }
         }
         .safeAreaPadding(.top, 2)
@@ -103,14 +134,15 @@ struct HomeView: View {
             Task { await home.loadIfNeeded(api: model.api, follows: follows) }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
+            if phase == .active, home.pending.isEmpty {
                 Task { await home.checkForNewer(api: model.api, follows: follows) }
             }
         }
         .task {
             while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 60_000_000_000)
+                try? await Task.sleep(nanoseconds: 120_000_000_000)
                 guard selectedTab == .home, chrome.forumName == nil, chrome.threadDepth == 0 else { continue }
+                guard home.pending.isEmpty else { continue }
                 await home.checkForNewer(api: model.api, follows: follows)
             }
         }
@@ -212,6 +244,13 @@ struct HomeView: View {
             refreshLoading = false
             pullDistance = 0
         }
+    }
+}
+
+private struct HomeHeaderHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
     }
 }
 

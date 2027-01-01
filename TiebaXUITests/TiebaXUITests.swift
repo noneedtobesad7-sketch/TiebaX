@@ -46,6 +46,7 @@ final class TiebaXUITests: XCTestCase {
         replyCount.tap()
         require(app.descendants(matching: .any)["floorDetailScreen"], "楼层详情没有出现")
         require(app.descendants(matching: .any)["floorReplyBar"], "楼层详情没有回复栏")
+        XCTAssertFalse(app.buttons["composeFAB"].exists, "楼层详情不应显示发帖按钮")
         attach(app, name: "floor-detail")
         app.navigationBars.buttons.element(boundBy: 0).tap()
         require(app.descendants(matching: .any)["threadScreen"], "返回后帖子页没有出现")
@@ -74,7 +75,8 @@ final class TiebaXUITests: XCTestCase {
             XCTAssertFalse(app.buttons["forumRefresh"].exists, "我的页不应显示吧页刷新按钮")
             attach(app, name: "forum-refresh-hidden")
             tapLabeled(app, "首页")
-            app.navigationBars.buttons.element(boundBy: 0).tap()
+            require(app.buttons["forumBack"], "吧页没有返回按钮")
+            app.buttons["forumBack"].tap()
         } else {
             XCTFail("帖子页没有进入吧页的入口")
         }

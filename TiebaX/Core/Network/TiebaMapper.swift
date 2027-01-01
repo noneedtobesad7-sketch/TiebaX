@@ -140,7 +140,7 @@ enum TiebaMapper {
             let text = JSONValue.string(item["text"])
             return text.isEmpty ? nil : text
         }
-        return HTMLText.plain(parts.joined(separator: " "))
+        return HTMLText.plain(parts.joined())
     }
 
     static func emoticonToken(_ item: [String: Any]) -> String {
@@ -164,28 +164,13 @@ enum TiebaMapper {
             let type = JSONValue.int(item["type"])
             switch type {
             case 0, 9, 18, 27:
-                let text = JSONValue.string(item["text"])
-                if !text.isEmpty {
-                    textParts.append(text)
-                    if blocks.last?.kind == "text" {
-                        blocks[blocks.count - 1].text += text
-                    } else {
-                        blocks.append(StoredBlock(kind: "text", text: text, media: nil))
-                    }
-                }
+                appendInline(JSONValue.string(item["text"]), textParts: &textParts, blocks: &blocks)
             case 1:
                 let title = JSONValue.firstString(item, ["text", "link"])
                 let url = JSONValue.string(item["link"])
-                blocks.append(StoredBlock(kind: "link", text: title.isEmpty ? url : title, media: nil))
-                if !title.isEmpty { textParts.append(title) }
+                appendInline(title.isEmpty ? url : title, textParts: &textParts, blocks: &blocks)
             case 2:
-                let token = emoticonToken(item)
-                textParts.append(token)
-                if blocks.last?.kind == "text" {
-                    blocks[blocks.count - 1].text += token
-                } else {
-                    blocks.append(StoredBlock(kind: "text", text: token, media: nil))
-                }
+                appendInline(emoticonToken(item), textParts: &textParts, blocks: &blocks)
             case 3, 20:
                 let original = JSONValue.firstString(item, ["origin_src", "originSrc", "big_cdn_src", "bigCdnSrc", "cdn_src", "src"])
                 let thumb = JSONValue.firstString(item, ["big_cdn_src", "bigCdnSrc", "origin_src", "cdn_src", "src"])
@@ -214,14 +199,20 @@ enum TiebaMapper {
                 media.append(mediaItem)
                 blocks.append(StoredBlock(kind: "video", text: "", media: mediaItem))
             default:
-                let text = JSONValue.string(item["text"])
-                if !text.isEmpty {
-                    textParts.append(text)
-                    blocks.append(StoredBlock(kind: "text", text: text, media: nil))
-                }
+                appendInline(JSONValue.string(item["text"]), textParts: &textParts, blocks: &blocks)
             }
         }
-        return (textParts.joined(separator: "\n"), blocks, media)
+        return (textParts.joined(), blocks, media)
+    }
+
+    private static func appendInline(_ text: String, textParts: inout [String], blocks: inout [StoredBlock]) {
+        guard !text.isEmpty else { return }
+        textParts.append(text)
+        if blocks.last?.kind == "text" {
+            blocks[blocks.count - 1].text += text
+        } else {
+            blocks.append(StoredBlock(kind: "text", text: text, media: nil))
+        }
     }
 
     static func nestedReplies(from raw: Any?, users: [String: TiebaUser]) -> [NestedReply] {
@@ -246,7 +237,8 @@ enum TiebaMapper {
                 author: author,
                 text: reply.body.isEmpty ? parsed.text : reply.body,
                 createdAt: JSONValue.double(item["time"]),
-                replyToName: reply.target
+                replyToName: reply.target,
+                likeCount: likeCount(from: item)
             )
         }
     }

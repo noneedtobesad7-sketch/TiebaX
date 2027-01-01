@@ -68,7 +68,7 @@ final class HomeFeedModel: ObservableObject {
     }
 
     func checkForNewer(api: TiebaAPI, follows: FollowStore) async {
-        guard current.didLoad, !current.isLoading else { return }
+        guard current.didLoad, !current.isLoading, pending.isEmpty else { return }
         let target = feed
         do {
             let latest: [ThreadSummary]

@@ -252,6 +252,7 @@ struct NestedReply: Hashable, Identifiable, Codable {
     var text: String
     var createdAt: TimeInterval
     var replyToName: String = ""
+    var likeCount: Int? = 0
 }
 
 struct StoredBlock: Hashable, Identifiable, Codable {
