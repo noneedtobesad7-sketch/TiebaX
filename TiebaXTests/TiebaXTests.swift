@@ -346,6 +346,21 @@ final class TiebaXTests: XCTestCase {
         XCTAssertFalse(quote.title.isEmpty)
     }
 
+    func testForumFixtureReportsHotSort() async throws {
+        let forum = try loadFixture("forum_python")
+        let api = TiebaAPI(fixtures: FixtureStore(
+            hotTopics: [:],
+            searchThreads: [:],
+            searchForums: [:],
+            forum: forum,
+            thread: [:],
+            personalized: []
+        ))
+        let page = try await api.forum(name: "python", page: 1, sortType: 3)
+        XCTAssertEqual(page.appliedSort, 3)
+        XCTAssertFalse(page.threads.isEmpty)
+    }
+
     func testForumFixtureMapsPinnedThreads() throws {
         let root = try loadFixture("forum_python")
         let threads = JSONValue.dictionaries(root["thread_list"]).compactMap { TiebaMapper.thread(from: $0, forumName: "python") }

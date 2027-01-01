@@ -122,7 +122,7 @@ struct TiebaAPI {
         return (threads, next, hasMore)
     }
 
-    func forum(name: String, page: Int, goodOnly: Bool = false, sortType: Int? = nil) async throws -> (forum: ForumInfo, threads: [ThreadSummary], hasMore: Bool) {
+    func forum(name: String, page: Int, goodOnly: Bool = false, sortType: Int? = nil) async throws -> (forum: ForumInfo, threads: [ThreadSummary], hasMore: Bool, appliedSort: Int) {
         let root: [String: Any]
         if let fixtures {
             root = fixtures.forum
@@ -159,7 +159,7 @@ struct TiebaAPI {
             return thread
         }
         let hasMore = threads.count >= 10
-        return (forum, threads, hasMore)
+        return (forum, threads, hasMore, JSONValue.int(root["sort_type"]))
     }
 
     func thread(id: String, page: Int, sort: ThreadFloorSort = .floor) async throws -> ThreadDetail {

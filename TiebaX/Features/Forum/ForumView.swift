@@ -52,25 +52,31 @@ private struct ForumScreen: View {
                     Picker("帖子", selection: $session.tab) {
                         Text("全部").tag(0)
                         Text("精品").tag(1)
+                        Text("热门").tag(2)
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 8)
+                    .accessibilityIdentifier("forumTabs")
                     .onChange(of: session.tab) { old, new in
                         guard old != new, session.didLoad else { return }
+                        session.threads = []
+                        session.hasMore = false
                         Task { await load(reset: true) }
                     }
-                    Picker("排序", selection: $session.sort) {
-                        ForEach(ForumSort.allCases) { item in
-                            Text(item.rawValue).tag(item)
+                    if session.tab != 2 {
+                        Picker("排序", selection: $session.sort) {
+                            ForEach(ForumSort.allCases) { item in
+                                Text(item.rawValue).tag(item)
+                            }
                         }
-                    }
-                    .pickerStyle(.menu)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 8)
-                    .onChange(of: session.sort) { old, new in
-                        guard old != new, session.didLoad else { return }
-                        Task { await load(reset: true) }
+                        .pickerStyle(.menu)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 8)
+                        .onChange(of: session.sort) { old, new in
+                            guard old != new, session.didLoad else { return }
+                            Task { await load(reset: true) }
+                        }
                     }
                     if let errorMessage = session.errorMessage, session.threads.isEmpty {
                         InlineErrorView(message: errorMessage) { Task { await load(reset: true) } }
@@ -250,6 +256,7 @@ private struct ForumScreen: View {
     }
 
     private var regularThreads: [ThreadSummary] {
+        guard session.tab == 0 else { return visibleThreads }
         let pinned = Set(pinnedThreads.map(\.id))
         return visibleThreads.filter { !pinned.contains($0.id) }
     }
@@ -289,10 +296,24 @@ private struct ForumScreen: View {
         session.isLoading = true
         session.errorMessage = nil
         do {
-            let result = try await model.api.forum(name: session.name, page: session.page, goodOnly: session.tab == 1, sortType: session.sort.apiValue)
+            let hotTab = session.tab == 2
+            let result = try await model.api.forum(
+                name: session.name,
+                page: session.page,
+                goodOnly: session.tab == 1,
+                sortType: hotTab ? 3 : session.sort.apiValue
+            )
             session.forum = result.forum
             history.rememberForum(name: result.forum.name, avatar: result.forum.avatar, memberCount: result.forum.memberCount)
             ForumActivityStore.shared.noteVisit(name: result.forum.name, newest: result.threads.map(\.createdAt).max() ?? 0)
+            if hotTab, result.appliedSort != 3 {
+                session.threads = []
+                session.hasMore = false
+                session.errorMessage = "这个吧没有单独的热门列表"
+                session.didLoad = true
+                session.isLoading = false
+                return
+            }
             if reset { session.threads = result.threads } else {
                 let seen = Set(session.threads.map(\.id))
                 session.threads.append(contentsOf: result.threads.filter { !seen.contains($0.id) })
