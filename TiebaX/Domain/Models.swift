@@ -359,6 +359,22 @@ struct ThreadDetail: Hashable {
 struct UserProfile: Hashable {
     var user: TiebaUser
     var threads: [ThreadSummary]
+    var sex: Int = 0
+    var tiebaUID: String = ""
+    var ipAddress: String = ""
+    var followingCount: Int = 0
+    var fansCount: Int = 0
+    var agreeCount: Int = 0
+    var postsHidden: Bool = false
+    var forumsHidden: Bool = false
+    var hasMorePosts: Bool = false
+}
+
+struct FollowedForumRow: Hashable, Identifiable {
+    var id: String
+    var name: String
+    var avatar: String
+    var level: Int
 }
 
 struct ArchiveRecord: Hashable, Identifiable, Codable {

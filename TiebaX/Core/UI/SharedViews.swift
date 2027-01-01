@@ -523,6 +523,16 @@ enum CountFormat {
         return "\(value)"
     }
 
+    static func social(_ value: Int) -> String {
+        if value >= 1_000_000 {
+            return trim(Double(value) / 1_000_000) + "m"
+        }
+        if value >= 1_000 {
+            return trim(Double(value) / 1_000) + "k"
+        }
+        return "\(value)"
+    }
+
     private static func trim(_ value: Double) -> String {
         if abs(value - value.rounded()) < 0.05 { return "\(Int(value.rounded()))" }
         return String(format: "%.1f", value)
